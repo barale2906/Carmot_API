@@ -161,7 +161,7 @@ class TrasladoMatriculaService
                 'curso_destino_id' => $destino['curso_id'],
                 'ciclo_destino_id' => $destino['ciclo_id'],
                 'programacion_destino_id' => $destino['programacion_id'] ?? null,
-                'lp_destino_id' => $calculo['regenera_cartera'] ? $destino['lp_precio_producto_id'] : $matricula->lp_precio_producto_id,
+                'lp_destino_id' => $calculo['cambia_precio'] ? $destino['lp_precio_producto_id'] : $matricula->lp_precio_producto_id,
                 'motivo' => $motivo,
                 'usuario_id' => $usuarioId,
                 'valor_pagado' => $calculo['valor_pagado'],
@@ -178,7 +178,7 @@ class TrasladoMatriculaService
                 'ciclo_id' => $destino['ciclo_id'],
                 'programacion_id' => $destino['programacion_id'] ?? null,
             ];
-            if ($calculo['regenera_cartera']) {
+            if ($calculo['cambia_precio']) {
                 $lp = LpPrecioProducto::findOrFail($destino['lp_precio_producto_id']);
                 $cambios += ['lp_precio_producto_id' => $lp->id, 'monto' => $calculo['monto'], 'valor_cuota' => $lp->valor_cuota];
             }
@@ -283,6 +283,7 @@ class TrasladoMatriculaService
     {
         return [
             'regenera_cartera' => $calculo['regenera_cartera'],
+            'cambia_precio' => $calculo['cambia_precio'],
             'valor_pagado' => $calculo['valor_pagado'],
             'precio_destino' => $calculo['precio_destino'],
             'saldo_anulado' => $calculo['saldo_anulado'],

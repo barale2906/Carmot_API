@@ -19,6 +19,10 @@ use Illuminate\Database\Eloquent\Collection;
  * vale más, ese excedente es lo que debe pagar el estudiante; si vale igual o menos, no se
  * devuelve nada. El plan de cuotas propuesto se puede reemplazar por uno acordado con el estudiante.
  *
+ * Si al cambiar de sede o de curso no se elige un precio de lista de destino se asume que no hubo
+ * diferencia: lo pendiente pasa tal cual (mismas cuotas, valores y vencimientos) a la sede de
+ * destino, y la matrícula conserva su precio de lista y su monto.
+ *
  * Además, el concepto de pago "Traslado" define una tarifa por el traslado (0 = no se cobra).
  */
 class TrasladoFinancieroService
@@ -27,6 +31,7 @@ class TrasladoFinancieroService
      * Calcula lo que haría el traslado sin escribir nada.
      *
      * @param  bool  $regeneraCartera  El traslado cambia la sede o el curso (y por eso la cartera).
+     * @param  LpPrecioProducto|null  $lpDestino  Precio de lista del destino; sin él la cartera pendiente pasa tal cual.
      * @param  array<int, array{valor: float|int|string, fecha_vencimiento: string}>|null  $cuotasAcordadas
      * @return array<string, mixed>
      */
@@ -40,10 +45,9 @@ class TrasladoFinancieroService
     ): array {
         $tarifa = (float) (ConceptoPago::porNombre(ConceptoPago::TRASLADO)?->valor ?? 0);
         $costo = $condonarCosto ? 0.0 : $tarifa;
-        $regenera = $regeneraCartera && $lpDestino !== null;
-
         $resultado = [
-            'regenera_cartera' => $regenera,
+            'regenera_cartera' => false,
+            'cambia_precio' => false,
             'valor_pagado' => 0.0,
             'saldo_anulado' => 0.0,
             'mora_pendiente' => 0.0,
@@ -56,7 +60,7 @@ class TrasladoFinancieroService
             'cuotas' => [],
         ];
 
-        if (! $regenera) {
+        if (! $regeneraCartera) {
             return $resultado;
         }
 
@@ -64,21 +68,34 @@ class TrasladoFinancieroService
         $pendientes = $carteras->filter(fn (Cartera $c) => in_array($c->status, $this->estadosPendientes(), true))
             ->sortBy('numero_cuota')->values();
 
-        $pagado = round((float) $carteras->sum(fn (Cartera $c) => (float) $c->abono + (float) $c->descuento), 2);
-        $precioDestino = $this->precioTotal($lpDestino);
-        $saldoNuevo = max(0.0, round($precioDestino - $pagado, 2));
+        // Sin precio de destino y sin nada pendiente no hay cartera que mover
+        if ($lpDestino === null && $pendientes->isEmpty()) {
+            return $resultado;
+        }
 
-        $cuotas = $cuotasAcordadas !== null
-            ? $this->asignarNumeros($this->normalizarAcordadas($cuotasAcordadas), $pendientes, $carteras)
-            : $this->asignarNumeros($this->proponerCuotas($pendientes, $saldoNuevo, $fecha), $pendientes, $carteras);
+        $pagado = round((float) $carteras->sum(fn (Cartera $c) => (float) $c->abono + (float) $c->descuento), 2);
+        $precioDestino = $lpDestino ? $this->precioTotal($lpDestino) : null;
+
+        if ($cuotasAcordadas !== null) {
+            $cuotas = $this->asignarNumeros($this->normalizarAcordadas($cuotasAcordadas), $pendientes, $carteras);
+        } elseif ($lpDestino === null) {
+            $cuotas = $this->cuotasTalCual($pendientes, $carteras);
+        } else {
+            $saldoNuevo = max(0.0, round($precioDestino - $pagado, 2));
+            $cuotas = $this->asignarNumeros($this->proponerCuotas($pendientes, $saldoNuevo, $fecha), $pendientes, $carteras);
+        }
+
+        $saldoNuevo = round(array_sum(array_column($cuotas, 'valor')), 2);
 
         return array_merge($resultado, [
+            'regenera_cartera' => true,
+            'cambia_precio' => $lpDestino !== null,
             'valor_pagado' => $pagado,
             'saldo_anulado' => round((float) $pendientes->sum('saldo'), 2),
             'mora_pendiente' => round((float) $pendientes->sum('mora_acumulada'), 2),
             'precio_destino' => $precioDestino,
-            'saldo_nuevo' => round(array_sum(array_column($cuotas, 'valor')), 2),
-            'monto' => round($pagado + array_sum(array_column($cuotas, 'valor')), 2),
+            'saldo_nuevo' => $saldoNuevo,
+            'monto' => $lpDestino ? round($pagado + $saldoNuevo, 2) : null,
             'carteras_pendientes' => $pendientes,
             'cuotas' => $cuotas,
         ]);
@@ -111,7 +128,7 @@ class TrasladoFinancieroService
         }
 
         foreach ($calculo['cuotas'] as $cuota) {
-            $ids['creadas'][] = $this->crearCartera($matricula, $sedeDestino, $cuota['numero_cuota'], $cuota['valor'], $cuota['fecha_vencimiento'], null, $nota)->id;
+            $ids['creadas'][] = $this->crearCartera($matricula, $sedeDestino, $cuota['numero_cuota'], $cuota['valor'], $cuota['fecha_vencimiento'], $cuota['concepto'] ?? null, $nota)->id;
         }
 
         if ($calculo['costo_traslado'] > 0) {
@@ -160,6 +177,27 @@ class TrasladoFinancieroService
     private function estadosPendientes(): array
     {
         return [Cartera::getStatusKey('Activa'), Cartera::getStatusKey('Abonada')];
+    }
+
+    /**
+     * Sin diferencia de precio: cada pendiente pasa a la sede de destino con su saldo, su vencimiento
+     * y su concepto. La cuota sin abonos conserva su número; la que ya tenía abonos queda cerrada en
+     * el origen y su saldo sigue con un número nuevo, a continuación de la última cuota.
+     *
+     * @param  Collection<int, Cartera>  $pendientes
+     * @param  Collection<int, Cartera>  $carteras
+     * @return array<int, array{numero_cuota: int, valor: float, fecha_vencimiento: string, concepto: string|null}>
+     */
+    private function cuotasTalCual(Collection $pendientes, Collection $carteras): array
+    {
+        $siguiente = (int) $carteras->max('numero_cuota') + 1;
+
+        return $pendientes->map(fn (Cartera $c) => [
+            'numero_cuota' => (float) $c->abono + (float) $c->descuento > 0 ? $siguiente++ : (int) $c->numero_cuota,
+            'valor' => round((float) $c->saldo, 2),
+            'fecha_vencimiento' => $c->fecha_vencimiento->toDateString(),
+            'concepto' => $c->concepto,
+        ])->filter(fn (array $cuota) => $cuota['valor'] > 0)->values()->all();
     }
 
     /**
