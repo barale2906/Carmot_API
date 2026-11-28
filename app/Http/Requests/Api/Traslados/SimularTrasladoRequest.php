@@ -130,7 +130,7 @@ class SimularTrasladoRequest extends FormRequest
             $this->validarProgramacion($validator, $ciclo);
             $this->validarDestinoDistinto($validator, $matricula);
             $this->validarCursoSinMatriculaVigente($validator, $matricula, $cambiaCurso);
-            $this->validarPrecio($validator, $matricula, $cambiaSede || $cambiaCurso);
+            $this->validarPrecio($validator, $cambiaSede || $cambiaCurso);
             $this->validarFecha($validator, $matricula, $ciclo);
             $this->validarPagoAcordado($validator, $cambiaSede || $cambiaCurso);
             $this->validarRecalculoDescuentos($validator, $matricula);
@@ -271,23 +271,13 @@ class SimularTrasladoRequest extends FormRequest
     }
 
     /**
-     * Al cambiar de sede o de curso el precio cambia: se debe elegir un precio de lista vigente
-     * para el curso en la población de la sede de destino. Las matrículas sin cartera ni precio de
-     * lista (anteriores al módulo financiero) no lo necesitan.
+     * El precio de lista del destino es opcional: sin él, al cambiar de sede o de curso la cartera
+     * pendiente pasa tal cual a la sede de destino. Si se envía, debe ser un precio vigente del
+     * curso en la población de la sede de destino.
      */
-    private function validarPrecio($validator, Matricula $matricula, bool $cambiaSedeOCurso): void
+    private function validarPrecio($validator, bool $cambiaSedeOCurso): void
     {
-        if (! $cambiaSedeOCurso) {
-            return;
-        }
-
-        $manejaCartera = $matricula->lp_precio_producto_id || $matricula->carteras()->exists();
-
-        if (! $this->filled('lp_precio_producto_id')) {
-            if ($manejaCartera) {
-                $validator->errors()->add('lp_precio_producto_id', 'Seleccione el precio de lista del curso en la sede de destino.');
-            }
-
+        if (! $cambiaSedeOCurso || ! $this->filled('lp_precio_producto_id')) {
             return;
         }
 

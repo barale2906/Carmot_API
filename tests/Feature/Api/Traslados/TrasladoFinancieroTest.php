@@ -152,6 +152,20 @@ class TrasladoFinancieroTest extends TestCase
         $this->assertCount(0, $this->carteras($this->sedeB->id));
     }
 
+    /** @test */
+    public function simular_sin_precio_muestra_que_la_cartera_pasa_tal_cual(): void
+    {
+        $this->simular(['lp_precio_producto_id' => null])->assertOk()
+            ->assertJsonPath('data.financiero.regenera_cartera', true)
+            ->assertJsonPath('data.financiero.cambia_precio', false)
+            ->assertJsonPath('data.financiero.precio_destino', null)
+            ->assertJsonPath('data.financiero.saldo_anulado', 600000)
+            ->assertJsonPath('data.financiero.saldo_nuevo', 600000)
+            ->assertJsonCount(3, 'data.financiero.cuotas_nuevas');
+
+        $this->assertCount(0, $this->carteras($this->sedeB->id));
+    }
+
     // ─── Cambio de programación (misma sede y curso) ──────────────────────────
 
     /** @test */
@@ -282,9 +296,51 @@ class TrasladoFinancieroTest extends TestCase
     // ─── Precio de lista del destino ──────────────────────────────────────────
 
     /** @test */
-    public function al_cambiar_de_sede_o_curso_exige_el_precio_de_lista_del_destino(): void
+    public function sin_precio_de_destino_la_cartera_pendiente_pasa_tal_cual_a_la_nueva_sede(): void
     {
-        $this->trasladar(['lp_precio_producto_id' => null])->assertUnprocessable()->assertJsonValidationErrors('lp_precio_producto_id');
+        $this->trasladar(['lp_precio_producto_id' => null])
+            ->assertCreated()
+            ->assertJsonPath('data.financiero.valor_pagado', 400000)
+            ->assertJsonPath('data.financiero.saldo_anulado', 600000)
+            ->assertJsonPath('data.financiero.saldo_nuevo', 600000);
+
+        // Lo pagado se queda en origen y lo pendiente de origen se cancela
+        $this->assertSame([0, 1], $this->carteras($this->sedeA->id, $this->estado('Cerrada'))->pluck('numero_cuota')->all());
+        $this->assertSame([2, 3, 4], $this->carteras($this->sedeA->id, $this->estado('Anulada'))->pluck('numero_cuota')->all());
+
+        // En destino quedan las mismas cuotas, con los mismos valores y vencimientos
+        $nuevas = $this->carteras($this->sedeB->id);
+        $this->assertSame([2, 3, 4], $nuevas->pluck('numero_cuota')->all());
+        $this->assertEquals([200000, 200000, 200000], $nuevas->pluck('valor')->map(fn ($v) => (float) $v)->all());
+        $this->assertSame(
+            $this->carteras($this->sedeA->id, $this->estado('Anulada'))->pluck('fecha_vencimiento')->map->toDateString()->all(),
+            $nuevas->pluck('fecha_vencimiento')->map->toDateString()->all()
+        );
+
+        // La matrícula conserva su precio de lista y su monto
+        $matricula = $this->matricula->fresh();
+        $this->assertSame($this->sedeB->id, $matricula->sede_id);
+        $this->assertSame($this->lpAX->id, $matricula->lp_precio_producto_id);
+        $this->assertEquals(1000000, (float) $matricula->monto);
+        $this->assertSame($this->lpAX->id, MatriculaTraslado::first()->lp_destino_id);
+    }
+
+    /** @test */
+    public function sin_precio_una_cuota_con_abono_cierra_lo_pagado_en_origen_y_pasa_el_saldo(): void
+    {
+        $this->carteras($this->sedeA->id)->firstWhere('numero_cuota', 2)->aplicarPago(50000);
+
+        $this->trasladar(['lp_precio_producto_id' => null])
+            ->assertCreated()
+            ->assertJsonPath('data.financiero.saldo_nuevo', 550000);
+
+        $this->assertSame($this->estado('Cerrada'), $this->carteras($this->sedeA->id)->firstWhere('numero_cuota', 2)->status);
+
+        // Las cuotas 3 y 4 conservan su número; el saldo de la 2 sigue con el número siguiente
+        $nuevas = $this->carteras($this->sedeB->id);
+        $this->assertSame([3, 4, 5], $nuevas->pluck('numero_cuota')->sort()->values()->all());
+        $this->assertEquals(150000, (float) $nuevas->firstWhere('numero_cuota', 5)->valor);
+        $this->assertEquals(550000, (float) $nuevas->sum('valor'));
     }
 
     /** @test */
