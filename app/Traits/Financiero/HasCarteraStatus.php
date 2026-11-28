@@ -144,6 +144,44 @@ trait HasCarteraStatus
     }
 
     /**
+     * Cuotas que cuentan en los totales de cartera: las que se cobran, se cobraron o se cobrarán
+     * (Activas, Abonadas y Cerradas). Las anuladas y las reestructuradas en un acuerdo no suman,
+     * porque su valor ya no se espera cobrar (las del acuerdo se reemplazan por cuotas nuevas).
+     *
+     * @param \Illuminate\Database\Eloquent\Builder $query
+     */
+    public function scopeVigentes($query)
+    {
+        return $query->whereNotIn('status', self::estadosSinCobro());
+    }
+
+    /**
+     * Ordena primero lo que se debe (Activas y Abonadas), luego lo ya pagado (Cerradas) y al final
+     * lo que no se cobra (Anuladas y En Acuerdo); dentro de cada grupo, por número de cuota.
+     *
+     * @param \Illuminate\Database\Eloquent\Builder $query
+     */
+    public function scopeOrdenadoPorCobro($query)
+    {
+        $pendientes = implode(',', [self::getStatusKey('Activa'), self::getStatusKey('Abonada')]);
+
+        return $query
+            ->orderByRaw("CASE WHEN status IN ({$pendientes}) THEN 0 WHEN status = ? THEN 1 ELSE 2 END", [self::getStatusKey('Cerrada')])
+            ->orderBy('numero_cuota')
+            ->orderBy('id');
+    }
+
+    /**
+     * Estados cuyo saldo no se espera cobrar: Anulada y En Acuerdo.
+     *
+     * @return array<int, int>
+     */
+    public static function estadosSinCobro(): array
+    {
+        return [self::getStatusKey('Anulada'), self::getStatusKey('En Acuerdo')];
+    }
+
+    /**
      * Cuotas vencidas con saldo pendiente.
      *
      * @param \Illuminate\Database\Eloquent\Builder $query

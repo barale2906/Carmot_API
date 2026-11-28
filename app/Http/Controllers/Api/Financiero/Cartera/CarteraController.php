@@ -44,6 +44,10 @@ class CarteraController extends Controller
      * (suma de las transferencias por validar de los estudiantes filtrados) y `total_cartera_neta`
      * (`total_saldo_filtrado` menos esas transferencias). `prorrogas_pago` cuenta las veces que se
      * acordó con el estudiante un plazo nuevo de pago (total, vigentes, cumplidas e incumplidas).
+     * Las cuotas de cada matrícula se listan primero las que se deben, luego las pagadas y al final las
+     * anuladas o en acuerdo (`solo_pendientes=1` deja únicamente las que se deben).
+     * Los totales (`total_valor`, `total_abono`, `total_descuento`, `total_saldo` y los del `meta`) solo suman
+     * las cuotas que se cobran: las anuladas y las reestructuradas en un acuerdo se listan pero no suman.
      */
     public function index(Request $request): JsonResponse
     {
@@ -91,8 +95,9 @@ class CarteraController extends Controller
             $agregado->whereIn('estudiante_id', ReciboPago::pendientesAprobacion()->select('estudiante_id'));
         }
 
-        $totalSaldoFiltrado = (float) $agregado->sum('saldo');
-        $totalValorFiltrado = (float) $agregado->sum('valor');
+        // Los totales solo incluyen lo que se cobra: las cuotas anuladas o reestructuradas no suman.
+        $totalSaldoFiltrado = (float) (clone $agregado)->vigentes()->sum('saldo');
+        $totalValorFiltrado = (float) (clone $agregado)->vigentes()->sum('valor');
         // Transferencias por validar de los estudiantes incluidos en los filtros: aún no abonan la cartera.
         $totalTransferenciasPendientes = round((float) ReciboPago::pendientesAprobacion()
             ->whereIn('estudiante_id', (clone $agregado)->select('estudiante_id'))
@@ -103,7 +108,7 @@ class CarteraController extends Controller
             ->with([
                 'carteras' => function ($q) use ($filtrarCarteras) {
                     $filtrarCarteras($q);
-                    $q->orderBy('numero_cuota');
+                    $q->ordenadoPorCobro();
                 },
                 'curso',
                 'estudiante',
@@ -157,11 +162,12 @@ class CarteraController extends Controller
                 'id' => $matricula->sede?->id,
                 'nombre' => $matricula->sede?->nombre,
             ],
-            'total_valor' => (float) $matricula->carteras->sum('valor'),
-            'total_saldo' => (float) $matricula->carteras->sum('saldo'),
-            'total_abono' => (float) $matricula->carteras->sum('abono'),
+            // Se listan todas las cuotas, pero los totales solo suman las que se cobran (sin anuladas ni en acuerdo)
+            'total_valor' => (float) $this->vigentes($matricula)->sum('valor'),
+            'total_saldo' => (float) $this->vigentes($matricula)->sum('saldo'),
+            'total_abono' => (float) $this->vigentes($matricula)->sum('abono'),
             // Valor total = abonado + descuento + saldo: sin esta columna no cuadraba (F16)
-            'total_descuento' => (float) $matricula->carteras->sum('descuento'),
+            'total_descuento' => (float) $this->vigentes($matricula)->sum('descuento'),
             'carteras' => CarteraResource::collection($matricula->carteras),
             'transferencias_pendientes' => $transferencias->get($matricula->estudiante_id)['cantidad'] ?? 0,
             'valor_transferencias_pendientes' => (float) ($transferencias->get($matricula->estudiante_id)['valor'] ?? 0),
@@ -183,6 +189,16 @@ class CarteraController extends Controller
                 'total_cartera_neta' => round($totalSaldoFiltrado - $totalTransferenciasPendientes, 2),
             ],
         ]);
+    }
+
+    /**
+     * Cuotas de la matrícula que cuentan en los totales: sin las anuladas ni las reestructuradas en un acuerdo.
+     *
+     * @return \Illuminate\Support\Collection<int, Cartera>
+     */
+    private function vigentes(Matricula $matricula)
+    {
+        return $matricula->carteras->whereNotIn('status', Cartera::estadosSinCobro());
     }
 
     /**
@@ -357,11 +373,14 @@ class CarteraController extends Controller
             'incumplidas' => (int) ($prorrogas[ProrrogaPago::INCUMPLIDO] ?? 0),
         ];
 
+        // Los totales solo incluyen lo que se cobra: las cuotas anuladas o reestructuradas no suman.
+        $vigentes = (clone $query)->vigentes();
+
         $resumen = [
-            'total_valor' => (clone $query)->sum('valor'),
-            'total_saldo' => (clone $query)->sum('saldo'),
-            'total_abono' => (clone $query)->sum('abono'),
-            'total_descuento' => (clone $query)->sum('descuento'),
+            'total_valor' => (clone $vigentes)->sum('valor'),
+            'total_saldo' => (clone $vigentes)->sum('saldo'),
+            'total_abono' => (clone $vigentes)->sum('abono'),
+            'total_descuento' => (clone $vigentes)->sum('descuento'),
             'por_status' => (clone $query)->selectRaw('status, count(*) as total, sum(saldo) as total_saldo')
                 ->groupBy('status')
                 ->get()
@@ -369,7 +388,8 @@ class CarteraController extends Controller
                     'status' => $r->status,
                     'status_text' => Cartera::getStatusText($r->status),
                     'total' => $r->total,
-                    'total_saldo' => $r->total_saldo,
+                    // El saldo de una cuota anulada o en acuerdo no se cobra
+                    'total_saldo' => in_array($r->status, Cartera::estadosSinCobro(), true) ? 0 : $r->total_saldo,
                 ]),
             'prorrogas_pago' => $prorrogas,
         ];

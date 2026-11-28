@@ -350,6 +350,90 @@ class CarteraTest extends TestCase
             ->assertJsonPath('data.concepto', 'Pago de mensualidad');
     }
 
+    // ─── Totales: solo lo que se cobra ────────────────────────────────────────
+
+    /** Una cuota activa, una abonada, una cerrada, una anulada y una en acuerdo. */
+    private function crearCuotasEnTodosLosEstados(): void
+    {
+        $estado = fn (string $nombre) => Cartera::getStatusKey($nombre);
+
+        $this->crearCartera(['numero_cuota' => 1, 'valor' => 100000, 'abono' => 0, 'descuento' => 0, 'saldo' => 100000, 'status' => $estado('Activa')]);
+        $this->crearCartera(['numero_cuota' => 2, 'valor' => 100000, 'abono' => 40000, 'descuento' => 0, 'saldo' => 60000, 'status' => $estado('Abonada')]);
+        $this->crearCartera(['numero_cuota' => 3, 'valor' => 100000, 'abono' => 100000, 'descuento' => 0, 'saldo' => 0, 'status' => $estado('Cerrada')]);
+        $this->crearCartera(['numero_cuota' => 4, 'valor' => 100000, 'abono' => 0, 'descuento' => 0, 'saldo' => 100000, 'status' => $estado('Anulada')]);
+        $this->crearCartera(['numero_cuota' => 5, 'valor' => 100000, 'abono' => 0, 'descuento' => 0, 'saldo' => 100000, 'status' => $estado('En Acuerdo')]);
+    }
+
+    /** @test */
+    public function los_totales_del_listado_no_suman_las_cuotas_anuladas_ni_en_acuerdo(): void
+    {
+        $this->crearCuotasEnTodosLosEstados();
+
+        $response = $this->actingAs($this->usuario)->getJson(route('carteras.index'))->assertOk();
+
+        // Se listan las 5 cuotas, pero solo cuentan la activa, la abonada y la cerrada
+        $this->assertCount(5, $response->json('data.0.carteras'));
+        $this->assertEquals(300000, $response->json('data.0.total_valor'));
+        $this->assertEquals(140000, $response->json('data.0.total_abono'));
+        $this->assertEquals(160000, $response->json('data.0.total_saldo'));
+        $this->assertEquals(
+            $response->json('data.0.total_valor'),
+            $response->json('data.0.total_abono') + $response->json('data.0.total_descuento') + $response->json('data.0.total_saldo')
+        );
+        $this->assertEquals(160000, $response->json('meta.total_saldo_filtrado'));
+        $this->assertEquals(300000, $response->json('meta.total_valor_filtrado'));
+        $this->assertEquals(160000, $response->json('meta.total_cartera_neta'));
+    }
+
+    /** @test */
+    public function los_reportes_no_suman_las_cuotas_anuladas_ni_en_acuerdo(): void
+    {
+        $this->crearCuotasEnTodosLosEstados();
+
+        $response = $this->actingAs($this->usuario)->getJson(route('carteras.reportes'))->assertOk();
+
+        $this->assertEquals(300000, $response->json('data.total_valor'));
+        $this->assertEquals(160000, $response->json('data.total_saldo'));
+        $this->assertEquals(140000, $response->json('data.total_abono'));
+
+        $porStatus = collect($response->json('data.por_status'))->keyBy('status');
+        $this->assertCount(5, $porStatus);
+        $this->assertEquals(0, $porStatus[Cartera::getStatusKey('Anulada')]['total_saldo']);
+        $this->assertEquals(0, $porStatus[Cartera::getStatusKey('En Acuerdo')]['total_saldo']);
+        $this->assertEquals(100000, $porStatus[Cartera::getStatusKey('Activa')]['total_saldo']);
+    }
+
+    /** @test */
+    public function las_cuotas_se_listan_primero_las_que_se_deben_luego_las_pagadas_y_al_final_las_anuladas(): void
+    {
+        $this->crearCuotasEnTodosLosEstados();
+
+        $respuesta = $this->actingAs($this->usuario)->getJson(route('carteras.index'))->assertOk();
+
+        // Activa (1), Abonada (2), Cerrada (3), Anulada (4), En Acuerdo (5)
+        $this->assertSame([1, 2, 3, 4, 5], collect($respuesta->json('data.0.carteras'))->pluck('numero_cuota')->all());
+
+        // Con la cuota 1 pagada y la 4 aún pendiente, pasa la 4 delante de las pagadas
+        $this->matricula->carteras()->where('numero_cuota', 1)->update(['status' => Cartera::getStatusKey('Cerrada'), 'saldo' => 0]);
+        $this->matricula->carteras()->where('numero_cuota', 4)->update(['status' => Cartera::getStatusKey('Activa')]);
+
+        $respuesta = $this->actingAs($this->usuario)->getJson(route('carteras.index'))->assertOk();
+
+        $this->assertSame([2, 4, 1, 3, 5], collect($respuesta->json('data.0.carteras'))->pluck('numero_cuota')->all());
+    }
+
+    /** @test */
+    public function el_total_del_listado_es_cero_al_filtrar_solo_las_anuladas(): void
+    {
+        $this->crearCuotasEnTodosLosEstados();
+
+        $this->actingAs($this->usuario)
+            ->getJson(route('carteras.index', ['status' => Cartera::getStatusKey('Anulada')]))
+            ->assertOk()
+            ->assertJsonPath('meta.total_saldo_filtrado', 0)
+            ->assertJsonPath('data.0.total_saldo', 0);
+    }
+
     // ─── deudasEstudiante ─────────────────────────────────────────────────────
 
     /** @test */

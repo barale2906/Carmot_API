@@ -62,15 +62,18 @@ class DocBloqueEstadoCartera implements DocBloqueContract
             'estado'            => Cartera::getStatusText($cuota->status),
         ])->all();
 
+        // Las filas muestran todas las cuotas, pero los totales omiten las anuladas y las de acuerdos
+        $vigentes = $cuotas->whereNotIn('status', Cartera::estadosSinCobro());
+
         return [
             'filas'   => $filas,
             'resumen' => [
                 'label'   => 'Totales',
                 'valores' => [
-                    'valor'     => $cuotas->sum('valor'),
-                    'descuento' => $cuotas->sum('descuento'),
-                    'abono'     => $cuotas->sum('abono'),
-                    'saldo'     => $cuotas->sum('saldo'),
+                    'valor'     => $vigentes->sum('valor'),
+                    'descuento' => $vigentes->sum('descuento'),
+                    'abono'     => $vigentes->sum('abono'),
+                    'saldo'     => $vigentes->sum('saldo'),
                 ],
             ],
         ];
