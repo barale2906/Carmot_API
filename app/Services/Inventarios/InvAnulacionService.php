@@ -29,10 +29,8 @@ class InvAnulacionService
      * Los recibos ya cerrados en caja no se pueden anular (misma regla que el módulo
      * académico); si el pedido tiene alguno, la operación se rechaza completa.
      *
-     * @param InvPedido $pedido
-     * @param int       $usuarioId
-     * @param string    $motivo
      * @return int Cantidad de recibos anulados
+     *
      * @throws \RuntimeException Si el pedido ya está cancelado o tiene recibos cerrados.
      */
     public static function anularPedido(InvPedido $pedido, int $usuarioId, string $motivo): int
@@ -49,8 +47,8 @@ class InvAnulacionService
 
         if ($cerrados->isNotEmpty()) {
             throw new \RuntimeException(
-                'No se puede anular el pedido: los recibos ' . $cerrados->pluck('numero_recibo')->join(', ')
-                . ' ya están cerrados en caja.'
+                'No se puede anular el pedido: los recibos '.$cerrados->pluck('numero_recibo')->join(', ')
+                .' ya están cerrados en caja.'
             );
         }
 
@@ -67,10 +65,10 @@ class InvAnulacionService
             ));
 
             $pedido->update([
-                'status'             => InvPedido::STATUS_CANCELADO,
+                'status' => InvPedido::STATUS_CANCELADO,
                 'motivo_cancelacion' => $motivo,
-                'cancelado_por_id'   => $usuarioId,
-                'fecha_cancelacion'  => now(),
+                'cancelado_por_id' => $usuarioId,
+                'fecha_cancelacion' => now(),
             ]);
 
             return $recibos->count();
@@ -83,9 +81,6 @@ class InvAnulacionService
      *
      * Se usa la cantidad y no el status: una entrega 'parcial' ya descargó stock y,
      * si solo se miraba 'entregado', esas unidades se perdían al anular.
-     *
-     * @param InvPedido $pedido
-     * @param int       $cajeroId
      */
     private static function reintegrarStock(InvPedido $pedido, int $cajeroId): void
     {
@@ -102,14 +97,14 @@ class InvAnulacionService
                 $documento ??= static::crearDocumentoDevolucion($pedido, $cajeroId);
 
                 InvMovimiento::create([
-                    'documento_id'    => $documento->id,
-                    'almacen_id'      => $pedido->almacen_id,
-                    'producto_id'     => $item->entregaSimple->producto_id,
+                    'documento_id' => $documento->id,
+                    'almacen_id' => $pedido->almacen_id,
+                    'producto_id' => $item->entregaSimple->producto_id,
                     'tipo_movimiento' => 'entrada',
-                    'cantidad'        => $item->entregaSimple->cantidad_entregada,
+                    'cantidad' => $item->entregaSimple->cantidad_entregada,
                     'referencia_type' => InvEntregaSimple::class,
-                    'referencia_id'   => $item->entregaSimple->id,
-                    'user_id'         => $cajeroId,
+                    'referencia_id' => $item->entregaSimple->id,
+                    'user_id' => $cajeroId,
                 ]);
 
                 InvStockService::incrementar(
@@ -126,14 +121,14 @@ class InvAnulacionService
                         $documento ??= static::crearDocumentoDevolucion($pedido, $cajeroId);
 
                         InvMovimiento::create([
-                            'documento_id'    => $documento->id,
-                            'almacen_id'      => $pedido->almacen_id,
-                            'producto_id'     => $comp->producto_entregado_id,
+                            'documento_id' => $documento->id,
+                            'almacen_id' => $pedido->almacen_id,
+                            'producto_id' => $comp->producto_entregado_id,
                             'tipo_movimiento' => 'entrada',
-                            'cantidad'        => $comp->cantidad_entregada,
+                            'cantidad' => $comp->cantidad_entregada,
                             'referencia_type' => InvEntregaKitComponente::class,
-                            'referencia_id'   => $comp->id,
-                            'user_id'         => $cajeroId,
+                            'referencia_id' => $comp->id,
+                            'user_id' => $cajeroId,
                         ]);
 
                         InvStockService::incrementar(
@@ -149,21 +144,17 @@ class InvAnulacionService
 
     /**
      * Crea el documento de movimiento de tipo 'devolucion' para la anulación.
-     *
-     * @param InvPedido $pedido
-     * @param int       $cajeroId
-     * @return InvDocumentoMovimiento
      */
     private static function crearDocumentoDevolucion(InvPedido $pedido, int $cajeroId): InvDocumentoMovimiento
     {
         return InvDocumentoMovimiento::create([
             'numero_documento' => InvDocumentoMovimiento::generarNumero('devolucion'),
-            'tipo_documento'   => InvDocumentoMovimiento::TIPO_DEVOLUCION,
-            'almacen_id'       => $pedido->almacen_id,
-            'pedido_id'        => $pedido->id,
-            'motivo'           => "Anulación pedido #{$pedido->id}",
-            'status'           => InvDocumentoMovimiento::STATUS_CONFIRMADO,
-            'user_id'          => $cajeroId,
+            'tipo_documento' => InvDocumentoMovimiento::TIPO_DEVOLUCION,
+            'almacen_id' => $pedido->almacen_id,
+            'pedido_id' => $pedido->id,
+            'motivo' => "Anulación pedido #{$pedido->id}",
+            'status' => InvDocumentoMovimiento::STATUS_CONFIRMADO,
+            'user_id' => $cajeroId,
         ]);
     }
 }

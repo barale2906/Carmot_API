@@ -18,6 +18,7 @@ class LpTipoProductoFactory extends Factory
      * @var string
      */
     protected $model = LpTipoProducto::class;
+
     /**
      * Define the model's default state.
      *
@@ -35,7 +36,7 @@ class LpTipoProductoFactory extends Factory
 
         return [
             'nombre' => $tipo['nombre'],
-            'codigo' => $tipo['codigo'] . '-' . fake()->unique()->numberBetween(1000, 9999),
+            'codigo' => $tipo['codigo'].'-'.fake()->unique()->numberBetween(1000, 9999),
             'es_financiable' => $tipo['es_financiable'],
             'descripcion' => fake()->optional(0.7)->sentence(),
             'status' => fake()->randomElement([0, 1]), // 0: Inactivo, 1: Activo
@@ -146,7 +147,3 @@ class LpTipoProductoFactory extends Factory
         });
     }
 }
-
-
-
-

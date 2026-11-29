@@ -6,10 +6,7 @@ use App\Models\Academico\Ciclo;
 use App\Models\Academico\EsquemaCalificacion;
 use App\Models\Academico\Grupo;
 use App\Models\Academico\Matricula;
-use App\Models\Academico\Modulo;
 use App\Models\Academico\NotaEstudiante;
-use App\Models\Academico\TipoNotaEsquema;
-use Illuminate\Database\Console\Seeds\WithoutModelEvents;
 use Illuminate\Database\Seeder;
 
 class NotaEstudianteSeeder extends Seeder
@@ -31,7 +28,7 @@ class NotaEstudianteSeeder extends Seeder
             $estudiante = $matricula->estudiante;
             $ciclo = $matricula->ciclo;
 
-            if (!$ciclo || !$ciclo->grupos) {
+            if (! $ciclo || ! $ciclo->grupos) {
                 continue;
             }
 
@@ -39,7 +36,7 @@ class NotaEstudianteSeeder extends Seeder
             foreach ($ciclo->grupos as $grupo) {
                 $modulo = $grupo->modulo;
 
-                if (!$modulo) {
+                if (! $modulo) {
                     continue;
                 }
 
@@ -47,13 +44,13 @@ class NotaEstudianteSeeder extends Seeder
                 $esquema = EsquemaCalificacion::where('modulo_id', $modulo->id)
                     ->where(function ($q) use ($grupo) {
                         $q->where('grupo_id', $grupo->id)
-                          ->orWhereNull('grupo_id');
+                            ->orWhereNull('grupo_id');
                     })
                     ->where('status', 1)
                     ->orderByDesc('created_at')
                     ->first();
 
-                if (!$esquema) {
+                if (! $esquema) {
                     continue;
                 }
 
@@ -70,8 +67,8 @@ class NotaEstudianteSeeder extends Seeder
                     if (rand(1, 100) <= 70) {
                         // Usar firstOrCreate para evitar duplicados
                         $nota = rand(
-                            (int)($tipoNota->nota_minima * 100),
-                            (int)($tipoNota->nota_maxima * 100)
+                            (int) ($tipoNota->nota_minima * 100),
+                            (int) ($tipoNota->nota_maxima * 100)
                         ) / 100;
 
                         $notaPonderada = NotaEstudiante::calcularNotaPonderada($nota, $tipoNota->peso);

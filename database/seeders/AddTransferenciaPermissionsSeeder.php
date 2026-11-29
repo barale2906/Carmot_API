@@ -19,18 +19,18 @@ class AddTransferenciaPermissionsSeeder extends Seeder
         app()[\Spatie\Permission\PermissionRegistrar::class]->forgetCachedPermissions();
 
         $superusuario = Role::findByName('superusuario');
-        $financiero   = Role::findByName('financiero');
-        $coordinador  = Role::findByName('coordinador');
-        $auxiliar     = Role::findByName('auxiliar');
+        $financiero = Role::findByName('financiero');
+        $coordinador = Role::findByName('coordinador');
+        $auxiliar = Role::findByName('auxiliar');
 
         // Permisos del catálogo de Bancos
-        Permission::firstOrCreate(['name' => 'co_bancos'],          ['descripcion' => 'ver bancos'])
+        Permission::firstOrCreate(['name' => 'co_bancos'], ['descripcion' => 'ver bancos'])
             ->syncRoles([$superusuario, $financiero, $coordinador, $auxiliar]);
 
-        Permission::firstOrCreate(['name' => 'co_bancosCrear'],     ['descripcion' => 'crear banco'])
+        Permission::firstOrCreate(['name' => 'co_bancosCrear'], ['descripcion' => 'crear banco'])
             ->syncRoles([$superusuario, $financiero, $coordinador]);
 
-        Permission::firstOrCreate(['name' => 'co_bancosEditar'],    ['descripcion' => 'editar banco'])
+        Permission::firstOrCreate(['name' => 'co_bancosEditar'], ['descripcion' => 'editar banco'])
             ->syncRoles([$superusuario, $financiero, $coordinador]);
 
         Permission::firstOrCreate(['name' => 'co_bancosInactivar'], ['descripcion' => 'inactivar banco'])

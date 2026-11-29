@@ -82,7 +82,7 @@ class CarteraDescuentoService
 
         // Descontar el costo efectivo de la cuota de matrícula pendiente, ya que
         // distribuir() la paga primero (orden oldest-to-newest por fecha_vencimiento).
-        $infoMatricula    = $this->calcularDescuentoMatricula($matricula, $fecha);
+        $infoMatricula = $this->calcularDescuentoMatricula($matricula, $fecha);
         $carteraMatricula = $matricula->carteras()->pendientes()->where('numero_cuota', 0)->first();
         if ($carteraMatricula) {
             $costoMatricula = (float) $carteraMatricula->saldo
@@ -101,23 +101,24 @@ class CarteraDescuentoService
             ->get();
 
         $valorTotal = 0.0;
-        $restante   = $montoAPagar;
+        $restante = $montoAPagar;
 
         // Sin corte al agotar el monto: una cuota con descuento del 100 % (costo efectivo 0)
         // se descarga igual que en ReciboPagoDistribucionService::distribuir().
         foreach ($carteras as $cartera) {
-            $saldo     = (float) $cartera->saldo;
+            $saldo = (float) $cartera->saldo;
             $esProxima = $cartera->fecha_vencimiento >= $fecha->toDateString();
 
             if (! $esProxima) {
                 // Cuota vencida (no debe existir por Condición 1, pero se maneja por robustez)
                 $restante -= min($restante, $saldo);
+
                 continue;
             }
 
             $cumpleAnticipacion = true;
             if ($diasRequeridos > 0) {
-                $diasAntelacion     = $fecha->diffInDays(Carbon::parse($cartera->fecha_vencimiento));
+                $diasAntelacion = $fecha->diffInDays(Carbon::parse($cartera->fecha_vencimiento));
                 $cumpleAnticipacion = $diasAntelacion >= $diasRequeridos;
             }
 
@@ -136,7 +137,7 @@ class CarteraDescuentoService
                 if ($restante >= $efectivaSaldo - 0.01) {
                     // Cuota completamente cubierta: acumular descuento y avanzar por costo efectivo
                     $valorTotal += $descuentoNuevo;
-                    $restante   -= $efectivaSaldo;
+                    $restante -= $efectivaSaldo;
                 } else {
                     // Monto insuficiente para cubrir ni siquiera el costo efectivo: pago parcial
                     $restante = 0;
@@ -156,8 +157,8 @@ class CarteraDescuentoService
         }
 
         return [
-            'aplica'    => true,
-            'valor'     => $valorTotal,
+            'aplica' => true,
+            'valor' => $valorTotal,
             'descuento' => $descuento,
             'descuentos' => [['descuento' => $descuento, 'valor' => $valorTotal]],
             'motivo' => "Pronto pago — {$descuento->nombre}",
@@ -168,13 +169,11 @@ class CarteraDescuentoService
      * Retorna el Descuento de pronto pago activo y vigente cuyo alcance (sede, curso, jornada)
      * cubre la matrícula, si existe.
      * Usado por ReciboPagoDistribucionService para aplicar el descuento per-cuota.
-     *
-     * @param  Carbon|null $fechaReferencia
-     * @return Descuento|null
      */
     public function obtenerDescuentoProntoPago(Matricula $matricula, ?Carbon $fechaReferencia = null): ?Descuento
     {
         $fecha = $fechaReferencia ?? Carbon::today();
+
         return Descuento::vigentes($fecha)
             ->where('origen', 1)
             ->descuentos()
@@ -237,8 +236,8 @@ class CarteraDescuentoService
     private function sinDescuento(string $motivo): array
     {
         return [
-            'aplica'    => false,
-            'valor'     => 0.0,
+            'aplica' => false,
+            'valor' => 0.0,
             'descuento' => null,
             'descuentos' => [],
             'motivo' => $motivo,

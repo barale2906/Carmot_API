@@ -34,25 +34,25 @@ class MatriculaValidarTest extends TestCase
         $ciclo = Ciclo::factory()->create();
 
         return array_merge([
-            'sede_id'            => $ciclo->sede_id,
-            'curso_id'           => $ciclo->curso_id,
-            'ciclo_id'           => $ciclo->id,
+            'sede_id' => $ciclo->sede_id,
+            'curso_id' => $ciclo->curso_id,
+            'ciclo_id' => $ciclo->id,
             'matriculado_por_id' => $this->usuario->id,
-            'comercial_id'       => $this->usuario->id,
-            'fecha_matricula'    => now()->format('Y-m-d'),
-            'fecha_inicio'       => now()->addDay()->format('Y-m-d'),
-            'monto'              => 500000,
+            'comercial_id' => $this->usuario->id,
+            'fecha_matricula' => now()->format('Y-m-d'),
+            'fecha_inicio' => now()->addDay()->format('Y-m-d'),
+            'monto' => 500000,
         ], $overrides);
     }
 
     private function estudianteNuevo(array $overrides = []): array
     {
         return array_merge([
-            'primer_nombre'         => 'Ana',
-            'primer_apellido'       => 'Pérez',
-            'email'                 => 'ana@example.com',
-            'documento'             => '1030535869',
-            'password'              => '1030535869',
+            'primer_nombre' => 'Ana',
+            'primer_apellido' => 'Pérez',
+            'email' => 'ana@example.com',
+            'documento' => '1030535869',
+            'password' => '1030535869',
             'password_confirmation' => '1030535869',
         ], $overrides);
     }
@@ -65,7 +65,7 @@ class MatriculaValidarTest extends TestCase
     /** @test */
     public function acepta_matricula_valida_de_estudiante_nuevo_sin_crear_registros(): void
     {
-        $datos    = $this->datosMatricula(['estudiante' => $this->estudianteNuevo()]);
+        $datos = $this->datosMatricula(['estudiante' => $this->estudianteNuevo()]);
         $usuarios = User::count();
 
         $this->validar($datos)->assertOk();
@@ -78,7 +78,7 @@ class MatriculaValidarTest extends TestCase
     public function rechaza_errores_de_la_matricula_para_estudiante_nuevo(): void
     {
         $this->validar($this->datosMatricula([
-            'estudiante'   => $this->estudianteNuevo(),
+            'estudiante' => $this->estudianteNuevo(),
             'fecha_inicio' => now()->subDay()->format('Y-m-d'),
         ]))->assertStatus(422)->assertJsonValidationErrors(['fecha_inicio']);
     }

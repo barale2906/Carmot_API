@@ -32,9 +32,13 @@ class InvNecesidadCompraTest extends TestCase
     use RefreshDatabase;
 
     private User $cajero;
+
     private User $estudiante;
+
     private Sede $sede;
+
     private InvAlmacen $almacen;
+
     private LpListaPrecio $lista;
 
     protected function setUp(): void
@@ -53,10 +57,10 @@ class InvNecesidadCompraTest extends TestCase
 
         $this->sede = Sede::factory()->create([
             'codigo_inventario' => 'TST-NEC',
-            'poblacion_id'      => $poblacion->id,
+            'poblacion_id' => $poblacion->id,
         ]);
 
-        $this->almacen    = InvAlmacen::factory()->create(['sede_id' => $this->sede->id]);
+        $this->almacen = InvAlmacen::factory()->create(['sede_id' => $this->sede->id]);
         $this->estudiante = User::factory()->create();
 
         $this->cajero = User::factory()->create();
@@ -66,10 +70,10 @@ class InvNecesidadCompraTest extends TestCase
         ]);
 
         $this->lista = LpListaPrecio::factory()->create([
-            'origen'       => 0,
-            'status'       => LpListaPrecio::STATUS_ACTIVA,
+            'origen' => 0,
+            'status' => LpListaPrecio::STATUS_ACTIVA,
             'fecha_inicio' => today()->subMonth()->toDateString(),
-            'fecha_fin'    => today()->addMonths(6)->toDateString(),
+            'fecha_fin' => today()->addMonths(6)->toDateString(),
         ]);
 
         $this->lista->poblaciones()->attach($poblacion->id);
@@ -90,7 +94,7 @@ class InvNecesidadCompraTest extends TestCase
         $kit = InvProducto::factory()->kit()->create();
         InvPrecioProducto::asignar($this->lista->id, $kit->id, 100000);
 
-        $grupo  = InvProducto::factory()->grupo()->create(['nombre' => 'Camisas']);
+        $grupo = InvProducto::factory()->grupo()->create(['nombre' => 'Camisas']);
         $tallaM = InvProducto::factory()->create(['producto_padre_id' => $grupo->id, 'status' => 1]);
         $tallaL = InvProducto::factory()->create(['producto_padre_id' => $grupo->id, 'status' => 1]);
 
@@ -103,10 +107,6 @@ class InvNecesidadCompraTest extends TestCase
 
     /**
      * Registra stock disponible de un producto en el almacén de pruebas.
-     *
-     * @param InvProducto $producto
-     * @param int         $cantidad
-     * @return void
      */
     private function darStock(InvProducto $producto, int $cantidad): void
     {
@@ -119,21 +119,17 @@ class InvNecesidadCompraTest extends TestCase
     /**
      * Vende de contado un producto, opcionalmente indicando las variantes del kit.
      *
-     * @param InvProducto $producto
-     * @param float       $total
-     * @param array       $variantesKit  Componentes [{kit_componente_id, producto_entregado_id}]
-     * @param int         $cantidad
-     * @return InvPedido
+     * @param  array  $variantesKit  Componentes [{kit_componente_id, producto_entregado_id}]
      */
     private function vender(InvProducto $producto, float $total, array $variantesKit = [], int $cantidad = 1): InvPedido
     {
         $payload = [
             'estudiante_id' => $this->estudiante->id,
-            'sede_id'       => $this->sede->id,
-            'almacen_id'    => $this->almacen->id,
-            'items'         => [['producto_id' => $producto->id, 'cantidad' => $cantidad]],
-            'monto_abono'   => $total,
-            'medios_pago'   => [['medio_pago' => 'efectivo', 'valor' => $total]],
+            'sede_id' => $this->sede->id,
+            'almacen_id' => $this->almacen->id,
+            'items' => [['producto_id' => $producto->id, 'cantidad' => $cantidad]],
+            'monto_abono' => $total,
+            'medios_pago' => [['medio_pago' => 'efectivo', 'valor' => $total]],
         ];
 
         if ($variantesKit) {
@@ -201,7 +197,7 @@ class InvNecesidadCompraTest extends TestCase
         $this->actingAs($this->cajero)
             ->postJson(route('inv-entregas.entregar-componentes', InvEntregaKit::firstOrFail()->id), [
                 'componentes' => [[
-                    'kit_componente_id'     => $k['comp']->id,
+                    'kit_componente_id' => $k['comp']->id,
                     'producto_entregado_id' => $k['tallaM']->id,
                 ]],
             ])
@@ -264,19 +260,19 @@ class InvNecesidadCompraTest extends TestCase
         $producto = InvProducto::factory()->create();
 
         $crear = fn (int $entregableId, string $fecha) => InvNecesidadCompra::create([
-            'producto_id'        => $producto->id,
-            'almacen_id'         => $this->almacen->id,
-            'estudiante_id'      => $this->estudiante->id,
+            'producto_id' => $producto->id,
+            'almacen_id' => $this->almacen->id,
+            'estudiante_id' => $this->estudiante->id,
             'cantidad_necesaria' => 2,
-            'entregable_type'    => InvEntregaSimple::class,
-            'entregable_id'      => $entregableId,
-            'status'             => InvNecesidadCompra::STATUS_PENDIENTE,
-            'notificado'         => false,
-            'created_at'         => $fecha,
+            'entregable_type' => InvEntregaSimple::class,
+            'entregable_id' => $entregableId,
+            'status' => InvNecesidadCompra::STATUS_PENDIENTE,
+            'notificado' => false,
+            'created_at' => $fecha,
         ]);
 
         $masReciente = $crear(1, now()->toDateTimeString());
-        $masAntigua  = $crear(2, now()->subDay()->toDateTimeString());
+        $masAntigua = $crear(2, now()->subDay()->toDateTimeString());
 
         // Llegan 3 unidades: alcanzan para una necesidad de 2, no para ambas.
         $this->darStock($producto, 3);
@@ -288,9 +284,6 @@ class InvNecesidadCompraTest extends TestCase
 
     /**
      * Vende un producto simple sin stock para dejar una necesidad pendiente de $cantidad.
-     *
-     * @param int $cantidad
-     * @return InvProducto
      */
     private function venderSimpleSinStock(int $cantidad): InvProducto
     {
@@ -310,8 +303,8 @@ class InvNecesidadCompraTest extends TestCase
         $this->actingAs($this->cajero)
             ->postJson(route('inv-movimientos.store'), [
                 'tipo_documento' => 'entrada',
-                'almacen_id'     => $this->almacen->id,
-                'lineas'         => [['producto_id' => $producto->id, 'cantidad' => 3]],
+                'almacen_id' => $this->almacen->id,
+                'lineas' => [['producto_id' => $producto->id, 'cantidad' => 3]],
             ])
             ->assertCreated();
 
@@ -331,10 +324,10 @@ class InvNecesidadCompraTest extends TestCase
 
         $this->actingAs($this->cajero)
             ->postJson(route('inv-movimientos.store'), [
-                'tipo_documento'     => 'traslado',
-                'almacen_id'         => $bodega->id,
+                'tipo_documento' => 'traslado',
+                'almacen_id' => $bodega->id,
                 'almacen_destino_id' => $this->almacen->id,
-                'lineas'             => [['producto_id' => $producto->id, 'cantidad' => 2]],
+                'lineas' => [['producto_id' => $producto->id, 'cantidad' => 2]],
             ])
             ->assertCreated();
 
@@ -349,8 +342,8 @@ class InvNecesidadCompraTest extends TestCase
         $this->actingAs($this->cajero)
             ->postJson(route('inv-movimientos.store'), [
                 'tipo_documento' => 'entrada',
-                'almacen_id'     => $this->almacen->id,
-                'lineas'         => [['producto_id' => $producto->id, 'cantidad' => 2]],
+                'almacen_id' => $this->almacen->id,
+                'lineas' => [['producto_id' => $producto->id, 'cantidad' => 2]],
             ])
             ->assertCreated();
 
@@ -397,17 +390,17 @@ class InvNecesidadCompraTest extends TestCase
         // Reproduce lo que dejaba el cálculo anterior: necesidad del grupo en ambas
         // líneas, más la de la variante en la línea sin stock.
         $base = [
-            'almacen_id'         => $this->almacen->id,
-            'estudiante_id'      => $this->estudiante->id,
+            'almacen_id' => $this->almacen->id,
+            'estudiante_id' => $this->estudiante->id,
             'cantidad_necesaria' => 2,
-            'entregable_type'    => InvEntregaKitComponente::class,
-            'status'             => InvNecesidadCompra::STATUS_PENDIENTE,
-            'notificado'         => false,
+            'entregable_type' => InvEntregaKitComponente::class,
+            'status' => InvNecesidadCompra::STATUS_PENDIENTE,
+            'notificado' => false,
         ];
         InvNecesidadCompra::query()->delete();
         $grupoDuplicada = InvNecesidadCompra::create($base + ['producto_id' => $k['grupo']->id, 'entregable_id' => $lineaSinStock->id]);
-        $grupoFantasma  = InvNecesidadCompra::create($base + ['producto_id' => $k['grupo']->id, 'entregable_id' => $lineaEntregada->id]);
-        $real           = InvNecesidadCompra::create($base + ['producto_id' => $k['tallaL']->id, 'entregable_id' => $lineaSinStock->id]);
+        $grupoFantasma = InvNecesidadCompra::create($base + ['producto_id' => $k['grupo']->id, 'entregable_id' => $lineaEntregada->id]);
+        $real = InvNecesidadCompra::create($base + ['producto_id' => $k['tallaL']->id, 'entregable_id' => $lineaSinStock->id]);
 
         (require database_path('migrations/2026_09_29_000001_depura_inv_necesidades_compra_duplicadas.php'))->up();
 

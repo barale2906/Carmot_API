@@ -9,8 +9,6 @@ return new class extends Migration
     /**
      * Agrega el campo origen a lp_listas_precios para distinguir
      * listas académicas (1) de listas de inventarios (0).
-     *
-     * @return void
      */
     public function up(): void
     {
@@ -26,8 +24,6 @@ return new class extends Migration
 
     /**
      * Revierte la migración eliminando el campo origen.
-     *
-     * @return void
      */
     public function down(): void
     {

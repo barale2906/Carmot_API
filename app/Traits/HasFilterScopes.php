@@ -7,20 +7,20 @@ trait HasFilterScopes
     /**
      * Scope para filtrar por búsqueda de nombre.
      *
-     * @param \Illuminate\Database\Eloquent\Builder $query
-     * @param string $search
+     * @param  \Illuminate\Database\Eloquent\Builder  $query
+     * @param  string  $search
      * @return \Illuminate\Database\Eloquent\Builder
      */
     public function scopeSearch($query, $search)
     {
-        return $query->where('nombre', 'like', '%' . $search . '%');
+        return $query->where('nombre', 'like', '%'.$search.'%');
     }
 
     /**
      * Scope para filtrar por ciudad.
      *
-     * @param \Illuminate\Database\Eloquent\Builder $query
-     * @param string $ciudad
+     * @param  \Illuminate\Database\Eloquent\Builder  $query
+     * @param  string  $ciudad
      * @return \Illuminate\Database\Eloquent\Builder
      */
     public function scopeByCiudad($query, $ciudad)
@@ -31,8 +31,8 @@ trait HasFilterScopes
     /**
      * Scope para filtrar por status.
      *
-     * @param \Illuminate\Database\Eloquent\Builder $query
-     * @param int $status
+     * @param  \Illuminate\Database\Eloquent\Builder  $query
+     * @param  int  $status
      * @return \Illuminate\Database\Eloquent\Builder
      */
     public function scopeByStatus($query, $status)
@@ -43,8 +43,8 @@ trait HasFilterScopes
     /**
      * Scope para filtrar por curso.
      *
-     * @param \Illuminate\Database\Eloquent\Builder $query
-     * @param int $cursoId
+     * @param  \Illuminate\Database\Eloquent\Builder  $query
+     * @param  int  $cursoId
      * @return \Illuminate\Database\Eloquent\Builder
      */
     public function scopeByCurso($query, $cursoId)
@@ -55,8 +55,8 @@ trait HasFilterScopes
     /**
      * Scope para filtrar por gestor.
      *
-     * @param \Illuminate\Database\Eloquent\Builder $query
-     * @param int $gestorId
+     * @param  \Illuminate\Database\Eloquent\Builder  $query
+     * @param  int  $gestorId
      * @return \Illuminate\Database\Eloquent\Builder
      */
     public function scopeByGestor($query, $gestorId)
@@ -67,8 +67,7 @@ trait HasFilterScopes
     /**
      * Scope para aplicar múltiples filtros de manera dinámica.
      *
-     * @param \Illuminate\Database\Eloquent\Builder $query
-     * @param array $filters
+     * @param  \Illuminate\Database\Eloquent\Builder  $query
      * @return \Illuminate\Database\Eloquent\Builder
      */
     public function scopeWithFilters($query, array $filters)

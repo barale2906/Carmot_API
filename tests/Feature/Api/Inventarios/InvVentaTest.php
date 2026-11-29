@@ -28,12 +28,19 @@ class InvVentaTest extends TestCase
     use RefreshDatabase;
 
     private User $cajero;
+
     private User $estudiante;
+
     private Sede $sede;
+
     private InvAlmacen $almacen;
+
     private InvProducto $producto;
+
     private LpListaPrecio $lista;
+
     private CuentaBancaria $cuenta;
+
     private float $precio = 50000;
 
     protected function setUp(): void
@@ -51,10 +58,10 @@ class InvVentaTest extends TestCase
         // Sede con código para numerar recibos de inventario
         $this->sede = Sede::factory()->create([
             'codigo_inventario' => 'TST-INV',
-            'poblacion_id'      => $poblacion->id,
+            'poblacion_id' => $poblacion->id,
         ]);
 
-        $this->almacen    = InvAlmacen::factory()->create(['sede_id' => $this->sede->id]);
+        $this->almacen = InvAlmacen::factory()->create(['sede_id' => $this->sede->id]);
         $this->estudiante = User::factory()->create();
 
         $this->cajero = User::factory()->create();
@@ -74,45 +81,39 @@ class InvVentaTest extends TestCase
 
     /**
      * Crea la lista de precios y el precio del producto, vinculados a la población de la sede.
-     *
-     * @param int $poblacionId
-     * @return void
      */
     private function configurarPrecioVigente(int $poblacionId): void
     {
         $this->lista = $lista = LpListaPrecio::factory()->create([
-            'origen'      => 0,
-            'status'      => LpListaPrecio::STATUS_ACTIVA,
+            'origen' => 0,
+            'status' => LpListaPrecio::STATUS_ACTIVA,
             'fecha_inicio' => today()->subMonth()->toDateString(),
-            'fecha_fin'    => today()->addMonths(6)->toDateString(),
+            'fecha_fin' => today()->addMonths(6)->toDateString(),
         ]);
 
         $lista->poblaciones()->attach($poblacionId);
 
         InvPrecioProducto::create([
             'lista_precio_id' => $lista->id,
-            'producto_id'     => $this->producto->id,
-            'precio'          => $this->precio,
+            'producto_id' => $this->producto->id,
+            'precio' => $this->precio,
         ]);
     }
 
     /**
      * Construye el payload base para crear un pedido.
-     *
-     * @param array $override
-     * @return array
      */
     private function payloadPedido(array $override = []): array
     {
         return array_merge([
             'estudiante_id' => $this->estudiante->id,
-            'sede_id'       => $this->sede->id,
-            'almacen_id'    => $this->almacen->id,
-            'items'         => [
+            'sede_id' => $this->sede->id,
+            'almacen_id' => $this->almacen->id,
+            'items' => [
                 ['producto_id' => $this->producto->id, 'cantidad' => 1],
             ],
-            'monto_abono'   => $this->precio,
-            'medios_pago'   => [
+            'monto_abono' => $this->precio,
+            'medios_pago' => [
                 ['medio_pago' => 'efectivo', 'valor' => $this->precio],
             ],
         ], $override);
@@ -127,25 +128,25 @@ class InvVentaTest extends TestCase
             ->postJson(route('inv-ventas.store'), $this->payloadPedido())
             ->assertCreated()
             ->assertJsonStructure([
-                'data'   => ['id', 'valor_total', 'saldo', 'status'],
+                'data' => ['id', 'valor_total', 'saldo', 'status'],
                 'recibo' => ['id', 'numero_recibo'],
             ]);
 
         $this->assertDatabaseHas('inv_pedidos', [
             'estudiante_id' => $this->estudiante->id,
-            'sede_id'       => $this->sede->id,
+            'sede_id' => $this->sede->id,
         ]);
 
         // El recibo debe tener origen=inventarios y el prefijo codigo_inventario de la sede
         $this->assertDatabaseHas('recibos_pago', [
-            'origen'  => 0,
+            'origen' => 0,
             'sede_id' => $this->sede->id,
             'prefijo' => $this->sede->codigo_inventario,
         ]);
 
         // El numero_recibo debe comenzar con el codigo_inventario de la sede
         $numeroRecibo = $response->json('recibo.numero_recibo');
-        $this->assertStringStartsWith($this->sede->codigo_inventario . '-', $numeroRecibo);
+        $this->assertStringStartsWith($this->sede->codigo_inventario.'-', $numeroRecibo);
     }
 
     /** @test */
@@ -183,7 +184,7 @@ class InvVentaTest extends TestCase
 
         // Formato esperado: {codigo_inventario}-NNNN, ej. "TST-INV-0001"
         $this->assertMatchesRegularExpression(
-            '/^' . preg_quote($this->sede->codigo_inventario, '/') . '-\d{4}$/',
+            '/^'.preg_quote($this->sede->codigo_inventario, '/').'-\d{4}$/',
             $numeroRecibo,
             "El numero_recibo '{$numeroRecibo}' no comienza con el codigo_inventario de la sede '{$this->sede->codigo_inventario}'"
         );
@@ -288,10 +289,10 @@ class InvVentaTest extends TestCase
     public function store_con_abono_parcial_no_entrega_aunque_se_pida_entrega_inmediata(): void
     {
         InvStock::create([
-            'almacen_id'          => $this->almacen->id,
-            'producto_id'         => $this->producto->id,
-            'cantidad_total'      => 10,
-            'cantidad_reservada'  => 0,
+            'almacen_id' => $this->almacen->id,
+            'producto_id' => $this->producto->id,
+            'cantidad_total' => 10,
+            'cantidad_reservada' => 0,
             'cantidad_disponible' => 10,
         ]);
 
@@ -299,8 +300,8 @@ class InvVentaTest extends TestCase
 
         $pedidoId = $this->actingAs($this->cajero)
             ->postJson(route('inv-ventas.store'), $this->payloadPedido([
-                'monto_abono'       => $abono,
-                'medios_pago'       => [['medio_pago' => 'efectivo', 'valor' => $abono]],
+                'monto_abono' => $abono,
+                'medios_pago' => [['medio_pago' => 'efectivo', 'valor' => $abono]],
                 'entrega_inmediata' => true,
             ]))
             ->assertCreated()
@@ -334,9 +335,9 @@ class InvVentaTest extends TestCase
             ->assertCreated();
 
         $this->assertDatabaseHas('recibos_pago', [
-            'origen'        => ReciboPago::ORIGEN_INVENTARIOS,
-            'sede_id'       => $sedeTurno->id,
-            'prefijo'       => 'CINV',
+            'origen' => ReciboPago::ORIGEN_INVENTARIOS,
+            'sede_id' => $sedeTurno->id,
+            'prefijo' => 'CINV',
             'numero_recibo' => 'CINV-0001',
         ]);
     }
@@ -519,14 +520,14 @@ class InvVentaTest extends TestCase
     {
         // Crear pedido activo directamente
         $pedido = InvPedido::create([
-            'estudiante_id'   => $this->estudiante->id,
-            'sede_id'         => $this->sede->id,
-            'almacen_id'      => $this->almacen->id,
-            'cajero_id'       => $this->cajero->id,
-            'valor_total'     => 100000,
+            'estudiante_id' => $this->estudiante->id,
+            'sede_id' => $this->sede->id,
+            'almacen_id' => $this->almacen->id,
+            'cajero_id' => $this->cajero->id,
+            'valor_total' => 100000,
             'abono_acumulado' => 50000,
-            'saldo'           => 50000,
-            'status'          => InvPedido::STATUS_ACTIVO,
+            'saldo' => 50000,
+            'status' => InvPedido::STATUS_ACTIVO,
         ]);
 
         $this->actingAs($this->cajero)
@@ -538,9 +539,9 @@ class InvVentaTest extends TestCase
             ->assertJsonStructure(['data' => ['status', 'saldo'], 'recibo' => ['id']]);
 
         $this->assertDatabaseHas('inv_pedidos', [
-            'id'              => $pedido->id,
+            'id' => $pedido->id,
             'abono_acumulado' => 100000,
-            'saldo'           => 0,
+            'saldo' => 0,
         ]);
     }
 
@@ -548,14 +549,14 @@ class InvVentaTest extends TestCase
     public function abonar_rechaza_pedido_no_activo(): void
     {
         $pedido = InvPedido::create([
-            'estudiante_id'   => $this->estudiante->id,
-            'sede_id'         => $this->sede->id,
-            'almacen_id'      => $this->almacen->id,
-            'cajero_id'       => $this->cajero->id,
-            'valor_total'     => 100000,
+            'estudiante_id' => $this->estudiante->id,
+            'sede_id' => $this->sede->id,
+            'almacen_id' => $this->almacen->id,
+            'cajero_id' => $this->cajero->id,
+            'valor_total' => 100000,
             'abono_acumulado' => 100000,
-            'saldo'           => 0,
-            'status'          => InvPedido::STATUS_PAGADO,
+            'saldo' => 0,
+            'status' => InvPedido::STATUS_PAGADO,
         ]);
 
         $this->actingAs($this->cajero)
@@ -570,14 +571,14 @@ class InvVentaTest extends TestCase
     public function abonar_falla_si_monto_supera_saldo(): void
     {
         $pedido = InvPedido::create([
-            'estudiante_id'   => $this->estudiante->id,
-            'sede_id'         => $this->sede->id,
-            'almacen_id'      => $this->almacen->id,
-            'cajero_id'       => $this->cajero->id,
-            'valor_total'     => 100000,
+            'estudiante_id' => $this->estudiante->id,
+            'sede_id' => $this->sede->id,
+            'almacen_id' => $this->almacen->id,
+            'cajero_id' => $this->cajero->id,
+            'valor_total' => 100000,
             'abono_acumulado' => 50000,
-            'saldo'           => 50000,
-            'status'          => InvPedido::STATUS_ACTIVO,
+            'saldo' => 50000,
+            'status' => InvPedido::STATUS_ACTIVO,
         ]);
 
         $this->actingAs($this->cajero)
@@ -595,11 +596,11 @@ class InvVentaTest extends TestCase
     {
         $descuento = Descuento::factory()->create([
             'tipo_movimiento' => 'descuento',
-            'tipo'            => 'porcentual',
-            'valor'           => 10,  // 10%
-            'status'          => Descuento::STATUS_ACTIVO,
-            'fecha_inicio'    => today()->subDay(),
-            'fecha_fin'       => today()->addMonth(),
+            'tipo' => 'porcentual',
+            'valor' => 10,  // 10%
+            'status' => Descuento::STATUS_ACTIVO,
+            'fecha_inicio' => today()->subDay(),
+            'fecha_fin' => today()->addMonth(),
         ]);
 
         $precioConDescuento = $this->precio * 0.90;
@@ -607,7 +608,7 @@ class InvVentaTest extends TestCase
 
         $response = $this->actingAs($this->cajero)
             ->postJson(route('inv-ventas.store'), $this->payloadPedido([
-                'items'       => [['producto_id' => $this->producto->id, 'cantidad' => 1, 'descuento_id' => $descuento->id]],
+                'items' => [['producto_id' => $this->producto->id, 'cantidad' => 1, 'descuento_id' => $descuento->id]],
                 'monto_abono' => $abono,
                 'medios_pago' => [['medio_pago' => 'efectivo', 'valor' => $abono]],
             ]))
@@ -622,7 +623,7 @@ class InvVentaTest extends TestCase
     {
         $response = $this->actingAs($this->cajero)
             ->postJson(route('inv-ventas.store'), $this->payloadPedido([
-                'items'       => [['producto_id' => $this->producto->id, 'cantidad' => 1, 'descuento_id' => 99999]],
+                'items' => [['producto_id' => $this->producto->id, 'cantidad' => 1, 'descuento_id' => 99999]],
                 'monto_abono' => $this->precio,
                 'medios_pago' => [['medio_pago' => 'efectivo', 'valor' => $this->precio]],
             ]))
@@ -633,15 +634,15 @@ class InvVentaTest extends TestCase
     public function abonar_deniega_sin_permiso(): void
     {
         $sinPermiso = User::factory()->create();
-        $pedido     = InvPedido::create([
-            'estudiante_id'   => $this->estudiante->id,
-            'sede_id'         => $this->sede->id,
-            'almacen_id'      => $this->almacen->id,
-            'cajero_id'       => $this->cajero->id,
-            'valor_total'     => 100000,
+        $pedido = InvPedido::create([
+            'estudiante_id' => $this->estudiante->id,
+            'sede_id' => $this->sede->id,
+            'almacen_id' => $this->almacen->id,
+            'cajero_id' => $this->cajero->id,
+            'valor_total' => 100000,
             'abono_acumulado' => 0,
-            'saldo'           => 100000,
-            'status'          => InvPedido::STATUS_ACTIVO,
+            'saldo' => 100000,
+            'status' => InvPedido::STATUS_ACTIVO,
         ]);
 
         $this->actingAs($sinPermiso)
@@ -657,7 +658,7 @@ class InvVentaTest extends TestCase
     /**
      * Registra stock del producto de pruebas en el almacén.
      *
-     * @param int $cantidad
+     * @param  int  $cantidad
      * @return void
      */
     /**
@@ -674,10 +675,10 @@ class InvVentaTest extends TestCase
     private function darStock(int $cantidad): void
     {
         InvStock::create([
-            'almacen_id'          => $this->almacen->id,
-            'producto_id'         => $this->producto->id,
-            'cantidad_total'      => $cantidad,
-            'cantidad_reservada'  => 0,
+            'almacen_id' => $this->almacen->id,
+            'producto_id' => $this->producto->id,
+            'cantidad_total' => $cantidad,
+            'cantidad_reservada' => 0,
             'cantidad_disponible' => $cantidad,
         ]);
     }
@@ -685,15 +686,14 @@ class InvVentaTest extends TestCase
     /**
      * Crea una venta pagada por transferencia y devuelve [pedidoId, reciboId].
      *
-     * @param float $monto
      * @return array{0: int, 1: int}
      */
     private function venderPorTransferencia(float $monto): array
     {
         $response = $this->actingAs($this->cajero)
             ->postJson(route('inv-ventas.store'), $this->payloadPedido([
-                'monto_abono'       => $monto,
-                'medios_pago'       => [['medio_pago' => 'transferencia', 'fecha_transferencia' => now()->toDateString(), 'valor' => $monto, 'cuenta_bancaria_id' => $this->cuenta->id]],
+                'monto_abono' => $monto,
+                'medios_pago' => [['medio_pago' => 'transferencia', 'fecha_transferencia' => now()->toDateString(), 'valor' => $monto, 'cuenta_bancaria_id' => $this->cuenta->id]],
                 'entrega_inmediata' => true,
             ]))
             ->assertCreated();
@@ -728,9 +728,9 @@ class InvVentaTest extends TestCase
         [, $reciboId] = $this->venderPorTransferencia($this->precio);
 
         $this->assertDatabaseHas('recibo_pago_medio_pago', [
-            'recibo_pago_id'     => $reciboId,
+            'recibo_pago_id' => $reciboId,
             'cuenta_bancaria_id' => $this->cuenta->id,
-            'banco_id'           => $this->cuenta->banco_id,
+            'banco_id' => $this->cuenta->banco_id,
         ]);
     }
 
@@ -741,7 +741,7 @@ class InvVentaTest extends TestCase
 
         $response = $this->actingAs($this->cajero)
             ->postJson(route('inv-ventas.store'), $this->payloadPedido([
-                'medios_pago'       => [['medio_pago' => 'transferencia', 'fecha_transferencia' => now()->toDateString(), 'valor' => $this->precio, 'cuenta_bancaria_id' => $this->cuenta->id]],
+                'medios_pago' => [['medio_pago' => 'transferencia', 'fecha_transferencia' => now()->toDateString(), 'valor' => $this->precio, 'cuenta_bancaria_id' => $this->cuenta->id]],
                 'entrega_inmediata' => true,
             ]))
             ->assertCreated()
@@ -769,10 +769,10 @@ class InvVentaTest extends TestCase
             ->assertOk();
 
         $this->assertDatabaseHas('inv_pedidos', [
-            'id'              => $pedidoId,
-            'status'          => InvPedido::STATUS_PAGADO,
+            'id' => $pedidoId,
+            'status' => InvPedido::STATUS_PAGADO,
             'abono_acumulado' => $this->precio,
-            'saldo'           => 0,
+            'saldo' => 0,
         ]);
         $this->assertDatabaseHas('inv_entregas_simple', ['status' => 'pendiente']);
         $this->assertDatabaseCount('inv_movimientos', 0);
@@ -792,10 +792,10 @@ class InvVentaTest extends TestCase
             ->assertOk();
 
         $this->assertDatabaseHas('inv_pedidos', [
-            'id'              => $pedidoId,
-            'status'          => InvPedido::STATUS_ACTIVO,
+            'id' => $pedidoId,
+            'status' => InvPedido::STATUS_ACTIVO,
             'abono_acumulado' => $abono,
-            'saldo'           => $abono,
+            'saldo' => $abono,
         ]);
         $this->assertDatabaseCount('inv_entregas_simple', 0);
     }
@@ -817,8 +817,8 @@ class InvVentaTest extends TestCase
 
         $reciboId = $this->actingAs($this->cajero)
             ->postJson(route('inv-ventas.abonar', $pedidoId), [
-                'monto_abono'       => $mitad,
-                'medios_pago'       => [['medio_pago' => 'transferencia', 'fecha_transferencia' => now()->toDateString(), 'valor' => $mitad, 'cuenta_bancaria_id' => $this->cuenta->id]],
+                'monto_abono' => $mitad,
+                'medios_pago' => [['medio_pago' => 'transferencia', 'fecha_transferencia' => now()->toDateString(), 'valor' => $mitad, 'cuenta_bancaria_id' => $this->cuenta->id]],
                 'entrega_inmediata' => true,
             ])
             ->assertOk()
@@ -871,10 +871,10 @@ class InvVentaTest extends TestCase
             ->assertOk();
 
         $this->assertDatabaseHas('inv_pedidos', [
-            'id'              => $pedidoId,
-            'status'          => InvPedido::STATUS_ACTIVO,
+            'id' => $pedidoId,
+            'status' => InvPedido::STATUS_ACTIVO,
             'abono_acumulado' => 0,
-            'saldo'           => $this->precio,
+            'saldo' => $this->precio,
         ]);
     }
 
@@ -892,7 +892,7 @@ class InvVentaTest extends TestCase
 
         // La aprobación se revierte completa
         $this->assertDatabaseHas('recibos_pago', [
-            'id'     => $reciboId,
+            'id' => $reciboId,
             'status' => ReciboPago::STATUS_PENDIENTE_APROBACION,
         ]);
     }
@@ -910,7 +910,7 @@ class InvVentaTest extends TestCase
             ->assertUnprocessable();
 
         $this->assertDatabaseHas('recibos_pago', [
-            'id'     => $reciboId,
+            'id' => $reciboId,
             'status' => ReciboPago::STATUS_PENDIENTE_APROBACION,
         ]);
     }
@@ -955,10 +955,10 @@ class InvVentaTest extends TestCase
             ->assertOk();
 
         $this->assertDatabaseHas('inv_pedidos', [
-            'id'              => $response->json('data.id'),
-            'status'          => 'activo',
+            'id' => $response->json('data.id'),
+            'status' => 'activo',
             'abono_acumulado' => 0,
-            'saldo'           => $this->precio,
+            'saldo' => $this->precio,
         ]);
     }
 

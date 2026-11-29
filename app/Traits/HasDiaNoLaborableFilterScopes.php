@@ -7,15 +7,14 @@ trait HasDiaNoLaborableFilterScopes
     /**
      * Scope para búsqueda por nombre u observaciones.
      *
-     * @param \Illuminate\Database\Eloquent\Builder $query
-     * @param string $search
+     * @param  \Illuminate\Database\Eloquent\Builder  $query
      * @return \Illuminate\Database\Eloquent\Builder
      */
     public function scopeSearch($query, string $search)
     {
         return $query->where(function ($q) use ($search) {
-            $q->where('nombre', 'like', '%' . $search . '%')
-              ->orWhere('observaciones', 'like', '%' . $search . '%');
+            $q->where('nombre', 'like', '%'.$search.'%')
+                ->orWhere('observaciones', 'like', '%'.$search.'%');
         });
     }
 
@@ -23,8 +22,7 @@ trait HasDiaNoLaborableFilterScopes
      * Scope para filtrar los días que aplican a una sede: los de esa sede
      * más los generales (sede_id NULL).
      *
-     * @param \Illuminate\Database\Eloquent\Builder $query
-     * @param int|null $sedeId
+     * @param  \Illuminate\Database\Eloquent\Builder  $query
      * @return \Illuminate\Database\Eloquent\Builder
      */
     public function scopeAplicaASede($query, ?int $sedeId)
@@ -40,9 +38,7 @@ trait HasDiaNoLaborableFilterScopes
     /**
      * Scope para filtrar por rango de fechas (inclusive).
      *
-     * @param \Illuminate\Database\Eloquent\Builder $query
-     * @param string $desde
-     * @param string $hasta
+     * @param  \Illuminate\Database\Eloquent\Builder  $query
      * @return \Illuminate\Database\Eloquent\Builder
      */
     public function scopeEnRango($query, string $desde, string $hasta)
@@ -54,8 +50,7 @@ trait HasDiaNoLaborableFilterScopes
      * Scope para aplicar múltiples filtros de manera dinámica.
      * Filtros: search, tipo, sede_id (incluye los generales), solo_generales, anio, fecha_desde, fecha_hasta, status.
      *
-     * @param \Illuminate\Database\Eloquent\Builder $query
-     * @param array $filters
+     * @param  \Illuminate\Database\Eloquent\Builder  $query
      * @return \Illuminate\Database\Eloquent\Builder
      */
     public function scopeWithFilters($query, array $filters)

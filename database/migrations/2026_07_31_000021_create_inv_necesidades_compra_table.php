@@ -12,8 +12,6 @@ return new class extends Migration
      * Se genera cuando no hay stock suficiente en el momento de despachar.
      * Cuando el stock llega (entrada de mercancía), se notifica a los cajeros de la sede
      * y se marca como atendida.
-     *
-     * @return void
      */
     public function up(): void
     {
@@ -50,9 +48,6 @@ return new class extends Migration
         });
     }
 
-    /**
-     * @return void
-     */
     public function down(): void
     {
         Schema::dropIfExists('inv_necesidades_compra');

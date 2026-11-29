@@ -4,8 +4,6 @@ namespace Database\Factories\Academico;
 
 use App\Models\Academico\Curso;
 use App\Models\Academico\Grupo;
-use App\Models\Academico\Modulo;
-use App\Models\Academico\Programacion;
 use App\Models\Configuracion\Sede;
 use Illuminate\Database\Eloquent\Factories\Factory;
 
@@ -31,7 +29,7 @@ class ProgramacionFactory extends Factory
             'Programación de Verano 2024', 'Programación de Invierno 2024',
             'Programación Regular 2024', 'Programación Extraordinaria 2024',
             'Programación Básica 2024', 'Programación Avanzada 2024',
-            'Programación de Actualización 2024', 'Programación de Especialización 2024'
+            'Programación de Actualización 2024', 'Programación de Especialización 2024',
         ];
 
         // Descripciones de programaciones académicas
@@ -45,7 +43,7 @@ class ProgramacionFactory extends Factory
             'Programación básica de fundamentos',
             'Programación avanzada de especialización',
             'Programación de actualización profesional',
-            'Programación de especialización técnica'
+            'Programación de especialización técnica',
         ];
 
         // Seleccionar curso y sede
@@ -134,14 +132,14 @@ class ProgramacionFactory extends Factory
             $programacion->asignarGruposConFechas($fechasCalculadas);
 
             // Actualizar fecha de inicio y fin de la programación
-            if (!empty($fechasCalculadas)) {
+            if (! empty($fechasCalculadas)) {
                 $fechasInicio = array_filter(array_column($fechasCalculadas, 'fecha_inicio_grupo'));
                 $fechasFin = array_filter(array_column($fechasCalculadas, 'fecha_fin_grupo'));
 
-                if (!empty($fechasInicio)) {
+                if (! empty($fechasInicio)) {
                     $programacion->fecha_inicio = min($fechasInicio);
                 }
-                if (!empty($fechasFin)) {
+                if (! empty($fechasFin)) {
                     $programacion->fecha_fin = max($fechasFin);
                 }
                 $programacion->save();
@@ -153,9 +151,8 @@ class ProgramacionFactory extends Factory
      * Calcula las fechas de inicio y fin para cada grupo basándose en sus horarios y duración del módulo.
      * Los grupos pueden iniciar en paralelo (mismo día) o secuencialmente.
      *
-     * @param \Illuminate\Database\Eloquent\Collection $grupos
-     * @param string $fechaInicioBase Fecha de inicio base de la programación
-     * @return array
+     * @param  \Illuminate\Database\Eloquent\Collection  $grupos
+     * @param  string  $fechaInicioBase  Fecha de inicio base de la programación
      */
     private function calcularFechasGrupos($grupos, string $fechaInicioBase): array
     {
@@ -204,9 +201,8 @@ class ProgramacionFactory extends Factory
     /**
      * Obtiene el primer día de clase del grupo basándose en sus horarios.
      *
-     * @param \App\Models\Academico\Grupo $grupo
-     * @param \Carbon\Carbon $fechaBase Fecha base desde donde buscar
-     * @return \Carbon\Carbon
+     * @param  \App\Models\Academico\Grupo  $grupo
+     * @param  \Carbon\Carbon  $fechaBase  Fecha base desde donde buscar
      */
     private function obtenerPrimerDiaClase($grupo, \Carbon\Carbon $fechaBase): \Carbon\Carbon
     {
@@ -370,8 +366,7 @@ class ProgramacionFactory extends Factory
     /**
      * Método auxiliar para asignar grupos del curso con una cantidad específica.
      *
-     * @param int $cantidadMaxima Cantidad máxima de grupos a asignar
-     * @return static
+     * @param  int  $cantidadMaxima  Cantidad máxima de grupos a asignar
      */
     private function conGruposDelCursoConCantidad(int $cantidadMaxima): static
     {
@@ -400,14 +395,14 @@ class ProgramacionFactory extends Factory
             $fechasCalculadas = $this->calcularFechasGrupos($gruposSeleccionados, $programacion->fecha_inicio);
             $programacion->asignarGruposConFechas($fechasCalculadas);
 
-            if (!empty($fechasCalculadas)) {
+            if (! empty($fechasCalculadas)) {
                 $fechasInicio = array_filter(array_column($fechasCalculadas, 'fecha_inicio_grupo'));
                 $fechasFin = array_filter(array_column($fechasCalculadas, 'fecha_fin_grupo'));
 
-                if (!empty($fechasInicio)) {
+                if (! empty($fechasInicio)) {
                     $programacion->fecha_inicio = min($fechasInicio);
                 }
-                if (!empty($fechasFin)) {
+                if (! empty($fechasFin)) {
                     $programacion->fecha_fin = max($fechasFin);
                 }
                 $programacion->save();
@@ -422,10 +417,10 @@ class ProgramacionFactory extends Factory
     {
         return $this->afterMaking(function ($programacion) {
             // Solo crear nuevas relaciones si no existen datos en la BD
-            if (!$programacion->curso_id && Curso::count() === 0) {
+            if (! $programacion->curso_id && Curso::count() === 0) {
                 $programacion->curso_id = Curso::factory();
             }
-            if (!$programacion->sede_id && Sede::count() === 0) {
+            if (! $programacion->sede_id && Sede::count() === 0) {
                 $programacion->sede_id = Sede::factory();
             }
         });

@@ -46,7 +46,6 @@ use Illuminate\Database\Eloquent\SoftDeletes;
  * @property \Carbon\Carbon $created_at
  * @property \Carbon\Carbon $updated_at
  * @property \Carbon\Carbon|null $deleted_at
- *
  * @property-read \Illuminate\Database\Eloquent\Collection $listasPrecios
  * @property-read \Illuminate\Database\Eloquent\Collection $productos
  * @property-read \Illuminate\Database\Eloquent\Collection $sedes
@@ -55,36 +54,49 @@ use Illuminate\Database\Eloquent\SoftDeletes;
  */
 class Descuento extends Model
 {
-    use HasFactory, SoftDeletes, HasFilterScopes, HasGenericScopes,
-        HasSortingScopes, HasRelationScopes, HasDescuentoStatus;
+    use HasDescuentoStatus, HasFactory, HasFilterScopes, HasGenericScopes,
+        HasRelationScopes, HasSortingScopes, SoftDeletes;
 
     // ── tipo_movimiento ───────────────────────────────────────────────────────
-    const MOVIMIENTO_DESCUENTO  = 'descuento';
+    const MOVIMIENTO_DESCUENTO = 'descuento';
+
     const MOVIMIENTO_SOBRECARGO = 'sobrecargo';
 
     // ── tipo ──────────────────────────────────────────────────────────────────
-    const TIPO_PORCENTUAL  = 'porcentual';
-    const TIPO_VALOR_FIJO  = 'valor_fijo';
+    const TIPO_PORCENTUAL = 'porcentual';
+
+    const TIPO_VALOR_FIJO = 'valor_fijo';
 
     // ── aplicacion ────────────────────────────────────────────────────────────
-    const APLICACION_VALOR_TOTAL  = 'valor_total';
-    const APLICACION_MATRICULA    = 'matricula';
-    const APLICACION_CUOTA        = 'cuota';
+    const APLICACION_VALOR_TOTAL = 'valor_total';
+
+    const APLICACION_MATRICULA = 'matricula';
+
+    const APLICACION_CUOTA = 'cuota';
+
     const APLICACION_VALOR_RECIBO = 'valor_recibo';   // sobrecargo sobre el total del recibo
+
     const APLICACION_SALDO_CARTERA = 'saldo_cartera'; // mora sobre el saldo pendiente de cartera
 
     // ── tipo_activacion ───────────────────────────────────────────────────────
-    const ACTIVACION_PAGO_ANTICIPADO     = 'pago_anticipado';
+    const ACTIVACION_PAGO_ANTICIPADO = 'pago_anticipado';
+
     const ACTIVACION_PROMOCION_MATRICULA = 'promocion_matricula';
-    const ACTIVACION_CODIGO_PROMOCIONAL  = 'codigo_promocional';
-    const ACTIVACION_MEDIO_PAGO          = 'medio_pago';      // sobrecargo disparado por el cajero al elegir medio
-    const ACTIVACION_MORA_AUTOMATICA     = 'mora_automatica'; // mora calculada por cron diario
+
+    const ACTIVACION_CODIGO_PROMOCIONAL = 'codigo_promocional';
+
+    const ACTIVACION_MEDIO_PAGO = 'medio_pago';      // sobrecargo disparado por el cajero al elegir medio
+
+    const ACTIVACION_MORA_AUTOMATICA = 'mora_automatica'; // mora calculada por cron diario
 
     // ── status ────────────────────────────────────────────────────────────────
-    const STATUS_INACTIVO   = 0;
+    const STATUS_INACTIVO = 0;
+
     const STATUS_EN_PROCESO = 1;
-    const STATUS_APROBADO   = 2;
-    const STATUS_ACTIVO     = 3;
+
+    const STATUS_APROBADO = 2;
+
+    const STATUS_ACTIVO = 3;
 
     /**
      * Campos que definen cuánto y cuándo se descuenta o recarga. En un descuento aprobado
@@ -100,8 +112,6 @@ class Descuento extends Model
 
     /**
      * Indica si los campos de cálculo ya no se pueden modificar (aprobado o activo).
-     *
-     * @return bool
      */
     public function calculoBloqueado(): bool
     {
@@ -128,11 +138,11 @@ class Descuento extends Model
      * @var array<string, string>
      */
     protected $casts = [
-        'valor'            => 'decimal:2',
+        'valor' => 'decimal:2',
         'dias_anticipacion' => 'integer',
-        'fecha_inicio'     => 'date',
-        'fecha_fin'        => 'date',
-        'status'           => 'integer',
+        'fecha_inicio' => 'date',
+        'fecha_fin' => 'date',
+        'status' => 'integer',
         'permite_acumulacion' => 'boolean',
         'medios_pago' => 'array',
         'marca_tarjeta' => 'array',
@@ -142,8 +152,6 @@ class Descuento extends Model
     /**
      * Relación con LpListaPrecio (muchos a muchos).
      * Un descuento puede aplicarse a múltiples listas de precios.
-     *
-     * @return BelongsToMany
      */
     public function listasPrecios(): BelongsToMany
     {
@@ -159,8 +167,6 @@ class Descuento extends Model
      * Relación con LpProducto (muchos a muchos).
      * Un descuento puede aplicarse a productos específicos.
      * Si está vacío, aplica a todos los productos de las listas relacionadas.
-     *
-     * @return BelongsToMany
      */
     public function productos(): BelongsToMany
     {
@@ -176,8 +182,6 @@ class Descuento extends Model
      * Relación con Sede (muchos a muchos).
      * Un descuento puede aplicarse a sedes específicas.
      * Si está vacío, aplica según ciudades o globalmente.
-     *
-     * @return BelongsToMany
      */
     public function sedes(): BelongsToMany
     {
@@ -193,8 +197,6 @@ class Descuento extends Model
      * Relación con Poblacion (muchos a muchos).
      * Un descuento puede aplicarse a ciudades específicas.
      * Si está vacío, aplica globalmente.
-     *
-     * @return BelongsToMany
      */
     public function poblaciones(): BelongsToMany
     {
@@ -224,8 +226,6 @@ class Descuento extends Model
     /**
      * Relación con DescuentoAplicado (uno a muchos).
      * Un descuento puede tener múltiples registros de aplicación.
-     *
-     * @return HasMany
      */
     public function descuentosAplicados(): HasMany
     {
@@ -236,8 +236,6 @@ class Descuento extends Model
      * Relación con RecibosPago (muchos a muchos).
      * Un descuento puede estar aplicado en múltiples recibos de pago.
      * La relación se establece a través de la tabla pivot recibo_pago_descuento.
-     *
-     * @return BelongsToMany
      */
     public function recibosPago(): BelongsToMany
     {
@@ -247,19 +245,20 @@ class Descuento extends Model
             'descuento_id',
             'recibo_pago_id'
         )->withPivot(['valor_descuento', 'valor_original', 'valor_final'])
-         ->withTimestamps();
+            ->withTimestamps();
     }
 
     /**
      * Verifica si el descuento está vigente en una fecha específica.
      * Un descuento está vigente si está activo (status = 3) y la fecha está dentro del rango de vigencia.
      *
-     * @param Carbon|null $fecha Fecha a verificar. Si es null, usa la fecha actual
+     * @param  Carbon|null  $fecha  Fecha a verificar. Si es null, usa la fecha actual
      * @return bool True si el descuento está vigente, false en caso contrario
      */
     public function estaVigente(?Carbon $fecha = null): bool
     {
         $fecha = $fecha ?? Carbon::now();
+
         return $fecha->between($this->fecha_inicio, $this->fecha_fin)
             && $this->status === self::STATUS_ACTIVO;
     }
@@ -267,10 +266,10 @@ class Descuento extends Model
     /**
      * Verifica si el descuento puede activarse según las condiciones proporcionadas.
      *
-     * @param Carbon|null $fecha Fecha actual para verificar vigencia
-     * @param string|null $codigoPromocional Código promocional (solo para tipo codigo_promocional)
-     * @param Carbon|null $fechaPago Fecha de pago (solo para tipo pago_anticipado)
-     * @param Carbon|null $fechaProgramada Fecha programada de pago (solo para tipo pago_anticipado)
+     * @param  Carbon|null  $fecha  Fecha actual para verificar vigencia
+     * @param  string|null  $codigoPromocional  Código promocional (solo para tipo codigo_promocional)
+     * @param  Carbon|null  $fechaPago  Fecha de pago (solo para tipo pago_anticipado)
+     * @param  Carbon|null  $fechaProgramada  Fecha programada de pago (solo para tipo pago_anticipado)
      * @return bool True si el descuento puede activarse, false en caso contrario
      */
     public function puedeActivar(
@@ -282,7 +281,7 @@ class Descuento extends Model
         $fecha = $fecha ?? Carbon::now();
 
         // Verificar que esté vigente
-        if (!$this->estaVigente($fecha)) {
+        if (! $this->estaVigente($fecha)) {
             return false;
         }
 
@@ -292,16 +291,17 @@ class Descuento extends Model
                 return $this->puedeActivarPorCodigo($codigoPromocional ?? '');
 
             case self::ACTIVACION_PAGO_ANTICIPADO:
-                if (!$fechaPago || !$fechaProgramada) {
+                if (! $fechaPago || ! $fechaProgramada) {
                     return false;
                 }
                 $diasAnticipacion = $fechaProgramada->diffInDays($fechaPago);
+
                 return $diasAnticipacion >= ($this->dias_anticipacion ?? 0);
 
             case self::ACTIVACION_PROMOCION_MATRICULA:
                 return true;
 
-            // Sobrecargos: la activación la gestiona el cajero (medio_pago) o el cron (mora_automatica)
+                // Sobrecargos: la activación la gestiona el cajero (medio_pago) o el cron (mora_automatica)
             case self::ACTIVACION_MEDIO_PAGO:
             case self::ACTIVACION_MORA_AUTOMATICA:
                 return true;
@@ -314,7 +314,7 @@ class Descuento extends Model
     /**
      * Verifica si el descuento puede activarse mediante código promocional.
      *
-     * @param string $codigo Código promocional ingresado
+     * @param  string  $codigo  Código promocional ingresado
      * @return bool True si el código es válido y el descuento puede activarse
      */
     public function puedeActivarPorCodigo(string $codigo): bool
@@ -323,7 +323,7 @@ class Descuento extends Model
             return false;
         }
 
-        if (!$this->estaVigente()) {
+        if (! $this->estaVigente()) {
             return false;
         }
 
@@ -334,7 +334,7 @@ class Descuento extends Model
      * Verifica si el descuento aplica a un producto específico.
      * Si el descuento no tiene productos asociados, aplica a todos.
      *
-     * @param int $productoId ID del producto
+     * @param  int  $productoId  ID del producto
      * @return bool True si aplica al producto, false en caso contrario
      */
     public function aplicaAProducto(int $productoId): bool
@@ -350,7 +350,7 @@ class Descuento extends Model
     /**
      * Verifica si el descuento aplica a una sede específica.
      *
-     * @param int $sedeId ID de la sede
+     * @param  int  $sedeId  ID de la sede
      * @return bool True si aplica a la sede, false en caso contrario
      */
     public function aplicaASede(int $sedeId): bool
@@ -376,7 +376,7 @@ class Descuento extends Model
     /**
      * Verifica si el descuento aplica a una población específica.
      *
-     * @param int $poblacionId ID de la población
+     * @param  int  $poblacionId  ID de la población
      * @return bool True si aplica a la población, false en caso contrario
      */
     public function aplicaAPoblacion(int $poblacionId): bool
@@ -401,7 +401,7 @@ class Descuento extends Model
      * Calcula el monto de un descuento sobre una base.
      * Para descuentos de valor fijo el resultado no puede exceder el monto base.
      *
-     * @param float $monto Monto base
+     * @param  float  $monto  Monto base
      * @return float Valor absoluto del descuento (nunca negativo)
      */
     public function calcularDescuento(float $monto): float
@@ -422,7 +422,7 @@ class Descuento extends Model
      * Soporta tipo porcentual (% sobre la base) y valor fijo (monto fijo independiente de la base).
      * Solo aplica para registros con tipo_movimiento='sobrecargo'.
      *
-     * @param float $monto Monto base (valor del medio de pago o saldo de cartera)
+     * @param  float  $monto  Monto base (valor del medio de pago o saldo de cartera)
      * @return float Valor del sobrecargo (nunca negativo)
      */
     public function calcularSobrecargo(float $monto): float
@@ -449,8 +449,8 @@ class Descuento extends Model
     /**
      * Verifica si este sobrecargo aplica al medio de pago y marca dados.
      *
-     * @param string $medioPago Medio de pago del recibo
-     * @param string|null $marcaTarjeta Marca de tarjeta (solo para tarjeta_*)
+     * @param  string  $medioPago  Medio de pago del recibo
+     * @param  string|null  $marcaTarjeta  Marca de tarjeta (solo para tarjeta_*)
      */
     public function aplicaAMedioPago(string $medioPago, ?string $marcaTarjeta = null): bool
     {
@@ -459,7 +459,7 @@ class Descuento extends Model
         }
 
         $medios = $this->medios_pago ?? [];
-        if (!in_array($medioPago, $medios, true)) {
+        if (! in_array($medioPago, $medios, true)) {
             return false;
         }
 
@@ -510,16 +510,16 @@ class Descuento extends Model
     /**
      * Scope: ajustes vigentes (activos y dentro del rango de fechas).
      *
-     * @param \Illuminate\Database\Eloquent\Builder $query
-     * @param Carbon|null $fecha
+     * @param  \Illuminate\Database\Eloquent\Builder  $query
      * @return \Illuminate\Database\Eloquent\Builder
      */
     public function scopeVigentes($query, ?Carbon $fecha = null)
     {
         $fecha = $fecha ?? Carbon::now();
+
         return $query->where('fecha_inicio', '<=', $fecha)
-                    ->where('fecha_fin', '>=', $fecha)
-                    ->where('status', self::STATUS_ACTIVO);
+            ->where('fecha_fin', '>=', $fecha)
+            ->where('status', self::STATUS_ACTIVO);
     }
 
     /**
@@ -541,9 +541,9 @@ class Descuento extends Model
     /**
      * Scope: sobrecargos activos para un medio de pago y opcionalmente una marca de tarjeta.
      *
-     * @param \Illuminate\Database\Eloquent\Builder $query
-     * @param string $medioPago Medio de pago (tarjeta_credito, tarjeta_debito, etc.)
-     * @param string|null $marcaTarjeta Marca de tarjeta (visa, mastercard, etc.)
+     * @param  \Illuminate\Database\Eloquent\Builder  $query
+     * @param  string  $medioPago  Medio de pago (tarjeta_credito, tarjeta_debito, etc.)
+     * @param  string|null  $marcaTarjeta  Marca de tarjeta (visa, mastercard, etc.)
      */
     public function scopePorMedioPago($query, string $medioPago, ?string $marcaTarjeta = null)
     {
@@ -555,7 +555,7 @@ class Descuento extends Model
                 // Si el sobrecargo tiene marcas específicas, filtrar; si no tiene (null), aplica a todas
                 $q->where(function ($inner) use ($marcaTarjeta) {
                     $inner->whereNull('marca_tarjeta')
-                          ->orWhereJsonContains('marca_tarjeta', $marcaTarjeta);
+                        ->orWhereJsonContains('marca_tarjeta', $marcaTarjeta);
                 });
             });
     }
@@ -624,7 +624,7 @@ class Descuento extends Model
             'descuentosAplicados',
             'listasPrecios.poblaciones',
             'productos.tipoProducto',
-            'recibosPago'
+            'recibosPago',
         ];
     }
 
@@ -650,7 +650,7 @@ class Descuento extends Model
             'productos',
             'sedes',
             'poblaciones',
-            'descuentosAplicados'
+            'descuentosAplicados',
         ];
     }
 
@@ -664,4 +664,3 @@ class Descuento extends Model
         return \Database\Factories\Financiero\Descuento\DescuentoFactory::new();
     }
 }
-

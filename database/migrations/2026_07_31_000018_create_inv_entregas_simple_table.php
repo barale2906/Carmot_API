@@ -11,8 +11,6 @@ return new class extends Migration
      *
      * Se genera automáticamente cuando el pedido pasa a status 'pagado'.
      * Una fila por cada inv_pedido_item de tipo simple.
-     *
-     * @return void
      */
     public function up(): void
     {
@@ -46,9 +44,6 @@ return new class extends Migration
         });
     }
 
-    /**
-     * @return void
-     */
     public function down(): void
     {
         Schema::dropIfExists('inv_entregas_simple');

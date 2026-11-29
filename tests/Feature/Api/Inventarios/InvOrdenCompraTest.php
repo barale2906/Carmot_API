@@ -22,8 +22,11 @@ class InvOrdenCompraTest extends TestCase
     use RefreshDatabase;
 
     private User $responsable;
+
     private InvProveedor $proveedor;
+
     private InvAlmacen $almacen;
+
     private InvProducto $producto;
 
     protected function setUp(): void
@@ -45,36 +48,33 @@ class InvOrdenCompraTest extends TestCase
             'inv_ocEnviar', 'inv_ocRecibir', 'inv_ocCancelar',
         ]);
 
-        $sede            = Sede::factory()->create(['codigo_inventario' => 'TST-INV']);
-        $this->almacen   = InvAlmacen::factory()->create(['sede_id' => $sede->id]);
+        $sede = Sede::factory()->create(['codigo_inventario' => 'TST-INV']);
+        $this->almacen = InvAlmacen::factory()->create(['sede_id' => $sede->id]);
         $this->proveedor = InvProveedor::factory()->create();
-        $this->producto  = InvProducto::factory()->create(['tipo' => 'simple']);
+        $this->producto = InvProducto::factory()->create(['tipo' => 'simple']);
     }
 
     /**
      * Crea una orden con un ítem en DB directamente.
-     *
-     * @param string $status
-     * @return InvOrdenCompra
      */
     private function crearOrden(string $status = InvOrdenCompra::STATUS_BORRADOR): InvOrdenCompra
     {
         $orden = InvOrdenCompra::create([
-            'proveedor_id'   => $this->proveedor->id,
-            'almacen_id'     => $this->almacen->id,
+            'proveedor_id' => $this->proveedor->id,
+            'almacen_id' => $this->almacen->id,
             'responsable_id' => $this->responsable->id,
-            'status'         => $status,
-            'subtotal'       => 50000,
-            'total'          => 50000,
+            'status' => $status,
+            'subtotal' => 50000,
+            'total' => 50000,
         ]);
 
         InvOrdenCompraItem::create([
-            'orden_id'              => $orden->id,
-            'producto_id'           => $this->producto->id,
-            'cantidad_solicitada'   => 10,
+            'orden_id' => $orden->id,
+            'producto_id' => $this->producto->id,
+            'cantidad_solicitada' => 10,
             'precio_costo_unitario' => 5000,
-            'subtotal'              => 50000,
-            'cantidad_recibida'     => 0,
+            'subtotal' => 50000,
+            'cantidad_recibida' => 0,
         ]);
 
         return $orden;
@@ -104,7 +104,7 @@ class InvOrdenCompraTest extends TestCase
         $this->crearOrden(InvOrdenCompra::STATUS_ENVIADA);
 
         $response = $this->actingAs($this->responsable)
-            ->getJson(route('inv-oc.index') . '?status=borrador')
+            ->getJson(route('inv-oc.index').'?status=borrador')
             ->assertOk();
 
         $this->assertCount(1, $response->json('data'));
@@ -126,13 +126,13 @@ class InvOrdenCompraTest extends TestCase
     public function store_crea_orden_en_borrador(): void
     {
         $payload = [
-            'proveedor_id'  => $this->proveedor->id,
-            'almacen_id'    => $this->almacen->id,
+            'proveedor_id' => $this->proveedor->id,
+            'almacen_id' => $this->almacen->id,
             'observaciones' => 'Pedido urgente',
-            'items'         => [
+            'items' => [
                 [
-                    'producto_id'          => $this->producto->id,
-                    'cantidad_solicitada'  => 5,
+                    'producto_id' => $this->producto->id,
+                    'cantidad_solicitada' => 5,
                     'precio_costo_unitario' => 10000,
                 ],
             ],
@@ -145,14 +145,14 @@ class InvOrdenCompraTest extends TestCase
 
         $this->assertDatabaseHas('inv_ordenes_compra', [
             'proveedor_id' => $this->proveedor->id,
-            'almacen_id'   => $this->almacen->id,
-            'status'       => 'borrador',
-            'total'        => 50000,
+            'almacen_id' => $this->almacen->id,
+            'status' => 'borrador',
+            'total' => 50000,
         ]);
 
         $this->assertDatabaseHas('inv_orden_compra_items', [
-            'producto_id'          => $this->producto->id,
-            'cantidad_solicitada'  => 5,
+            'producto_id' => $this->producto->id,
+            'cantidad_solicitada' => 5,
         ]);
     }
 
@@ -162,8 +162,8 @@ class InvOrdenCompraTest extends TestCase
         $this->actingAs($this->responsable)
             ->postJson(route('inv-oc.store'), [
                 'proveedor_id' => $this->proveedor->id,
-                'almacen_id'   => $this->almacen->id,
-                'items'        => [],
+                'almacen_id' => $this->almacen->id,
+                'items' => [],
             ])
             ->assertUnprocessable()
             ->assertJsonValidationErrors(['items']);
@@ -203,10 +203,10 @@ class InvOrdenCompraTest extends TestCase
         $this->actingAs($this->responsable)
             ->putJson(route('inv-oc.update', $orden), [
                 'observaciones' => 'Observación actualizada',
-                'items'         => [
+                'items' => [
                     [
-                        'producto_id'          => $this->producto->id,
-                        'cantidad_solicitada'  => 20,
+                        'producto_id' => $this->producto->id,
+                        'cantidad_solicitada' => 20,
                         'precio_costo_unitario' => 6000,
                     ],
                 ],
@@ -259,7 +259,7 @@ class InvOrdenCompraTest extends TestCase
     public function recibir_crea_entrada_de_stock_y_marca_orden_recibida(): void
     {
         $orden = $this->crearOrden(InvOrdenCompra::STATUS_ENVIADA);
-        $item  = $orden->items()->first();
+        $item = $orden->items()->first();
 
         $this->actingAs($this->responsable)
             ->postJson(route('inv-oc.recibir', $orden), [
@@ -274,7 +274,7 @@ class InvOrdenCompraTest extends TestCase
         // Stock debe haberse incrementado
         $this->assertDatabaseHas('inv_stock', [
             'producto_id' => $this->producto->id,
-            'almacen_id'  => $this->almacen->id,
+            'almacen_id' => $this->almacen->id,
         ]);
 
         $stock = InvStock::where('producto_id', $this->producto->id)
@@ -288,7 +288,7 @@ class InvOrdenCompraTest extends TestCase
     public function recibir_parcialmente_deja_orden_en_recibida_parcial(): void
     {
         $orden = $this->crearOrden(InvOrdenCompra::STATUS_ENVIADA);
-        $item  = $orden->items()->first();
+        $item = $orden->items()->first();
 
         $this->actingAs($this->responsable)
             ->postJson(route('inv-oc.recibir', $orden), [
@@ -304,7 +304,7 @@ class InvOrdenCompraTest extends TestCase
     public function recibir_rechaza_orden_cancelada(): void
     {
         $orden = $this->crearOrden(InvOrdenCompra::STATUS_CANCELADA);
-        $item  = $orden->items()->first();
+        $item = $orden->items()->first();
 
         $this->actingAs($this->responsable)
             ->postJson(route('inv-oc.recibir', $orden), [
@@ -357,7 +357,7 @@ class InvOrdenCompraTest extends TestCase
     public function recibir_rechaza_mas_de_lo_pendiente_o_un_item_de_otra_orden(): void
     {
         $orden = $this->crearOrden(InvOrdenCompra::STATUS_ENVIADA); // 10 solicitadas
-        $item  = $orden->items()->first();
+        $item = $orden->items()->first();
         $ajeno = $this->crearOrden(InvOrdenCompra::STATUS_ENVIADA)->items()->first();
 
         $this->actingAs($this->responsable)

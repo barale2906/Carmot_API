@@ -34,9 +34,6 @@ trait HasAplazamientoEstado
 
     /**
      * Texto legible del estado dado.
-     *
-     * @param int|null $estado
-     * @return string
      */
     public static function getEstadoText(?int $estado): string
     {
@@ -53,13 +50,11 @@ trait HasAplazamientoEstado
 
     /**
      * Retorna el entero correspondiente a un nombre de estado.
-     *
-     * @param string $nombre
-     * @return int|null
      */
     public static function getEstadoKey(string $nombre): ?int
     {
         $clave = array_search($nombre, self::getEstadoOptions(), true);
+
         return $clave !== false ? (int) $clave : null;
     }
 
@@ -68,7 +63,7 @@ trait HasAplazamientoEstado
      */
     public static function getEstadoValidationRule(): string
     {
-        return 'sometimes|integer|in:' . implode(',', array_keys(self::getEstadoOptions()));
+        return 'sometimes|integer|in:'.implode(',', array_keys(self::getEstadoOptions()));
     }
 
     // -------------------------------------------------------------------------

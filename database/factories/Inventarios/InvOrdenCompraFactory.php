@@ -23,21 +23,19 @@ class InvOrdenCompraFactory extends Factory
     public function definition(): array
     {
         return [
-            'proveedor_id'   => InvProveedor::factory(),
-            'almacen_id'     => InvAlmacen::factory(),
+            'proveedor_id' => InvProveedor::factory(),
+            'almacen_id' => InvAlmacen::factory(),
             'responsable_id' => User::factory(),
-            'status'         => InvOrdenCompra::STATUS_BORRADOR,
-            'subtotal'       => 0,
-            'total'          => 0,
-            'observaciones'  => null,
+            'status' => InvOrdenCompra::STATUS_BORRADOR,
+            'subtotal' => 0,
+            'total' => 0,
+            'observaciones' => null,
             'fecha_esperada' => $this->faker->dateTimeBetween('now', '+3 months')->format('Y-m-d'),
         ];
     }
 
     /**
      * Orden enviada al proveedor.
-     *
-     * @return static
      */
     public function enviada(): static
     {
@@ -46,8 +44,6 @@ class InvOrdenCompraFactory extends Factory
 
     /**
      * Orden parcialmente recibida.
-     *
-     * @return static
      */
     public function recibidaParcial(): static
     {
@@ -56,8 +52,6 @@ class InvOrdenCompraFactory extends Factory
 
     /**
      * Orden completamente recibida.
-     *
-     * @return static
      */
     public function recibida(): static
     {
@@ -66,8 +60,6 @@ class InvOrdenCompraFactory extends Factory
 
     /**
      * Orden cancelada.
-     *
-     * @return static
      */
     public function cancelada(): static
     {

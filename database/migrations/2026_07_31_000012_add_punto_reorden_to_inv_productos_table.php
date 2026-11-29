@@ -9,8 +9,6 @@ return new class extends Migration
     /**
      * Agrega punto_reorden a inv_productos para alertas de bajo stock.
      * Solo aplica a productos tipo=simple; kits y grupos lo ignoran.
-     *
-     * @return void
      */
     public function up(): void
     {
@@ -22,9 +20,6 @@ return new class extends Migration
         });
     }
 
-    /**
-     * @return void
-     */
     public function down(): void
     {
         Schema::table('inv_productos', function (Blueprint $table) {

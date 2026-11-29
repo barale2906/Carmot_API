@@ -8,8 +8,6 @@ return new class extends Migration
 {
     /**
      * Crea la tabla inv_unidades_medida para definir unidades como Unidad, Par, Caja, etc.
-     *
-     * @return void
      */
     public function up(): void
     {
@@ -28,8 +26,6 @@ return new class extends Migration
 
     /**
      * Elimina la tabla inv_unidades_medida.
-     *
-     * @return void
      */
     public function down(): void
     {

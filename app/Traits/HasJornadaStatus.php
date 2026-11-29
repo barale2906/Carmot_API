@@ -34,7 +34,7 @@ trait HasJornadaStatus
     /**
      * Obtiene el texto de la jornada basado en el número de jornada.
      *
-     * @param int|null $jornada Número de la jornada
+     * @param  int|null  $jornada  Número de la jornada
      * @return string Descripción de la jornada
      */
     public static function getJornadaText(?int $jornada): string
@@ -54,4 +54,3 @@ trait HasJornadaStatus
         return self::getJornadaText($this->jornada);
     }
 }
-

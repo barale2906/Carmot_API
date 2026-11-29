@@ -18,9 +18,8 @@ use Illuminate\Support\Collection;
 class ClasesDelDiaService
 {
     /**
-     * @param User     $usuario
-     * @param string   $fecha   "YYYY-MM-DD"
-     * @param int|null $sedeId  Limita a una sede (debe ser accesible para el usuario)
+     * @param  string  $fecha  "YYYY-MM-DD"
+     * @param  int|null  $sedeId  Limita a una sede (debe ser accesible para el usuario)
      * @return array{sedes: Collection, clases: Collection}
      */
     public function obtener(User $usuario, string $fecha, ?int $sedeId = null): array
@@ -49,22 +48,22 @@ class ClasesDelDiaService
         $estudiantesPorCiclo = $this->estudiantesPorCiclo($clases->pluck('ciclo_id')->unique());
 
         return [
-            'sedes'  => $sedes,
+            'sedes' => $sedes,
             'clases' => $clases->map(fn ($clase) => [
-                'id'                    => $clase->id,
-                'fecha_clase'           => $clase->fecha_clase->format('Y-m-d'),
-                'hora_inicio'           => $clase->hora_inicio,
-                'hora_fin'              => $clase->hora_fin,
-                'estado'                => $clase->estado,
-                'grupo'                 => ['id' => $clase->grupo->id, 'nombre' => $clase->grupo->nombre],
-                'modulo'                => $clase->grupo->modulo ? ['id' => $clase->grupo->modulo->id, 'nombre' => $clase->grupo->modulo->nombre] : null,
-                'curso'                 => $clase->ciclo->curso ? ['id' => $clase->ciclo->curso->id, 'nombre' => $clase->ciclo->curso->nombre] : null,
-                'sede'                  => $clase->grupo->sede ? ['id' => $clase->grupo->sede->id, 'nombre' => $clase->grupo->sede->nombre] : null,
+                'id' => $clase->id,
+                'fecha_clase' => $clase->fecha_clase->format('Y-m-d'),
+                'hora_inicio' => $clase->hora_inicio,
+                'hora_fin' => $clase->hora_fin,
+                'estado' => $clase->estado,
+                'grupo' => ['id' => $clase->grupo->id, 'nombre' => $clase->grupo->nombre],
+                'modulo' => $clase->grupo->modulo ? ['id' => $clase->grupo->modulo->id, 'nombre' => $clase->grupo->modulo->nombre] : null,
+                'curso' => $clase->ciclo->curso ? ['id' => $clase->ciclo->curso->id, 'nombre' => $clase->ciclo->curso->nombre] : null,
+                'sede' => $clase->grupo->sede ? ['id' => $clase->grupo->sede->id, 'nombre' => $clase->grupo->sede->nombre] : null,
                 'asistencias_registradas' => $clase->asistencias_count,
-                'estudiantes'           => $estudiantesPorCiclo->get($clase->ciclo_id, collect())->values(),
-                'invitados'             => $clase->reposicionesDestino->filter(fn ($r) => $r->estudiante)->map(fn ($r) => [
-                    'id'        => $r->estudiante->id,
-                    'name'      => $r->estudiante->name,
+                'estudiantes' => $estudiantesPorCiclo->get($clase->ciclo_id, collect())->values(),
+                'invitados' => $clase->reposicionesDestino->filter(fn ($r) => $r->estudiante)->map(fn ($r) => [
+                    'id' => $r->estudiante->id,
+                    'name' => $r->estudiante->name,
                     'documento' => $r->estudiante->documento,
                     'reposicion_id' => $r->id,
                 ])->values(),
@@ -92,8 +91,8 @@ class ClasesDelDiaService
             ->map(fn ($matriculas) => $matriculas
                 ->unique('estudiante_id')
                 ->map(fn ($m) => [
-                    'id'        => $m->estudiante->id,
-                    'name'      => $m->estudiante->name,
+                    'id' => $m->estudiante->id,
+                    'name' => $m->estudiante->name,
                     'documento' => $m->estudiante->documento,
                 ])
                 ->sortBy('name', SORT_NATURAL | SORT_FLAG_CASE));

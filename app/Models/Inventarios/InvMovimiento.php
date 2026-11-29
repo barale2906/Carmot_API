@@ -13,17 +13,17 @@ use Illuminate\Database\Eloquent\Relations\MorphTo;
  * Cada registro representa el movimiento de un producto en un almacén.
  * Nunca se elimina ni edita; se anula mediante el documento padre.
  *
- * @property int         $id
- * @property int         $documento_id
- * @property int         $almacen_id
- * @property int|null    $almacen_destino_id
- * @property int         $producto_id
- * @property string      $tipo_movimiento
- * @property int         $cantidad
- * @property float|null  $precio_costo
+ * @property int $id
+ * @property int $documento_id
+ * @property int $almacen_id
+ * @property int|null $almacen_destino_id
+ * @property int $producto_id
+ * @property string $tipo_movimiento
+ * @property int $cantidad
+ * @property float|null $precio_costo
  * @property string|null $referencia_type
- * @property int|null    $referencia_id
- * @property int         $user_id
+ * @property int|null $referencia_id
+ * @property int $user_id
  */
 class InvMovimiento extends Model
 {
@@ -34,21 +34,19 @@ class InvMovimiento extends Model
     protected $guarded = ['id'];
 
     protected $casts = [
-        'documento_id'       => 'integer',
-        'almacen_id'         => 'integer',
+        'documento_id' => 'integer',
+        'almacen_id' => 'integer',
         'almacen_destino_id' => 'integer',
-        'producto_id'        => 'integer',
-        'cantidad'           => 'integer',
-        'precio_costo'       => 'decimal:2',
-        'referencia_id'      => 'integer',
-        'user_id'            => 'integer',
-        'created_at'         => 'datetime',
+        'producto_id' => 'integer',
+        'cantidad' => 'integer',
+        'precio_costo' => 'decimal:2',
+        'referencia_id' => 'integer',
+        'user_id' => 'integer',
+        'created_at' => 'datetime',
     ];
 
     /**
      * Documento de movimiento al que pertenece esta línea.
-     *
-     * @return BelongsTo
      */
     public function documento(): BelongsTo
     {
@@ -57,8 +55,6 @@ class InvMovimiento extends Model
 
     /**
      * Almacén origen.
-     *
-     * @return BelongsTo
      */
     public function almacen(): BelongsTo
     {
@@ -67,8 +63,6 @@ class InvMovimiento extends Model
 
     /**
      * Almacén destino (solo traslados).
-     *
-     * @return BelongsTo
      */
     public function almacenDestino(): BelongsTo
     {
@@ -77,8 +71,6 @@ class InvMovimiento extends Model
 
     /**
      * Producto afectado por el movimiento.
-     *
-     * @return BelongsTo
      */
     public function producto(): BelongsTo
     {
@@ -87,8 +79,6 @@ class InvMovimiento extends Model
 
     /**
      * Usuario que registró el movimiento.
-     *
-     * @return BelongsTo
      */
     public function usuario(): BelongsTo
     {
@@ -97,8 +87,6 @@ class InvMovimiento extends Model
 
     /**
      * Referencia polimórfica hacia el origen del movimiento (EntregaSimple, etc.).
-     *
-     * @return MorphTo
      */
     public function referencia(): MorphTo
     {

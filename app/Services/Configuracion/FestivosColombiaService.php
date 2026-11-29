@@ -52,7 +52,6 @@ class FestivosColombiaService
     /**
      * Devuelve los festivos del año ordenados por fecha.
      *
-     * @param int $anio
      * @return array<int, array{fecha: string, nombre: string}>
      */
     public function festivos(int $anio): array
@@ -75,7 +74,7 @@ class FestivosColombiaService
         usort($festivos, fn ($a, $b) => $a['fecha'] <=> $b['fecha']);
 
         return array_map(fn ($f) => [
-            'fecha'  => $f['fecha']->toDateString(),
+            'fecha' => $f['fecha']->toDateString(),
             'nombre' => $f['nombre'],
         ], $festivos);
     }
@@ -83,9 +82,6 @@ class FestivosColombiaService
     /**
      * Domingo de Pascua (calendario gregoriano) por el algoritmo de Meeus/Jones/Butcher.
      * Se calcula sin la extensión ext-calendar para no agregar dependencias.
-     *
-     * @param int $anio
-     * @return Carbon
      */
     public function domingoDePascua(int $anio): Carbon
     {

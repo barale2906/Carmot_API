@@ -4,8 +4,6 @@ namespace Tests\Feature\Api\Financiero\Lp;
 
 use App\Models\Configuracion\Poblacion;
 use App\Models\Financiero\Lp\LpListaPrecio;
-use App\Models\Financiero\Lp\LpPrecioProducto;
-use App\Models\Financiero\Lp\LpProducto;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Spatie\Permission\Models\Permission;
@@ -19,6 +17,7 @@ class LpListaPrecioTest extends TestCase
     use RefreshDatabase;
 
     private User $usuario;
+
     private Poblacion $poblacion;
 
     protected function setUp(): void
@@ -52,11 +51,11 @@ class LpListaPrecioTest extends TestCase
     private function datosBase(array $overrides = []): array
     {
         return array_merge([
-            'nombre'       => 'Lista Prueba 2026',
+            'nombre' => 'Lista Prueba 2026',
             'fecha_inicio' => now()->toDateString(),
-            'fecha_fin'    => now()->addYear()->toDateString(),
-            'status'       => LpListaPrecio::STATUS_EN_PROCESO,
-            'poblaciones'  => [$this->poblacion->id],
+            'fecha_fin' => now()->addYear()->toDateString(),
+            'status' => LpListaPrecio::STATUS_EN_PROCESO,
+            'poblaciones' => [$this->poblacion->id],
         ], $overrides);
     }
 
@@ -123,7 +122,7 @@ class LpListaPrecioTest extends TestCase
         $this->actingAs($this->usuario)
             ->postJson(route('listas-precios.store'), $this->datosBase([
                 'fecha_inicio' => now()->toDateString(),
-                'fecha_fin'    => now()->subDay()->toDateString(),
+                'fecha_fin' => now()->subDay()->toDateString(),
             ]))
             ->assertUnprocessable()
             ->assertJsonValidationErrors(['fecha_fin']);
@@ -139,10 +138,10 @@ class LpListaPrecioTest extends TestCase
 
         $this->actingAs($this->usuario)
             ->putJson(route('listas-precios.update', $lista), [
-                'nombre'       => 'Lista Modificada',
+                'nombre' => 'Lista Modificada',
                 'fecha_inicio' => now()->toDateString(),
-                'fecha_fin'    => now()->addMonths(6)->toDateString(),
-                'poblaciones'  => [$this->poblacion->id],
+                'fecha_fin' => now()->addMonths(6)->toDateString(),
+                'poblaciones' => [$this->poblacion->id],
             ])
             ->assertOk()
             ->assertJsonPath('data.nombre', 'Lista Modificada');
@@ -228,9 +227,9 @@ class LpListaPrecioTest extends TestCase
 
         $response = $this->actingAs($this->usuario)
             ->postJson(route('listas-precios.clonar', $listaOrigen), [
-                'nombre'       => 'Lista Clonada',
+                'nombre' => 'Lista Clonada',
                 'fecha_inicio' => now()->addYear()->toDateString(),
-                'fecha_fin'    => now()->addYears(2)->toDateString(),
+                'fecha_fin' => now()->addYears(2)->toDateString(),
                 'copiar_precios' => false,
             ]);
 
@@ -250,10 +249,10 @@ class LpListaPrecioTest extends TestCase
         // N05 (prueba integral 2): el clon quedaba con codigo NULL
         $listaOrigen = LpListaPrecio::factory()->enProceso()->create(['codigo' => 'LP-2026']);
         $datos = [
-            'nombre'         => 'Lista 2027',
-            'codigo'         => 'LP-2027',
-            'fecha_inicio'   => now()->addYear()->toDateString(),
-            'fecha_fin'      => now()->addYears(2)->toDateString(),
+            'nombre' => 'Lista 2027',
+            'codigo' => 'LP-2027',
+            'fecha_inicio' => now()->addYear()->toDateString(),
+            'fecha_fin' => now()->addYears(2)->toDateString(),
             'copiar_precios' => false,
         ];
 
@@ -277,9 +276,9 @@ class LpListaPrecioTest extends TestCase
 
         $this->actingAs($sinPermiso)
             ->postJson(route('listas-precios.clonar', $lista), [
-                'nombre'       => 'Clonada sin permiso',
+                'nombre' => 'Clonada sin permiso',
                 'fecha_inicio' => now()->addYear()->toDateString(),
-                'fecha_fin'    => now()->addYears(2)->toDateString(),
+                'fecha_fin' => now()->addYears(2)->toDateString(),
             ])
             ->assertForbidden();
     }

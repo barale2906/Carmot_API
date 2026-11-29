@@ -13,8 +13,6 @@ return new class extends Migration
      * que el instituto puede generar (contrato, pagaré, certificado, carta…).
      * Cada tipo define a qué entidad del sistema se asocia y si su contenido
      * queda atado a una fecha de referencia para resolver la versión aplicable.
-     *
-     * @return void
      */
     public function up(): void
     {
@@ -47,8 +45,6 @@ return new class extends Migration
      * Revierte las migraciones.
      *
      * Elimina la tabla doc_tipos_documento si existe.
-     *
-     * @return void
      */
     public function down(): void
     {

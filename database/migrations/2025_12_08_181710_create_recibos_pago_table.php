@@ -11,8 +11,6 @@ return new class extends Migration
      *
      * Crea la tabla recibos_pago que almacena todos los recibos de pago
      * generados en el sistema financiero.
-     *
-     * @return void
      */
     public function up(): void
     {
@@ -39,7 +37,6 @@ return new class extends Migration
             $table->foreignId('matricula_id')->nullable()->constrained('matriculas')->onDelete('restrict')->comment('ID de la matrícula asociada');
             $table->unsignedBigInteger('cartera_id')->nullable()->index()->comment('FK blanda a carteras.id — cuota específica que salda este recibo (nullable: un recibo puede cubrir N cuotas)');
 
-
             $table->softDeletes();
             $table->timestamps();
 
@@ -62,12 +59,9 @@ return new class extends Migration
      * Revierte las migraciones.
      *
      * Elimina la tabla recibos_pago si existe.
-     *
-     * @return void
      */
     public function down(): void
     {
         Schema::dropIfExists('recibos_pago');
     }
 };
-

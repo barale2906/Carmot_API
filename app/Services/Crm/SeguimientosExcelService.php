@@ -22,10 +22,9 @@ class SeguimientosExcelService
     private const ENCABEZADOS = ['Fecha', 'Lead', 'Celular', 'Ciudad', 'Curso de interés', 'Asesor', 'Registró', 'Seguimiento', 'Estado del lead'];
 
     /**
-     * @param string $desde Fecha inicial (Y-m-d)
-     * @param string $hasta Fecha final (Y-m-d)
-     * @param array $filtrosLead Filtros del lead: search, status
-     * @return Spreadsheet
+     * @param  string  $desde  Fecha inicial (Y-m-d)
+     * @param  string  $hasta  Fecha final (Y-m-d)
+     * @param  array  $filtrosLead  Filtros del lead: search, status
      */
     public function generar(string $desde, string $hasta, array $filtrosLead = []): Spreadsheet
     {
@@ -42,8 +41,8 @@ class SeguimientosExcelService
         $ultima = Coordinate::stringFromColumnIndex(count(self::ENCABEZADOS));
         $hoja->fromArray(self::ENCABEZADOS, null, 'A1');
         $hoja->getStyle("A1:{$ultima}1")->applyFromArray([
-            'font'      => ['bold' => true, 'color' => ['rgb' => 'FFFFFF']],
-            'fill'      => ['fillType' => Fill::FILL_SOLID, 'startColor' => ['rgb' => self::COLOR_ENCABEZADO]],
+            'font' => ['bold' => true, 'color' => ['rgb' => 'FFFFFF']],
+            'fill' => ['fillType' => Fill::FILL_SOLID, 'startColor' => ['rgb' => self::COLOR_ENCABEZADO]],
             'alignment' => ['horizontal' => Alignment::HORIZONTAL_CENTER],
         ]);
 

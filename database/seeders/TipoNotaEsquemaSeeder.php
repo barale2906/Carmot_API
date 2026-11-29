@@ -4,14 +4,13 @@ namespace Database\Seeders;
 
 use App\Models\Academico\EsquemaCalificacion;
 use App\Models\Academico\TipoNotaEsquema;
-use Illuminate\Database\Console\Seeds\WithoutModelEvents;
 use Illuminate\Database\Seeder;
 
 class TipoNotaEsquemaSeeder extends Seeder
 {
     /**
      * Run the database seeds.
-     * 
+     *
      * Nota: Este seeder crea tipos de nota adicionales para esquemas que no tienen tipos de nota.
      * Los esquemas creados con factory ya incluyen sus tipos de nota.
      */

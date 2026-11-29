@@ -50,8 +50,6 @@ class DescuentoAplicadoFactory extends Factory
 
     /**
      * Indica que el descuento aplicado es para una matrícula.
-     *
-     * @return static
      */
     public function matricula(): static
     {
@@ -62,8 +60,6 @@ class DescuentoAplicadoFactory extends Factory
 
     /**
      * Indica que el descuento aplicado es para una cuota.
-     *
-     * @return static
      */
     public function cuota(): static
     {
@@ -74,8 +70,6 @@ class DescuentoAplicadoFactory extends Factory
 
     /**
      * Indica que el descuento aplicado es para un pago de contado.
-     *
-     * @return static
      */
     public function pagoContado(): static
     {
@@ -84,4 +78,3 @@ class DescuentoAplicadoFactory extends Factory
         ]);
     }
 }
-

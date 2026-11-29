@@ -15,10 +15,10 @@ use Illuminate\Database\Eloquent\SoftDeletes;
  * al asignarle precio a un grupo se registra en cada una de sus variantes activas.
  * Inmutable para pedidos ya creados; los cambios de precio afectan pedidos futuros.
  *
- * @property int        $id
- * @property int        $lista_precio_id
- * @property int        $producto_id
- * @property float      $precio
+ * @property int $id
+ * @property int $lista_precio_id
+ * @property int $producto_id
+ * @property float $precio
  * @property string|null $observaciones
  */
 class InvPrecioProducto extends Model
@@ -32,17 +32,15 @@ class InvPrecioProducto extends Model
 
     protected $casts = [
         'lista_precio_id' => 'integer',
-        'producto_id'     => 'integer',
-        'precio'          => 'decimal:2',
-        'created_at'      => 'datetime',
-        'updated_at'      => 'datetime',
-        'deleted_at'      => 'datetime',
+        'producto_id' => 'integer',
+        'precio' => 'decimal:2',
+        'created_at' => 'datetime',
+        'updated_at' => 'datetime',
+        'deleted_at' => 'datetime',
     ];
 
     /**
      * Lista de precios a la que pertenece este precio.
-     *
-     * @return BelongsTo
      */
     public function listaPrecio(): BelongsTo
     {
@@ -51,8 +49,6 @@ class InvPrecioProducto extends Model
 
     /**
      * Producto al que corresponde el precio.
-     *
-     * @return BelongsTo
      */
     public function producto(): BelongsTo
     {
@@ -62,11 +58,7 @@ class InvPrecioProducto extends Model
     /**
      * Crea o actualiza (restaurando si estaba eliminado) el precio de un producto en una lista.
      *
-     * @param int         $listaPrecioId
-     * @param int         $productoId
-     * @param float|int|string $precio
-     * @param string|null $observaciones
-     * @return self
+     * @param  float|int|string  $precio
      */
     public static function asignar(int $listaPrecioId, int $productoId, $precio, ?string $observaciones = null): self
     {
@@ -79,10 +71,6 @@ class InvPrecioProducto extends Model
     /**
      * Busca el precio vigente de un producto para la población de una sede.
      * Retorna el primer precio encontrado en una lista activa asociada a esa población.
-     *
-     * @param int $productoId
-     * @param int $poblacionId
-     * @return self|null
      */
     public static function precioVigente(int $productoId, int $poblacionId): ?self
     {
@@ -97,8 +85,7 @@ class InvPrecioProducto extends Model
      * Ordena por id para que, si dos listas vigentes cubren el mismo producto, el
      * precio resuelto sea siempre el mismo (el de la asignación más antigua).
      *
-     * @param \Illuminate\Database\Eloquent\Builder $query
-     * @param int $poblacionId
+     * @param  \Illuminate\Database\Eloquent\Builder  $query
      * @return \Illuminate\Database\Eloquent\Builder
      */
     public function scopeVigentesParaPoblacion($query, int $poblacionId)

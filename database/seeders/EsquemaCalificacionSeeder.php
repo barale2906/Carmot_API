@@ -5,7 +5,6 @@ namespace Database\Seeders;
 use App\Models\Academico\EsquemaCalificacion;
 use App\Models\Academico\Grupo;
 use App\Models\Academico\Modulo;
-use Illuminate\Database\Console\Seeds\WithoutModelEvents;
 use Illuminate\Database\Seeder;
 
 class EsquemaCalificacionSeeder extends Seeder

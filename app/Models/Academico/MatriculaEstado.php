@@ -24,9 +24,9 @@ class MatriculaEstado extends Model
     protected $guarded = ['id', 'created_at', 'updated_at'];
 
     protected $casts = [
-        'fecha'           => 'date',
+        'fecha' => 'date',
         'estado_anterior' => 'integer',
-        'estado_nuevo'    => 'integer',
+        'estado_nuevo' => 'integer',
     ];
 
     /**

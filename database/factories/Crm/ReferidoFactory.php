@@ -24,7 +24,7 @@ class ReferidoFactory extends Factory
             'nombre' => fake()->name(),
             'celular' => fake()->unique()->phoneNumber(),
             'ciudad' => fake()->city(),
-            'status'    => fake()->randomElement([0,1,2,3,4]),
+            'status' => fake()->randomElement([0, 1, 2, 3, 4]),
         ];
     }
 }

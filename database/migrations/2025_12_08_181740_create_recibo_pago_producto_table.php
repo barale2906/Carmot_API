@@ -11,8 +11,6 @@ return new class extends Migration
      *
      * Crea la tabla pivot recibo_pago_producto que almacena
      * los productos incluidos en cada recibo de pago.
-     *
-     * @return void
      */
     public function up(): void
     {
@@ -41,12 +39,9 @@ return new class extends Migration
      * Revierte las migraciones.
      *
      * Elimina la tabla recibo_pago_producto si existe.
-     *
-     * @return void
      */
     public function down(): void
     {
         Schema::dropIfExists('recibo_pago_producto');
     }
 };
-

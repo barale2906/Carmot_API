@@ -13,8 +13,6 @@ return new class extends Migration
      * Los abonos sucesivos reducen el saldo; cuando llega a 0 se dispara la entrega.
      *
      * Status: activo → pagado → entregando → entregado | cancelado
-     *
-     * @return void
      */
     public function up(): void
     {
@@ -57,13 +55,10 @@ return new class extends Migration
             $table->timestamps();
 
             $table->index(['estudiante_id', 'status'], 'idx_inv_pedidos_estudiante_status');
-            $table->index(['sede_id', 'status'],       'idx_inv_pedidos_sede_status');
+            $table->index(['sede_id', 'status'], 'idx_inv_pedidos_sede_status');
         });
     }
 
-    /**
-     * @return void
-     */
     public function down(): void
     {
         Schema::dropIfExists('inv_pedidos');

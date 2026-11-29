@@ -13,16 +13,12 @@ use Illuminate\Support\Facades\Log;
  * Seeder para crear los tipos de productos básicos del sistema de listas de precios.
  * Crea tres tipos de productos: curso, módulo y complementario.
  * Los cursos y módulos son financiables, mientras que los complementarios no.
- *
- * @package Database\Seeders
  */
 class LpTipoProductoSeeder extends Seeder
 {
     /**
      * Ejecuta el seeder.
      * Crea los tipos de productos básicos: curso, módulo y complementario.
-     *
-     * @return void
      */
     public function run(): void
     {

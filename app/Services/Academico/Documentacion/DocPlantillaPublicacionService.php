@@ -13,17 +13,13 @@ use Illuminate\Support\Facades\DB;
  * cierra la vigencia de la anterior para que las ventanas de fechas nunca se
  * solapen, condición necesaria para poder resolver sin ambigüedad qué
  * contenido aplicaba en una fecha dada.
- *
- * @package App\Services\Academico\Documentacion
  */
 class DocPlantillaPublicacionService
 {
     /**
      * Activa una versión de plantilla y cierra la vigencia de la anterior.
      *
-     * @param DocPlantilla $plantilla
-     * @param Carbon       $fechaInicio Inicio de vigencia de la nueva versión.
-     * @return DocPlantilla
+     * @param  Carbon  $fechaInicio  Inicio de vigencia de la nueva versión.
      */
     public function activar(DocPlantilla $plantilla, Carbon $fechaInicio): DocPlantilla
     {
@@ -33,14 +29,14 @@ class DocPlantillaPublicacionService
             if ($vigente) {
                 $vigente->update([
                     'fecha_fin' => $fechaInicio->copy()->subDay(),
-                    'status'    => DocPlantilla::STATUS_INACTIVA,
+                    'status' => DocPlantilla::STATUS_INACTIVA,
                 ]);
             }
 
             $plantilla->update([
                 'fecha_inicio' => $fechaInicio,
-                'fecha_fin'    => null,
-                'status'       => DocPlantilla::STATUS_ACTIVA,
+                'fecha_fin' => null,
+                'status' => DocPlantilla::STATUS_ACTIVA,
             ]);
 
             return $plantilla->fresh();
@@ -53,9 +49,6 @@ class DocPlantillaPublicacionService
      * Una versión que estuvo activa conserva su ventana histórica: se le
      * asigna fecha_fin para que los documentos generados en su momento sigan
      * resolviéndose contra ella.
-     *
-     * @param DocPlantilla $plantilla
-     * @return DocPlantilla
      */
     public function inactivar(DocPlantilla $plantilla): DocPlantilla
     {
@@ -73,8 +66,7 @@ class DocPlantillaPublicacionService
     /**
      * Obtiene la versión activa del mismo tipo de documento, si existe.
      *
-     * @param DocPlantilla $plantilla Versión que se va a activar.
-     * @return DocPlantilla|null
+     * @param  DocPlantilla  $plantilla  Versión que se va a activar.
      */
     public function versionActiva(DocPlantilla $plantilla): ?DocPlantilla
     {

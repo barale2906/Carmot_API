@@ -18,7 +18,9 @@ class MatriculaEstadoAcademicoTest extends TestCase
     use RefreshDatabase;
 
     private User $coordinador;
+
     private Matricula $matricula;
+
     private Ciclo $ciclo;
 
     protected function setUp(): void
@@ -37,9 +39,9 @@ class MatriculaEstadoAcademicoTest extends TestCase
         $this->ciclo = Ciclo::factory()->create(['curso_id' => $curso->id, 'inscritos' => 0]);
         // Se crea por el modelo para que los eventos sumen el cupo del ciclo.
         $this->matricula = Matricula::factory()->create([
-            'curso_id'        => $curso->id,
-            'ciclo_id'        => $this->ciclo->id,
-            'status'          => 1,
+            'curso_id' => $curso->id,
+            'ciclo_id' => $this->ciclo->id,
+            'status' => 1,
             'fecha_matricula' => now()->subMonths(2)->toDateString(),
         ]);
         $this->coordinador->sedes()->attach($this->matricula->sede_id);
@@ -72,10 +74,10 @@ class MatriculaEstadoAcademicoTest extends TestCase
             ->assertJsonPath('data.status', 1);
 
         $this->assertDatabaseHas('matricula_estados', [
-            'matricula_id'    => $this->matricula->id,
+            'matricula_id' => $this->matricula->id,
             'estado_anterior' => Matricula::ESTADO_ACTIVO,
-            'estado_nuevo'    => Matricula::ESTADO_APLAZADO,
-            'usuario_id'      => $this->coordinador->id,
+            'estado_nuevo' => Matricula::ESTADO_APLAZADO,
+            'usuario_id' => $this->coordinador->id,
         ]);
         $this->assertSame(1, $this->ciclo->fresh()->inscritos);
     }
@@ -119,8 +121,8 @@ class MatriculaEstadoAcademicoTest extends TestCase
 
         Matricula::factory()->create([
             'estudiante_id' => $this->matricula->estudiante_id,
-            'curso_id'      => $this->matricula->curso_id,
-            'status'        => 1,
+            'curso_id' => $this->matricula->curso_id,
+            'status' => 1,
         ]);
 
         $this->cambiar(Matricula::ESTADO_ACTIVO)

@@ -20,6 +20,7 @@ class SeguimientoTest extends TestCase
     use RefreshDatabase;
 
     private User $usuario;
+
     private Referido $referido;
 
     protected function setUp(): void
@@ -36,7 +37,7 @@ class SeguimientoTest extends TestCase
         $this->usuario->givePermissionTo(['crm_seguimientos', 'crm_seguimientoCrear', 'crm_seguimientoEditar', 'crm_seguimientoInactivar']);
 
         $this->referido = Referido::factory()->create([
-            'curso_id'  => Curso::factory()->create()->id,
+            'curso_id' => Curso::factory()->create()->id,
             'gestor_id' => $this->usuario->id,
         ]);
     }
@@ -48,7 +49,7 @@ class SeguimientoTest extends TestCase
             ->postJson(route('seguimientos.store'), [
                 'referido_id' => $this->referido->id,
                 'seguidor_id' => $this->usuario->id,
-                'fecha'       => now()->toDateString(),
+                'fecha' => now()->toDateString(),
                 'seguimiento' => 'Llamada: interesado en jornada nocturna.',
             ])
             ->assertCreated()
@@ -62,10 +63,10 @@ class SeguimientoTest extends TestCase
 
         $this->actingAs($this->usuario)
             ->postJson(route('seguimientos.store'), [
-                'referido_id'     => $this->referido->id,
-                'seguidor_id'     => $this->usuario->id,
-                'fecha'           => now()->toDateString(),
-                'seguimiento'     => 'Confirmó que se inscribe el lunes.',
+                'referido_id' => $this->referido->id,
+                'seguidor_id' => $this->usuario->id,
+                'fecha' => now()->toDateString(),
+                'seguimiento' => 'Confirmó que se inscribe el lunes.',
                 'estado_referido' => 2,
             ])
             ->assertCreated();
@@ -82,22 +83,22 @@ class SeguimientoTest extends TestCase
 
         $this->actingAs($this->usuario)
             ->postJson(route('seguimientos.store'), [
-                'referido_id'    => $this->referido->id,
-                'seguidor_id'    => $this->usuario->id,
-                'fecha'          => now()->toDateString(),
-                'seguimiento'    => 'Pide que lo llamen el jueves.',
+                'referido_id' => $this->referido->id,
+                'seguidor_id' => $this->usuario->id,
+                'fecha' => now()->toDateString(),
+                'seguimiento' => 'Pide que lo llamen el jueves.',
                 'proxima_accion' => ['tipo' => 'llamada', 'fecha' => $fecha, 'hora' => '16:30', 'nota' => 'Confirmar jornada.'],
             ])
             ->assertCreated();
 
         $this->assertDatabaseHas('agendas', [
-            'referido_id'  => $this->referido->id,
+            'referido_id' => $this->referido->id,
             'agendador_id' => $this->usuario->id,
-            'tipo'         => 'llamada',
-            'hora'         => '16:30:00',
-            'jornada'      => 'pm',
-            'nota'         => 'Confirmar jornada.',
-            'status'       => 0,
+            'tipo' => 'llamada',
+            'hora' => '16:30:00',
+            'jornada' => 'pm',
+            'nota' => 'Confirmar jornada.',
+            'status' => 0,
         ]);
         // El seguimiento del asesor y la entrada automática de la agenda
         $this->assertSame(2, $this->referido->seguimientos()->count());
@@ -110,10 +111,10 @@ class SeguimientoTest extends TestCase
 
         $this->actingAs($this->usuario)
             ->postJson(route('seguimientos.store'), [
-                'referido_id'    => $this->referido->id,
-                'seguidor_id'    => $this->usuario->id,
-                'fecha'          => now()->toDateString(),
-                'seguimiento'    => 'No contestó.',
+                'referido_id' => $this->referido->id,
+                'seguidor_id' => $this->usuario->id,
+                'fecha' => now()->toDateString(),
+                'seguimiento' => 'No contestó.',
                 'proxima_accion' => ['tipo' => 'fax', 'fecha' => now()->subDay()->toDateString()],
             ])
             ->assertUnprocessable()
@@ -127,10 +128,10 @@ class SeguimientoTest extends TestCase
     {
         $this->actingAs($this->usuario)
             ->postJson(route('seguimientos.store'), [
-                'referido_id'    => $this->referido->id,
-                'seguidor_id'    => $this->usuario->id,
-                'fecha'          => now()->toDateString(),
-                'seguimiento'    => 'No contestó.',
+                'referido_id' => $this->referido->id,
+                'seguidor_id' => $this->usuario->id,
+                'fecha' => now()->toDateString(),
+                'seguimiento' => 'No contestó.',
                 'proxima_accion' => ['tipo' => 'llamada', 'fecha' => now()->addDay()->toDateString(), 'hora' => '09:00'],
             ])
             ->assertUnprocessable()
@@ -259,7 +260,7 @@ class SeguimientoTest extends TestCase
     /** Filas de la primera hoja de un xlsx descargado. */
     private function leerExcel(string $contenido): array
     {
-        $ruta = tempnam(sys_get_temp_dir(), 'seg') . '.xlsx';
+        $ruta = tempnam(sys_get_temp_dir(), 'seg').'.xlsx';
         file_put_contents($ruta, $contenido);
         $filas = IOFactory::load($ruta)->getActiveSheet()->toArray();
         unlink($ruta);
@@ -282,7 +283,7 @@ class SeguimientoTest extends TestCase
             ->postJson(route('seguimientos.store'), [
                 'referido_id' => $this->referido->id,
                 'seguidor_id' => $this->usuario->id,
-                'fecha'       => now()->toDateString(),
+                'fecha' => now()->toDateString(),
                 'seguimiento' => 'No contestó.',
             ])
             ->assertCreated();
@@ -297,10 +298,10 @@ class SeguimientoTest extends TestCase
 
         $this->actingAs($this->usuario)
             ->postJson(route('seguimientos.store'), [
-                'referido_id'     => $this->referido->id,
-                'seguidor_id'     => $this->usuario->id,
-                'fecha'           => now()->toDateString(),
-                'seguimiento'     => 'Dice que ya pagó.',
+                'referido_id' => $this->referido->id,
+                'seguidor_id' => $this->usuario->id,
+                'fecha' => now()->toDateString(),
+                'seguimiento' => 'Dice que ya pagó.',
                 'estado_referido' => Referido::ESTADO_MATRICULADO,
             ])
             ->assertUnprocessable()

@@ -43,7 +43,7 @@ class TopicoFactory extends Factory
     public function withModulos(array $moduloIds = [])
     {
         return $this->afterCreating(function ($topico) use ($moduloIds) {
-            if (!empty($moduloIds)) {
+            if (! empty($moduloIds)) {
                 $topico->modulos()->attach($moduloIds);
             }
         });

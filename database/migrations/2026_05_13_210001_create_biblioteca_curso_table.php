@@ -14,11 +14,11 @@ return new class extends Migration
         Schema::create('biblioteca_curso', function (Blueprint $table) {
             $table->id();
             $table->foreignId('biblioteca_id')
-                  ->constrained('biblioteca')
-                  ->onDelete('cascade');
+                ->constrained('biblioteca')
+                ->onDelete('cascade');
             $table->foreignId('curso_id')
-                  ->constrained('cursos')
-                  ->onDelete('cascade');
+                ->constrained('cursos')
+                ->onDelete('cascade');
             $table->timestamps();
 
             $table->unique(['biblioteca_id', 'curso_id']);

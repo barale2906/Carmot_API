@@ -31,9 +31,13 @@ class CicloClonarTest extends TestCase
     use RefreshDatabase;
 
     private User $usuario;
+
     private Sede $sede;
+
     private Curso $curso;
+
     private Grupo $grupoA;
+
     private Grupo $grupoB;
 
     protected function setUp(): void
@@ -49,7 +53,7 @@ class CicloClonarTest extends TestCase
         $this->usuario = User::factory()->create();
         $this->usuario->givePermissionTo(['aca_cicloCrear', 'aca_cicloEditar']);
 
-        $this->sede  = Sede::factory()->create();
+        $this->sede = Sede::factory()->create();
         $this->curso = Curso::factory()->create();
 
         $moduloA = Modulo::create(['nombre' => 'Módulo A', 'duracion' => 10, 'status' => 1]);
@@ -189,7 +193,7 @@ class CicloClonarTest extends TestCase
     /** @test */
     public function rechaza_fecha_de_inicio_que_no_es_dia_de_clase_laborable(): void
     {
-        $origen  = $this->crearOrigen(); // grupo A dicta los lunes
+        $origen = $this->crearOrigen(); // grupo A dicta los lunes
         $mensaje = 'La fecha de inicio debe ser un día de clase laborable del ciclo (lunes).';
 
         $this->actingAs($this->usuario)
@@ -232,9 +236,9 @@ class CicloClonarTest extends TestCase
             ->assertOk()
             ->assertExactJson(['data' => [
                 'fecha_terminacion_origen' => '2027-03-30',
-                'fecha_minima'             => '2027-03-31',
-                'fecha_inicio_sugerida'    => '2027-04-05',
-                'dias_clase'               => ['lunes'],
+                'fecha_minima' => '2027-03-31',
+                'fecha_inicio_sugerida' => '2027-04-05',
+                'dias_clase' => ['lunes'],
             ]]);
 
         DiaNoLaborable::create(['fecha' => '2027-04-05', 'nombre' => 'Festivo', 'tipo' => 'festivo', 'status' => 1]);
@@ -335,11 +339,11 @@ class CicloClonarTest extends TestCase
     private function crearOrigen(array $extra = []): Ciclo
     {
         $datos = array_merge([
-            'sede_id'      => $this->sede->id,
-            'curso_id'     => $this->curso->id,
-            'nombre'       => 'Origen',
+            'sede_id' => $this->sede->id,
+            'curso_id' => $this->curso->id,
+            'nombre' => 'Origen',
             'fecha_inicio' => '2027-02-01',
-            'grupos'       => [$this->grupoA->id, $this->grupoB->id],
+            'grupos' => [$this->grupoA->id, $this->grupoB->id],
         ], $extra);
 
         $this->actingAs($this->usuario)

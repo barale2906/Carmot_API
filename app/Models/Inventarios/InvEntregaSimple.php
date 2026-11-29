@@ -14,18 +14,20 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
  * Status: pendiente → parcial → entregado.
  * 'parcial' se usa cuando el stock solo alcanzó para una parte de la cantidad vendida.
  *
- * @property int         $id
- * @property int         $pedido_item_id
- * @property int         $producto_id
- * @property int         $cantidad_entregada
- * @property string      $status
+ * @property int $id
+ * @property int $pedido_item_id
+ * @property int $producto_id
+ * @property int $cantidad_entregada
+ * @property string $status
  * @property string|null $fecha_entrega
- * @property int|null    $user_id
+ * @property int|null $user_id
  */
 class InvEntregaSimple extends Model
 {
     public const STATUS_PENDIENTE = 'pendiente';
-    public const STATUS_PARCIAL   = 'parcial';
+
+    public const STATUS_PARCIAL = 'parcial';
+
     public const STATUS_ENTREGADO = 'entregado';
 
     protected $table = 'inv_entregas_simple';
@@ -33,19 +35,17 @@ class InvEntregaSimple extends Model
     protected $guarded = ['id'];
 
     protected $casts = [
-        'pedido_item_id'     => 'integer',
-        'producto_id'        => 'integer',
+        'pedido_item_id' => 'integer',
+        'producto_id' => 'integer',
         'cantidad_entregada' => 'integer',
-        'fecha_entrega'      => 'datetime',
-        'user_id'            => 'integer',
-        'created_at'         => 'datetime',
-        'updated_at'         => 'datetime',
+        'fecha_entrega' => 'datetime',
+        'user_id' => 'integer',
+        'created_at' => 'datetime',
+        'updated_at' => 'datetime',
     ];
 
     /**
      * Ítem de pedido al que pertenece esta entrega.
-     *
-     * @return BelongsTo
      */
     public function pedidoItem(): BelongsTo
     {
@@ -54,8 +54,6 @@ class InvEntregaSimple extends Model
 
     /**
      * Producto entregado.
-     *
-     * @return BelongsTo
      */
     public function producto(): BelongsTo
     {
@@ -64,8 +62,6 @@ class InvEntregaSimple extends Model
 
     /**
      * Usuario que ejecutó la entrega.
-     *
-     * @return BelongsTo
      */
     public function usuario(): BelongsTo
     {
@@ -74,8 +70,6 @@ class InvEntregaSimple extends Model
 
     /**
      * Necesidades de compra generadas por esta entrega pendiente.
-     *
-     * @return HasMany
      */
     public function necesidades(): HasMany
     {

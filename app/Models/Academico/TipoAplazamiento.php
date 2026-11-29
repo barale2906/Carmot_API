@@ -17,17 +17,16 @@ use Illuminate\Database\Eloquent\SoftDeletes;
  *
  * Catálogo de razones por las que puede aplazarse un ciclo académico.
  *
- * @property int         $id
- * @property string      $nombre
+ * @property int $id
+ * @property string $nombre
  * @property string|null $descripcion
- * @property int         $status
+ * @property int $status
  * @property \Carbon\Carbon|null $deleted_at
- *
  * @property-read \Illuminate\Database\Eloquent\Collection<int, Aplazamiento> $aplazamientos
  */
 class TipoAplazamiento extends Model
 {
-    use HasFactory, SoftDeletes, HasGenericScopes, HasFilterScopes, HasSortingScopes, HasRelationScopes, HasActiveStatus;
+    use HasActiveStatus, HasFactory, HasFilterScopes, HasGenericScopes, HasRelationScopes, HasSortingScopes, SoftDeletes;
 
     protected $table = 'tipo_aplazamientos';
 
@@ -50,7 +49,7 @@ class TipoAplazamiento extends Model
      */
     public function scopeSearch($query, string $search)
     {
-        return $query->where('nombre', 'like', '%' . $search . '%');
+        return $query->where('nombre', 'like', '%'.$search.'%');
     }
 
     protected function getAllowedSortFields(): array

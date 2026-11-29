@@ -11,9 +11,9 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
  *
  * Registra cuánto del recibo se destina a saldar el pedido.
  *
- * @property int   $id
- * @property int   $recibo_pago_id
- * @property int   $pedido_id
+ * @property int $id
+ * @property int $recibo_pago_id
+ * @property int $pedido_id
  * @property float $monto_abonado
  */
 class ReciboPagoInvPedido extends Model
@@ -24,17 +24,17 @@ class ReciboPagoInvPedido extends Model
 
     protected $casts = [
         'recibo_pago_id' => 'integer',
-        'pedido_id'      => 'integer',
-        'monto_abonado'  => 'decimal:2',
-        'created_at'     => 'datetime',
-        'updated_at'     => 'datetime',
+        'pedido_id' => 'integer',
+        'monto_abonado' => 'decimal:2',
+        'created_at' => 'datetime',
+        'updated_at' => 'datetime',
     ];
 
     /**
      * Scope: vínculos cuyo recibo (transferencia) espera aprobación. Ese dinero aún
      * no cuenta como pagado en el pedido.
      *
-     * @param \Illuminate\Database\Eloquent\Builder $query
+     * @param  \Illuminate\Database\Eloquent\Builder  $query
      * @return \Illuminate\Database\Eloquent\Builder
      */
     public function scopePendientesAprobacion($query)
@@ -47,8 +47,6 @@ class ReciboPagoInvPedido extends Model
 
     /**
      * Recibo de pago.
-     *
-     * @return BelongsTo
      */
     public function reciboPago(): BelongsTo
     {
@@ -57,8 +55,6 @@ class ReciboPagoInvPedido extends Model
 
     /**
      * Pedido de inventario.
-     *
-     * @return BelongsTo
      */
     public function pedido(): BelongsTo
     {

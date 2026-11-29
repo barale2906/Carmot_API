@@ -11,23 +11,21 @@ use Illuminate\Support\Facades\Storage;
  * Genera PDFs para recibos de pago usando DomPDF (barryvdh/laravel-dompdf).
  * Enriquece cada línea de cartera con el estado actual de la cuota, de modo
  * que el PDF generado sea idéntico en datos al modal de impresión del frontend.
- *
- * @package App\Services\Financiero
  */
 class ReciboPagoPDFService
 {
     /**
      * Genera el PDF del recibo de pago.
      *
-     * @param ReciboPago $reciboPago
      * @return mixed Instancia del PDF generado
+     *
      * @throws \Exception Si DomPDF no está instalado
      */
     public function generarPDF(ReciboPago $reciboPago)
     {
-        if (!class_exists('\Barryvdh\DomPDF\Facade\Pdf')) {
+        if (! class_exists('\Barryvdh\DomPDF\Facade\Pdf')) {
             throw new \Exception(
-                'La librería de PDF (barryvdh/laravel-dompdf) no está instalada. ' .
+                'La librería de PDF (barryvdh/laravel-dompdf) no está instalada. '.
                 'Ejecute: composer require barryvdh/laravel-dompdf'
             );
         }
@@ -56,7 +54,7 @@ class ReciboPagoPDFService
         // PNG de letras claras (el encabezado del recibo es azul oscuro): dompdf no dibuja bien el SVG (B18)
         $logoPath = public_path('images/logo-pdf-claro.png');
         if (file_exists($logoPath)) {
-            $logoBase64 = 'data:image/png;base64,' . base64_encode(file_get_contents($logoPath));
+            $logoBase64 = 'data:image/png;base64,'.base64_encode(file_get_contents($logoPath));
         }
 
         // El estado de cada cartera se lee del pivot (snapshot guardado al crear el recibo),
@@ -72,8 +70,8 @@ class ReciboPagoPDFService
         }
 
         $pdf = \Barryvdh\DomPDF\Facade\Pdf::loadView('recibos-pago.pdf', [
-            'recibo'          => $reciboPago,
-            'logoBase64'      => $logoBase64,
+            'recibo' => $reciboPago,
+            'logoBase64' => $logoBase64,
             'itemsInventario' => $itemsInventario,
         ]);
 
@@ -89,14 +87,13 @@ class ReciboPagoPDFService
     /**
      * Genera el PDF y lo guarda en storage.
      *
-     * @param ReciboPago $reciboPago
      * @return string Ruta del archivo guardado
      */
     public function generarYGuardarPDF(ReciboPago $reciboPago): string
     {
         $pdf = $this->generarPDF($reciboPago);
 
-        $nombreArchivo = 'recibos-pago/' . $reciboPago->numero_recibo . '.pdf';
+        $nombreArchivo = 'recibos-pago/'.$reciboPago->numero_recibo.'.pdf';
         Storage::disk('public')->put($nombreArchivo, $pdf->output());
 
         return $nombreArchivo;
@@ -104,13 +101,10 @@ class ReciboPagoPDFService
 
     /**
      * Obtiene la URL pública del PDF si existe.
-     *
-     * @param ReciboPago $reciboPago
-     * @return string|null
      */
     public function obtenerURLPDF(ReciboPago $reciboPago): ?string
     {
-        $nombreArchivo = 'recibos-pago/' . $reciboPago->numero_recibo . '.pdf';
+        $nombreArchivo = 'recibos-pago/'.$reciboPago->numero_recibo.'.pdf';
 
         if (Storage::disk('public')->exists($nombreArchivo)) {
             return Storage::disk('public')->url($nombreArchivo);

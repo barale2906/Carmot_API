@@ -8,8 +8,6 @@ return new class extends Migration
 {
     /**
      * Crea la tabla inv_proveedores (estructura base — CRUD completo en Sprint 4).
-     *
-     * @return void
      */
     public function up(): void
     {
@@ -32,9 +30,6 @@ return new class extends Migration
         });
     }
 
-    /**
-     * @return void
-     */
     public function down(): void
     {
         Schema::dropIfExists('inv_proveedores');

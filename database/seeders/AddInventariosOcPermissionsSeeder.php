@@ -17,24 +17,22 @@ class AddInventariosOcPermissionsSeeder extends Seeder
 {
     /**
      * Ejecuta el seeder de permisos.
-     *
-     * @return void
      */
     public function run(): void
     {
         app()[\Spatie\Permission\PermissionRegistrar::class]->forgetCachedPermissions();
 
         $superusuario = Role::firstOrCreate(['name' => 'superusuario', 'guard_name' => 'web']);
-        $coordinador  = Role::firstOrCreate(['name' => 'coordinador',  'guard_name' => 'web']);
+        $coordinador = Role::firstOrCreate(['name' => 'coordinador',  'guard_name' => 'web']);
 
         $gestion = [$superusuario, $coordinador];
 
         $permisos = [
-            'inv_oc'         => ['Ver órdenes de compra de inventario', $gestion],
-            'inv_ocCrear'    => ['Crear órdenes de compra de inventario', $gestion],
-            'inv_ocEditar'   => ['Editar órdenes de compra en borrador', $gestion],
-            'inv_ocEnviar'   => ['Enviar órdenes de compra al proveedor', $gestion],
-            'inv_ocRecibir'  => ['Registrar recepción de mercancía en OC', $gestion],
+            'inv_oc' => ['Ver órdenes de compra de inventario', $gestion],
+            'inv_ocCrear' => ['Crear órdenes de compra de inventario', $gestion],
+            'inv_ocEditar' => ['Editar órdenes de compra en borrador', $gestion],
+            'inv_ocEnviar' => ['Enviar órdenes de compra al proveedor', $gestion],
+            'inv_ocRecibir' => ['Registrar recepción de mercancía en OC', $gestion],
             'inv_ocCancelar' => ['Cancelar órdenes de compra abiertas', [$superusuario]],
         ];
 

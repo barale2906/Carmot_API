@@ -17,6 +17,7 @@ class InvAlmacenTest extends TestCase
     use RefreshDatabase;
 
     private User $usuario;
+
     private Sede $sede;
 
     protected function setUp(): void
@@ -100,9 +101,9 @@ class InvAlmacenTest extends TestCase
     {
         $this->actingAs($this->usuario)
             ->postJson(route('inv-almacenes.store'), [
-                'nombre'  => 'Bodega Principal',
+                'nombre' => 'Bodega Principal',
                 'sede_id' => $this->sede->id,
-                'status'  => 1,
+                'status' => 1,
             ])
             ->assertCreated()
             ->assertJsonPath('data.nombre', 'Bodega Principal');
@@ -150,9 +151,9 @@ class InvAlmacenTest extends TestCase
 
         $this->actingAs($this->usuario)
             ->putJson(route('inv-almacenes.update', $almacen), [
-                'nombre'  => 'Bodega Nueva',
+                'nombre' => 'Bodega Nueva',
                 'sede_id' => $this->sede->id,
-                'status'  => 1,
+                'status' => 1,
             ])
             ->assertOk()
             ->assertJsonPath('data.nombre', 'Bodega Nueva');
@@ -202,7 +203,7 @@ class InvAlmacenTest extends TestCase
     /** @test */
     public function trashed_retorna_solo_eliminados(): void
     {
-        $activo    = InvAlmacen::factory()->create(['sede_id' => $this->sede->id]);
+        $activo = InvAlmacen::factory()->create(['sede_id' => $this->sede->id]);
         $eliminado = InvAlmacen::factory()->create(['sede_id' => $this->sede->id]);
         $eliminado->delete();
 

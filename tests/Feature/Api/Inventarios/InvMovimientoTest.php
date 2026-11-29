@@ -19,8 +19,11 @@ class InvMovimientoTest extends TestCase
     use RefreshDatabase;
 
     private User $usuario;
+
     private InvAlmacen $almacen;
+
     private InvAlmacen $almacenDestino;
+
     private InvProducto $producto;
 
     protected function setUp(): void
@@ -40,9 +43,9 @@ class InvMovimientoTest extends TestCase
             'inv_movimientosAnular',
         ]);
 
-        $this->almacen        = InvAlmacen::factory()->create();
+        $this->almacen = InvAlmacen::factory()->create();
         $this->almacenDestino = InvAlmacen::factory()->create();
-        $this->producto       = InvProducto::factory()->activo()->create(['tipo' => 'simple']);
+        $this->producto = InvProducto::factory()->activo()->create(['tipo' => 'simple']);
     }
 
     // ─── filters ──────────────────────────────────────────────────────────────
@@ -66,13 +69,13 @@ class InvMovimientoTest extends TestCase
         // Se crean con tipos distintos para evitar colisión de numero_documento dentro de la misma transacción
         InvDocumentoMovimiento::factory()->entrada()->create([
             'almacen_id' => $this->almacen->id,
-            'user_id'    => $this->usuario->id,
+            'user_id' => $this->usuario->id,
         ]);
         InvDocumentoMovimiento::factory()->create([
             'numero_documento' => 'AJU-2026-000001',
-            'tipo_documento'   => 'ajuste',
-            'almacen_id'       => $this->almacen->id,
-            'user_id'          => $this->usuario->id,
+            'tipo_documento' => 'ajuste',
+            'almacen_id' => $this->almacen->id,
+            'user_id' => $this->usuario->id,
         ]);
 
         $this->actingAs($this->usuario)
@@ -90,8 +93,8 @@ class InvMovimientoTest extends TestCase
         $this->actingAs($this->usuario)
             ->postJson(route('inv-movimientos.store'), [
                 'tipo_documento' => 'entrada',
-                'almacen_id'     => $this->almacen->id,
-                'lineas'         => [
+                'almacen_id' => $this->almacen->id,
+                'lineas' => [
                     ['producto_id' => $this->producto->id, 'cantidad' => 5],
                 ],
             ])
@@ -125,8 +128,8 @@ class InvMovimientoTest extends TestCase
     {
         $payload = [
             'tipo_documento' => 'entrada',
-            'almacen_id'     => $this->almacen->id,
-            'lineas'         => [
+            'almacen_id' => $this->almacen->id,
+            'lineas' => [
                 ['producto_id' => $this->producto->id, 'cantidad' => 10, 'precio_costo' => 5000],
             ],
         ];
@@ -138,9 +141,9 @@ class InvMovimientoTest extends TestCase
             ->assertJsonPath('data.status', 'confirmado');
 
         $this->assertDatabaseHas('inv_stock', [
-            'almacen_id'          => $this->almacen->id,
-            'producto_id'         => $this->producto->id,
-            'cantidad_total'      => 10,
+            'almacen_id' => $this->almacen->id,
+            'producto_id' => $this->producto->id,
+            'cantidad_total' => 10,
             'cantidad_disponible' => 10,
         ]);
     }
@@ -150,8 +153,8 @@ class InvMovimientoTest extends TestCase
     {
         $payload = [
             'tipo_documento' => 'entrada',
-            'almacen_id'     => $this->almacen->id,
-            'lineas'         => [
+            'almacen_id' => $this->almacen->id,
+            'lineas' => [
                 ['producto_id' => $this->producto->id, 'cantidad' => 5],
             ],
         ];
@@ -168,21 +171,21 @@ class InvMovimientoTest extends TestCase
     public function store_registra_ajuste_positivo_e_incrementa_stock(): void
     {
         $stock = InvStock::create([
-            'almacen_id'          => $this->almacen->id,
-            'producto_id'         => $this->producto->id,
-            'cantidad_total'      => 5,
-            'cantidad_reservada'  => 0,
+            'almacen_id' => $this->almacen->id,
+            'producto_id' => $this->producto->id,
+            'cantidad_total' => 5,
+            'cantidad_reservada' => 0,
             'cantidad_disponible' => 5,
         ]);
 
         $payload = [
             'tipo_documento' => 'ajuste',
-            'almacen_id'     => $this->almacen->id,
-            'lineas'         => [
+            'almacen_id' => $this->almacen->id,
+            'lineas' => [
                 [
-                    'producto_id'  => $this->producto->id,
-                    'cantidad'     => 3,
-                    'tipo_ajuste'  => 'ajuste_positivo',
+                    'producto_id' => $this->producto->id,
+                    'cantidad' => 3,
+                    'tipo_ajuste' => 'ajuste_positivo',
                 ],
             ],
         ];
@@ -192,9 +195,9 @@ class InvMovimientoTest extends TestCase
             ->assertCreated();
 
         $this->assertDatabaseHas('inv_stock', [
-            'almacen_id'          => $this->almacen->id,
-            'producto_id'         => $this->producto->id,
-            'cantidad_total'      => 8,
+            'almacen_id' => $this->almacen->id,
+            'producto_id' => $this->producto->id,
+            'cantidad_total' => 8,
             'cantidad_disponible' => 8,
         ]);
     }
@@ -203,18 +206,18 @@ class InvMovimientoTest extends TestCase
     public function store_registra_traslado_y_actualiza_ambos_almacenes(): void
     {
         InvStock::create([
-            'almacen_id'          => $this->almacen->id,
-            'producto_id'         => $this->producto->id,
-            'cantidad_total'      => 20,
-            'cantidad_reservada'  => 0,
+            'almacen_id' => $this->almacen->id,
+            'producto_id' => $this->producto->id,
+            'cantidad_total' => 20,
+            'cantidad_reservada' => 0,
             'cantidad_disponible' => 20,
         ]);
 
         $payload = [
-            'tipo_documento'     => 'traslado',
-            'almacen_id'         => $this->almacen->id,
+            'tipo_documento' => 'traslado',
+            'almacen_id' => $this->almacen->id,
             'almacen_destino_id' => $this->almacenDestino->id,
-            'lineas'             => [
+            'lineas' => [
                 ['producto_id' => $this->producto->id, 'cantidad' => 8],
             ],
         ];
@@ -224,13 +227,13 @@ class InvMovimientoTest extends TestCase
             ->assertCreated();
 
         $this->assertDatabaseHas('inv_stock', [
-            'almacen_id'          => $this->almacen->id,
-            'producto_id'         => $this->producto->id,
+            'almacen_id' => $this->almacen->id,
+            'producto_id' => $this->producto->id,
             'cantidad_disponible' => 12,
         ]);
         $this->assertDatabaseHas('inv_stock', [
-            'almacen_id'          => $this->almacenDestino->id,
-            'producto_id'         => $this->producto->id,
+            'almacen_id' => $this->almacenDestino->id,
+            'producto_id' => $this->producto->id,
             'cantidad_disponible' => 8,
         ]);
     }
@@ -239,17 +242,17 @@ class InvMovimientoTest extends TestCase
     public function store_falla_si_stock_insuficiente_para_salida(): void
     {
         InvStock::create([
-            'almacen_id'          => $this->almacen->id,
-            'producto_id'         => $this->producto->id,
-            'cantidad_total'      => 2,
-            'cantidad_reservada'  => 0,
+            'almacen_id' => $this->almacen->id,
+            'producto_id' => $this->producto->id,
+            'cantidad_total' => 2,
+            'cantidad_reservada' => 0,
             'cantidad_disponible' => 2,
         ]);
 
         $payload = [
             'tipo_documento' => 'salida',
-            'almacen_id'     => $this->almacen->id,
-            'lineas'         => [
+            'almacen_id' => $this->almacen->id,
+            'lineas' => [
                 ['producto_id' => $this->producto->id, 'cantidad' => 10],
             ],
         ];
@@ -264,8 +267,8 @@ class InvMovimientoTest extends TestCase
     {
         $payload = [
             'tipo_documento' => 'traslado',
-            'almacen_id'     => $this->almacen->id,
-            'lineas'         => [
+            'almacen_id' => $this->almacen->id,
+            'lineas' => [
                 ['producto_id' => $this->producto->id, 'cantidad' => 5],
             ],
         ];
@@ -280,10 +283,10 @@ class InvMovimientoTest extends TestCase
     public function store_falla_si_almacen_destino_igual_al_origen(): void
     {
         $payload = [
-            'tipo_documento'     => 'traslado',
-            'almacen_id'         => $this->almacen->id,
+            'tipo_documento' => 'traslado',
+            'almacen_id' => $this->almacen->id,
             'almacen_destino_id' => $this->almacen->id,
-            'lineas'             => [
+            'lineas' => [
                 ['producto_id' => $this->producto->id, 'cantidad' => 5],
             ],
         ];
@@ -300,8 +303,8 @@ class InvMovimientoTest extends TestCase
         $this->actingAs($this->usuario)
             ->postJson(route('inv-movimientos.store'), [
                 'tipo_documento' => 'entrada',
-                'almacen_id'     => $this->almacen->id,
-                'lineas'         => [],
+                'almacen_id' => $this->almacen->id,
+                'lineas' => [],
             ])
             ->assertUnprocessable()
             ->assertJsonValidationErrors(['lineas']);
@@ -315,8 +318,8 @@ class InvMovimientoTest extends TestCase
         $this->actingAs($sinPermiso)
             ->postJson(route('inv-movimientos.store'), [
                 'tipo_documento' => 'entrada',
-                'almacen_id'     => $this->almacen->id,
-                'lineas'         => [['producto_id' => $this->producto->id, 'cantidad' => 1]],
+                'almacen_id' => $this->almacen->id,
+                'lineas' => [['producto_id' => $this->producto->id, 'cantidad' => 1]],
             ])
             ->assertForbidden();
     }
@@ -328,8 +331,8 @@ class InvMovimientoTest extends TestCase
     {
         $payload = [
             'tipo_documento' => 'entrada',
-            'almacen_id'     => $this->almacen->id,
-            'lineas'         => [
+            'almacen_id' => $this->almacen->id,
+            'lineas' => [
                 ['producto_id' => $this->producto->id, 'cantidad' => 5],
             ],
         ];
@@ -357,8 +360,8 @@ class InvMovimientoTest extends TestCase
         // Crear stock y registrar una entrada
         $payload = [
             'tipo_documento' => 'entrada',
-            'almacen_id'     => $this->almacen->id,
-            'lineas'         => [
+            'almacen_id' => $this->almacen->id,
+            'lineas' => [
                 ['producto_id' => $this->producto->id, 'cantidad' => 15],
             ],
         ];
@@ -379,9 +382,9 @@ class InvMovimientoTest extends TestCase
 
         // El stock debe haber vuelto a 0
         $this->assertDatabaseHas('inv_stock', [
-            'almacen_id'          => $this->almacen->id,
-            'producto_id'         => $this->producto->id,
-            'cantidad_total'      => 0,
+            'almacen_id' => $this->almacen->id,
+            'producto_id' => $this->producto->id,
+            'cantidad_total' => 0,
             'cantidad_disponible' => 0,
         ]);
     }
@@ -391,7 +394,7 @@ class InvMovimientoTest extends TestCase
     {
         $documento = InvDocumentoMovimiento::factory()->anulado()->create([
             'almacen_id' => $this->almacen->id,
-            'user_id'    => $this->usuario->id,
+            'user_id' => $this->usuario->id,
         ]);
 
         $this->actingAs($this->usuario)
@@ -406,7 +409,7 @@ class InvMovimientoTest extends TestCase
     {
         $documento = InvDocumentoMovimiento::factory()->create([
             'almacen_id' => $this->almacen->id,
-            'user_id'    => $this->usuario->id,
+            'user_id' => $this->usuario->id,
         ]);
 
         $this->actingAs($this->usuario)
@@ -423,7 +426,7 @@ class InvMovimientoTest extends TestCase
 
         $documento = InvDocumentoMovimiento::factory()->create([
             'almacen_id' => $this->almacen->id,
-            'user_id'    => $this->usuario->id,
+            'user_id' => $this->usuario->id,
         ]);
 
         $this->actingAs($sinPermiso)

@@ -34,7 +34,6 @@ use Illuminate\Database\Eloquent\SoftDeletes;
  * @property \Carbon\Carbon $created_at Fecha de creación
  * @property \Carbon\Carbon $updated_at Fecha de última actualización
  * @property \Carbon\Carbon|null $deleted_at Fecha de eliminación (soft delete)
- *
  * @property-read \App\Models\Financiero\Lp\LpTipoProducto $tipoProducto Tipo de producto al que pertenece
  * @property-read \Illuminate\Database\Eloquent\Collection<int, \App\Models\Financiero\Lp\LpProductoReferencia> $referencias Vínculos con entidades académicas
  * @property-read \Illuminate\Database\Eloquent\Collection<int, \App\Models\Academico\Curso> $cursos Cursos académicos referenciados por este producto
@@ -45,7 +44,7 @@ use Illuminate\Database\Eloquent\SoftDeletes;
  */
 class LpProducto extends Model
 {
-    use HasFactory, SoftDeletes, HasFilterScopes, HasGenericScopes, HasSortingScopes, HasRelationScopes, HasActiveStatus;
+    use HasActiveStatus, HasFactory, HasFilterScopes, HasGenericScopes, HasRelationScopes, HasSortingScopes, SoftDeletes;
 
     /**
      * Nombre de la tabla asociada al modelo.
@@ -77,8 +76,6 @@ class LpProducto extends Model
     /**
      * Relación con LpTipoProducto (muchos a uno).
      * Un producto pertenece a un tipo de producto.
-     *
-     * @return BelongsTo
      */
     public function tipoProducto(): BelongsTo
     {
@@ -88,8 +85,6 @@ class LpProducto extends Model
     /**
      * Relación con LpPrecioProducto (uno a muchos).
      * Un producto puede tener múltiples precios en diferentes listas de precios.
-     *
-     * @return HasMany
      */
     public function precios(): HasMany
     {
@@ -100,14 +95,12 @@ class LpProducto extends Model
      * Relación con LpListaPrecio (muchos a muchos).
      * Un producto puede estar en múltiples listas de precios.
      * La relación se establece a través de la tabla pivot lp_precios_producto.
-     *
-     * @return BelongsToMany
      */
     public function listasPrecios(): BelongsToMany
     {
         return $this->belongsToMany(LpListaPrecio::class, 'lp_precios_producto', 'producto_id', 'lista_precio_id')
-                    ->withPivot(['precio_contado', 'precio_total', 'matricula', 'numero_cuotas', 'valor_cuota', 'observaciones'])
-                    ->withTimestamps();
+            ->withPivot(['precio_contado', 'precio_total', 'matricula', 'numero_cuotas', 'valor_cuota', 'observaciones'])
+            ->withTimestamps();
     }
 
     // -------------------------------------------------------------------------
@@ -118,8 +111,6 @@ class LpProducto extends Model
      * Relación con LpProductoReferencia (uno a muchos).
      * Un producto puede tener múltiples vínculos con entidades académicas.
      * Incluye tanto cursos como módulos.
-     *
-     * @return HasMany
      */
     public function referencias(): HasMany
     {
@@ -132,8 +123,6 @@ class LpProducto extends Model
      *
      * Para adjuntar: $producto->cursos()->attach($cursoId, ['referencia_tipo' => 'curso'])
      * — o usar LpProductoReferencia directamente desde el controlador.
-     *
-     * @return BelongsToMany
      */
     public function cursos(): BelongsToMany
     {
@@ -143,14 +132,12 @@ class LpProducto extends Model
             'lp_producto_id',
             'referencia_id'
         )->wherePivot('referencia_tipo', LpProductoReferencia::TIPO_CURSO)
-         ->withTimestamps();
+            ->withTimestamps();
     }
 
     /**
      * Módulos académicos vinculados a este producto (muchos a muchos).
      * Usa la tabla pivot lp_producto_referencias filtrando por tipo 'modulo'.
-     *
-     * @return BelongsToMany
      */
     public function modulos(): BelongsToMany
     {
@@ -160,15 +147,13 @@ class LpProducto extends Model
             'lp_producto_id',
             'referencia_id'
         )->wherePivot('referencia_tipo', LpProductoReferencia::TIPO_MODULO)
-         ->withTimestamps();
+            ->withTimestamps();
     }
 
     /**
      * Relación con Descuentos (muchos a muchos).
      * Un producto puede tener múltiples descuentos asociados.
      * La relación se establece a través de la tabla pivot descuento_producto.
-     *
-     * @return BelongsToMany
      */
     public function descuentos(): BelongsToMany
     {
@@ -184,8 +169,6 @@ class LpProducto extends Model
      * Relación con RecibosPago (muchos a muchos).
      * Un producto puede estar en múltiples recibos de pago.
      * La relación se establece a través de la tabla pivot recibo_pago_producto.
-     *
-     * @return BelongsToMany
      */
     public function recibosPago(): BelongsToMany
     {
@@ -195,7 +178,7 @@ class LpProducto extends Model
             'producto_id',
             'recibo_pago_id'
         )->withPivot(['cantidad', 'precio_unitario', 'subtotal'])
-         ->withTimestamps();
+            ->withTimestamps();
     }
 
     /**

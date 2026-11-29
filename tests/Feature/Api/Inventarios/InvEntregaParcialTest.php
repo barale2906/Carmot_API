@@ -29,9 +29,13 @@ class InvEntregaParcialTest extends TestCase
     use RefreshDatabase;
 
     private User $cajero;
+
     private User $estudiante;
+
     private Sede $sede;
+
     private InvAlmacen $almacen;
+
     private LpListaPrecio $lista;
 
     protected function setUp(): void
@@ -49,10 +53,10 @@ class InvEntregaParcialTest extends TestCase
 
         $this->sede = Sede::factory()->create([
             'codigo_inventario' => 'TST-INV',
-            'poblacion_id'      => $poblacion->id,
+            'poblacion_id' => $poblacion->id,
         ]);
 
-        $this->almacen    = InvAlmacen::factory()->create(['sede_id' => $this->sede->id]);
+        $this->almacen = InvAlmacen::factory()->create(['sede_id' => $this->sede->id]);
         $this->estudiante = User::factory()->create();
 
         $this->cajero = User::factory()->create();
@@ -61,10 +65,10 @@ class InvEntregaParcialTest extends TestCase
         ]);
 
         $this->lista = LpListaPrecio::factory()->create([
-            'origen'       => 0,
-            'status'       => LpListaPrecio::STATUS_ACTIVA,
+            'origen' => 0,
+            'status' => LpListaPrecio::STATUS_ACTIVA,
             'fecha_inicio' => today()->subMonth()->toDateString(),
-            'fecha_fin'    => today()->addMonths(6)->toDateString(),
+            'fecha_fin' => today()->addMonths(6)->toDateString(),
         ]);
 
         $this->lista->poblaciones()->attach($poblacion->id);
@@ -77,10 +81,6 @@ class InvEntregaParcialTest extends TestCase
 
     /**
      * Crea un producto con precio vigente en la lista activa de la sede.
-     *
-     * @param string $tipo
-     * @param float  $precio
-     * @return InvProducto
      */
     private function crearProducto(string $tipo = 'simple', float $precio = 50000): InvProducto
     {
@@ -88,8 +88,8 @@ class InvEntregaParcialTest extends TestCase
 
         InvPrecioProducto::create([
             'lista_precio_id' => $this->lista->id,
-            'producto_id'     => $producto->id,
-            'precio'          => $precio,
+            'producto_id' => $producto->id,
+            'precio' => $precio,
         ]);
 
         return $producto;
@@ -97,18 +97,14 @@ class InvEntregaParcialTest extends TestCase
 
     /**
      * Registra stock disponible de un producto en el almacén de pruebas.
-     *
-     * @param InvProducto $producto
-     * @param int         $cantidad
-     * @return void
      */
     private function darStock(InvProducto $producto, int $cantidad): void
     {
         InvStock::create([
-            'almacen_id'          => $this->almacen->id,
-            'producto_id'         => $producto->id,
-            'cantidad_total'      => $cantidad,
-            'cantidad_reservada'  => 0,
+            'almacen_id' => $this->almacen->id,
+            'producto_id' => $producto->id,
+            'cantidad_total' => $cantidad,
+            'cantidad_reservada' => 0,
             'cantidad_disponible' => $cantidad,
         ]);
     }
@@ -121,21 +117,21 @@ class InvEntregaParcialTest extends TestCase
     private function crearKitConDosComponentes(): array
     {
         $kit = $this->crearProducto('kit', 100000);
-        $a   = InvProducto::factory()->create(['tipo' => 'simple']);
-        $b   = InvProducto::factory()->create(['tipo' => 'simple']);
+        $a = InvProducto::factory()->create(['tipo' => 'simple']);
+        $b = InvProducto::factory()->create(['tipo' => 'simple']);
 
         $compA = InvKitComponente::create([
-            'kit_id'            => $kit->id,
+            'kit_id' => $kit->id,
             'grupo_producto_id' => $a->id,
-            'cantidad'          => 1,
-            'orden'             => 1,
+            'cantidad' => 1,
+            'orden' => 1,
         ]);
 
         $compB = InvKitComponente::create([
-            'kit_id'            => $kit->id,
+            'kit_id' => $kit->id,
             'grupo_producto_id' => $b->id,
-            'cantidad'          => 1,
-            'orden'             => 2,
+            'cantidad' => 1,
+            'orden' => 2,
         ]);
 
         return ['kit' => $kit, 'a' => $a, 'b' => $b, 'compA' => $compA, 'compB' => $compB];
@@ -143,21 +139,16 @@ class InvEntregaParcialTest extends TestCase
 
     /**
      * Construye el payload de una venta pagada de contado.
-     *
-     * @param array $items
-     * @param float $total
-     * @param array $override
-     * @return array
      */
     private function payloadVenta(array $items, float $total, array $override = []): array
     {
         return array_merge([
             'estudiante_id' => $this->estudiante->id,
-            'sede_id'       => $this->sede->id,
-            'almacen_id'    => $this->almacen->id,
-            'items'         => $items,
-            'monto_abono'   => $total,
-            'medios_pago'   => [['medio_pago' => 'efectivo', 'valor' => $total]],
+            'sede_id' => $this->sede->id,
+            'almacen_id' => $this->almacen->id,
+            'items' => $items,
+            'monto_abono' => $total,
+            'medios_pago' => [['medio_pago' => 'efectivo', 'valor' => $total]],
         ], $override);
     }
 
@@ -172,7 +163,7 @@ class InvEntregaParcialTest extends TestCase
         $response = $this->actingAs($this->cajero)
             ->postJson(route('inv-ventas.verificar-disponibilidad'), [
                 'almacen_id' => $this->almacen->id,
-                'items'      => [['producto_id' => $producto->id, 'cantidad' => 3]],
+                'items' => [['producto_id' => $producto->id, 'cantidad' => 3]],
             ])
             ->assertOk();
 
@@ -195,7 +186,7 @@ class InvEntregaParcialTest extends TestCase
         $response = $this->actingAs($this->cajero)
             ->postJson(route('inv-ventas.verificar-disponibilidad'), [
                 'almacen_id' => $this->almacen->id,
-                'items'      => [['producto_id' => $producto->id, 'cantidad' => 4]],
+                'items' => [['producto_id' => $producto->id, 'cantidad' => 4]],
             ])
             ->assertOk();
 
@@ -218,7 +209,7 @@ class InvEntregaParcialTest extends TestCase
         $response = $this->actingAs($this->cajero)
             ->postJson(route('inv-ventas.verificar-disponibilidad'), [
                 'almacen_id' => $this->almacen->id,
-                'items'      => [['producto_id' => $kit['kit']->id, 'cantidad' => 1]],
+                'items' => [['producto_id' => $kit['kit']->id, 'cantidad' => 1]],
             ])
             ->assertOk();
 
@@ -239,13 +230,13 @@ class InvEntregaParcialTest extends TestCase
     /** @test */
     public function verificar_disponibilidad_deniega_sin_permiso(): void
     {
-        $producto   = $this->crearProducto('simple');
+        $producto = $this->crearProducto('simple');
         $sinPermiso = User::factory()->create();
 
         $this->actingAs($sinPermiso)
             ->postJson(route('inv-ventas.verificar-disponibilidad'), [
                 'almacen_id' => $this->almacen->id,
-                'items'      => [['producto_id' => $producto->id, 'cantidad' => 1]],
+                'items' => [['producto_id' => $producto->id, 'cantidad' => 1]],
             ])
             ->assertForbidden();
     }
@@ -284,14 +275,14 @@ class InvEntregaParcialTest extends TestCase
         $this->assertEquals(InvEntregaKitComponente::STATUS_PENDIENTE, $lineaB->status);
 
         $this->assertDatabaseHas('inv_stock', [
-            'producto_id'         => $kit['a']->id,
+            'producto_id' => $kit['a']->id,
             'cantidad_disponible' => 4,
         ]);
 
         // El faltante genera su necesidad de compra.
         $this->assertDatabaseHas('inv_necesidades_compra', [
             'producto_id' => $kit['b']->id,
-            'status'      => 'pendiente',
+            'status' => 'pendiente',
         ]);
     }
 
@@ -312,7 +303,7 @@ class InvEntregaParcialTest extends TestCase
 
         $this->assertEquals(InvPedido::STATUS_ENTREGADO, $pedido->status);
         $this->assertDatabaseHas('inv_stock', [
-            'producto_id'         => $producto->id,
+            'producto_id' => $producto->id,
             'cantidad_disponible' => 8,
         ]);
     }
@@ -339,7 +330,7 @@ class InvEntregaParcialTest extends TestCase
         // Queda pagado y pendiente de entrega, sin tocar el stock.
         $this->assertEquals(InvPedido::STATUS_PAGADO, $pedido->status);
         $this->assertDatabaseHas('inv_stock', [
-            'producto_id'         => $producto->id,
+            'producto_id' => $producto->id,
             'cantidad_disponible' => 10,
         ]);
     }
@@ -348,7 +339,7 @@ class InvEntregaParcialTest extends TestCase
     public function venta_permite_excluir_un_item_de_la_entrega_inmediata(): void
     {
         $entregado = $this->crearProducto('simple', 40000);
-        $diferido  = $this->crearProducto('simple', 60000);
+        $diferido = $this->crearProducto('simple', 60000);
         $this->darStock($entregado, 5);
         $this->darStock($diferido, 5);
 
@@ -363,13 +354,13 @@ class InvEntregaParcialTest extends TestCase
             ->assertCreated();
 
         $this->assertDatabaseHas('inv_stock', [
-            'producto_id'         => $entregado->id,
+            'producto_id' => $entregado->id,
             'cantidad_disponible' => 4,
         ]);
 
         // El ítem excluido conserva su stock intacto.
         $this->assertDatabaseHas('inv_stock', [
-            'producto_id'         => $diferido->id,
+            'producto_id' => $diferido->id,
             'cantidad_disponible' => 5,
         ]);
     }
@@ -394,7 +385,7 @@ class InvEntregaParcialTest extends TestCase
 
         return [
             'entregaKit' => InvEntregaKit::where('kit_producto_id', $kit['kit']->id)->firstOrFail(),
-            'kit'        => $kit,
+            'kit' => $kit,
         ];
     }
 
@@ -484,14 +475,14 @@ class InvEntregaParcialTest extends TestCase
         // pero hay stock de sobra (4). Una necesidad significa que hay que comprar.
         $this->assertDatabaseMissing('inv_necesidades_compra', [
             'producto_id' => $kit['a']->id,
-            'status'      => 'pendiente',
+            'status' => 'pendiente',
         ]);
 
         // El componente B sí la genera: se requieren 2 y no hay stock.
         $this->assertDatabaseHas('inv_necesidades_compra', [
-            'producto_id'        => $kit['b']->id,
+            'producto_id' => $kit['b']->id,
             'cantidad_necesaria' => 2,
-            'status'             => 'pendiente',
+            'status' => 'pendiente',
         ]);
     }
 
@@ -554,7 +545,7 @@ class InvEntregaParcialTest extends TestCase
 
         // Solo se descontaron las 2 unidades entregadas.
         $this->assertDatabaseHas('inv_stock', [
-            'producto_id'         => $producto->id,
+            'producto_id' => $producto->id,
             'cantidad_disponible' => 8,
         ]);
 
@@ -588,7 +579,7 @@ class InvEntregaParcialTest extends TestCase
 
         // El stock queda intacto: el comprador quiere las 3 unidades juntas.
         $this->assertDatabaseHas('inv_stock', [
-            'producto_id'         => $producto->id,
+            'producto_id' => $producto->id,
             'cantidad_disponible' => 2,
         ]);
 
@@ -598,7 +589,7 @@ class InvEntregaParcialTest extends TestCase
 
         // La marca quedó registrada en el ítem para las entregas posteriores.
         $this->assertDatabaseHas('inv_pedido_items', [
-            'producto_id'      => $producto->id,
+            'producto_id' => $producto->id,
             'entrega_completa' => true,
         ]);
     }
@@ -618,7 +609,7 @@ class InvEntregaParcialTest extends TestCase
 
         // Comportamiento por defecto: entrega parcial de lo que hay.
         $this->assertDatabaseHas('inv_stock', [
-            'producto_id'         => $producto->id,
+            'producto_id' => $producto->id,
             'cantidad_disponible' => 0,
         ]);
 
@@ -651,7 +642,7 @@ class InvEntregaParcialTest extends TestCase
             ->assertJsonPath('data.status', InvEntregaSimple::STATUS_PENDIENTE);
 
         $this->assertDatabaseHas('inv_stock', [
-            'producto_id'         => $producto->id,
+            'producto_id' => $producto->id,
             'cantidad_disponible' => 2,
         ]);
 
@@ -665,7 +656,7 @@ class InvEntregaParcialTest extends TestCase
             ->assertJsonPath('data.status', InvEntregaSimple::STATUS_ENTREGADO);
 
         $this->assertDatabaseHas('inv_stock', [
-            'producto_id'         => $producto->id,
+            'producto_id' => $producto->id,
             'cantidad_disponible' => 0,
         ]);
     }
@@ -694,7 +685,7 @@ class InvEntregaParcialTest extends TestCase
             ->assertJsonPath('data.status', InvEntregaSimple::STATUS_PARCIAL);
 
         $this->assertDatabaseHas('inv_stock', [
-            'producto_id'         => $producto->id,
+            'producto_id' => $producto->id,
             'cantidad_disponible' => 0,
         ]);
     }
@@ -717,7 +708,7 @@ class InvEntregaParcialTest extends TestCase
 
         // Ningún componente salió de bodega, ni siquiera el que tenía stock.
         $this->assertDatabaseHas('inv_stock', [
-            'producto_id'         => $kit['a']->id,
+            'producto_id' => $kit['a']->id,
             'cantidad_disponible' => 5,
         ]);
 
@@ -727,7 +718,7 @@ class InvEntregaParcialTest extends TestCase
         // Las necesidades de compra sí se registran, para poder reponer.
         $this->assertDatabaseHas('inv_necesidades_compra', [
             'producto_id' => $kit['b']->id,
-            'status'      => 'pendiente',
+            'status' => 'pendiente',
         ]);
     }
 
@@ -758,21 +749,21 @@ class InvEntregaParcialTest extends TestCase
             ->assertJsonPath('data.status', InvEntregaKit::STATUS_PENDIENTE);
 
         $this->assertDatabaseHas('inv_stock', [
-            'producto_id'         => $kit['a']->id,
+            'producto_id' => $kit['a']->id,
             'cantidad_disponible' => 3,
         ]);
 
         // Con forzar_parcial el cajero sí puede despacharlo.
         $this->actingAs($this->cajero)
             ->postJson(route('inv-entregas.entregar-componentes', $entregaKit->id), [
-                'componentes'    => [['kit_componente_id' => $kit['compA']->id]],
+                'componentes' => [['kit_componente_id' => $kit['compA']->id]],
                 'forzar_parcial' => true,
             ])
             ->assertOk()
             ->assertJsonPath('data.status', InvEntregaKit::STATUS_PARCIAL);
 
         $this->assertDatabaseHas('inv_stock', [
-            'producto_id'         => $kit['a']->id,
+            'producto_id' => $kit['a']->id,
             'cantidad_disponible' => 2,
         ]);
     }
@@ -786,7 +777,7 @@ class InvEntregaParcialTest extends TestCase
         $response = $this->actingAs($this->cajero)
             ->postJson(route('inv-ventas.verificar-disponibilidad'), [
                 'almacen_id' => $this->almacen->id,
-                'items'      => [
+                'items' => [
                     ['producto_id' => $producto->id, 'cantidad' => 3, 'entrega_completa' => true],
                 ],
             ])
@@ -806,8 +797,8 @@ class InvEntregaParcialTest extends TestCase
     public function items_excluidos_del_despacho_igual_reciben_su_registro_de_entrega(): void
     {
         $entregado = $this->crearProducto('simple', 40000);
-        $diferido  = $this->crearProducto('simple', 30000);
-        $kit       = $this->crearKitConDosComponentes();
+        $diferido = $this->crearProducto('simple', 30000);
+        $kit = $this->crearKitConDosComponentes();
 
         $this->darStock($entregado, 5);
         $this->darStock($diferido, 5);
@@ -828,12 +819,12 @@ class InvEntregaParcialTest extends TestCase
         // Los tres ítems tienen registro de entrega, no solo el despachado.
         $this->assertDatabaseHas('inv_entregas_simple', [
             'producto_id' => $entregado->id,
-            'status'      => InvEntregaSimple::STATUS_ENTREGADO,
+            'status' => InvEntregaSimple::STATUS_ENTREGADO,
         ]);
 
         $this->assertDatabaseHas('inv_entregas_simple', [
-            'producto_id'        => $diferido->id,
-            'status'             => InvEntregaSimple::STATUS_PENDIENTE,
+            'producto_id' => $diferido->id,
+            'status' => InvEntregaSimple::STATUS_PENDIENTE,
             'cantidad_entregada' => 0,
         ]);
 
@@ -849,7 +840,7 @@ class InvEntregaParcialTest extends TestCase
         // Y sin generar necesidades de compra falsas: hay stock de sobra.
         $this->assertDatabaseMissing('inv_necesidades_compra', [
             'producto_id' => $diferido->id,
-            'status'      => 'pendiente',
+            'status' => 'pendiente',
         ]);
     }
 
@@ -857,7 +848,7 @@ class InvEntregaParcialTest extends TestCase
     public function entrega_inmediata_false_crea_los_registros_de_todos_los_items(): void
     {
         $producto = $this->crearProducto('simple', 50000);
-        $kit      = $this->crearKitConDosComponentes();
+        $kit = $this->crearKitConDosComponentes();
         $this->darStock($producto, 5);
 
         $this->actingAs($this->cajero)
@@ -875,7 +866,7 @@ class InvEntregaParcialTest extends TestCase
 
         $this->assertDatabaseHas('inv_entregas_simple', [
             'producto_id' => $producto->id,
-            'status'      => InvEntregaSimple::STATUS_PENDIENTE,
+            'status' => InvEntregaSimple::STATUS_PENDIENTE,
         ]);
 
         $this->assertNotNull(InvEntregaKit::where('kit_producto_id', $kit['kit']->id)->first());

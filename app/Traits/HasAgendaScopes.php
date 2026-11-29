@@ -7,8 +7,8 @@ trait HasAgendaScopes
     /**
      * Scope para filtrar por referido.
      *
-     * @param \Illuminate\Database\Eloquent\Builder $query
-     * @param int $referidoId
+     * @param  \Illuminate\Database\Eloquent\Builder  $query
+     * @param  int  $referidoId
      * @return \Illuminate\Database\Eloquent\Builder
      */
     public function scopeByReferido($query, $referidoId)
@@ -19,8 +19,8 @@ trait HasAgendaScopes
     /**
      * Scope para filtrar por agendador.
      *
-     * @param \Illuminate\Database\Eloquent\Builder $query
-     * @param int $agendadorId
+     * @param  \Illuminate\Database\Eloquent\Builder  $query
+     * @param  int  $agendadorId
      * @return \Illuminate\Database\Eloquent\Builder
      */
     public function scopeByAgendador($query, $agendadorId)
@@ -31,8 +31,8 @@ trait HasAgendaScopes
     /**
      * Scope para filtrar por jornada.
      *
-     * @param \Illuminate\Database\Eloquent\Builder $query
-     * @param string $jornada
+     * @param  \Illuminate\Database\Eloquent\Builder  $query
+     * @param  string  $jornada
      * @return \Illuminate\Database\Eloquent\Builder
      */
     public function scopeByJornada($query, $jornada)
@@ -43,8 +43,8 @@ trait HasAgendaScopes
     /**
      * Scope para filtrar por fecha desde.
      *
-     * @param \Illuminate\Database\Eloquent\Builder $query
-     * @param string $fechaDesde
+     * @param  \Illuminate\Database\Eloquent\Builder  $query
+     * @param  string  $fechaDesde
      * @return \Illuminate\Database\Eloquent\Builder
      */
     public function scopeByFechaDesde($query, $fechaDesde)
@@ -55,8 +55,8 @@ trait HasAgendaScopes
     /**
      * Scope para filtrar por fecha hasta.
      *
-     * @param \Illuminate\Database\Eloquent\Builder $query
-     * @param string $fechaHasta
+     * @param  \Illuminate\Database\Eloquent\Builder  $query
+     * @param  string  $fechaHasta
      * @return \Illuminate\Database\Eloquent\Builder
      */
     public function scopeByFechaHasta($query, $fechaHasta)
@@ -67,9 +67,9 @@ trait HasAgendaScopes
     /**
      * Scope para filtrar por rango de fechas.
      *
-     * @param \Illuminate\Database\Eloquent\Builder $query
-     * @param string $fechaDesde
-     * @param string $fechaHasta
+     * @param  \Illuminate\Database\Eloquent\Builder  $query
+     * @param  string  $fechaDesde
+     * @param  string  $fechaHasta
      * @return \Illuminate\Database\Eloquent\Builder
      */
     public function scopeByRangoFechas($query, $fechaDesde, $fechaHasta)
@@ -80,8 +80,8 @@ trait HasAgendaScopes
     /**
      * Scope para filtrar por fecha específica.
      *
-     * @param \Illuminate\Database\Eloquent\Builder $query
-     * @param string $fecha
+     * @param  \Illuminate\Database\Eloquent\Builder  $query
+     * @param  string  $fecha
      * @return \Illuminate\Database\Eloquent\Builder
      */
     public function scopeByFecha($query, $fecha)
@@ -92,8 +92,8 @@ trait HasAgendaScopes
     /**
      * Scope para filtrar por hora específica.
      *
-     * @param \Illuminate\Database\Eloquent\Builder $query
-     * @param string $hora
+     * @param  \Illuminate\Database\Eloquent\Builder  $query
+     * @param  string  $hora
      * @return \Illuminate\Database\Eloquent\Builder
      */
     public function scopeByHora($query, $hora)
@@ -104,9 +104,9 @@ trait HasAgendaScopes
     /**
      * Scope para filtrar por rango de horas.
      *
-     * @param \Illuminate\Database\Eloquent\Builder $query
-     * @param string $horaDesde
-     * @param string $horaHasta
+     * @param  \Illuminate\Database\Eloquent\Builder  $query
+     * @param  string  $horaDesde
+     * @param  string  $horaHasta
      * @return \Illuminate\Database\Eloquent\Builder
      */
     public function scopeByRangoHoras($query, $horaDesde, $horaHasta)
@@ -117,7 +117,7 @@ trait HasAgendaScopes
     /**
      * Scope para filtrar agendas del día actual.
      *
-     * @param \Illuminate\Database\Eloquent\Builder $query
+     * @param  \Illuminate\Database\Eloquent\Builder  $query
      * @return \Illuminate\Database\Eloquent\Builder
      */
     public function scopeHoy($query)
@@ -128,33 +128,33 @@ trait HasAgendaScopes
     /**
      * Scope para filtrar agendas de la semana actual.
      *
-     * @param \Illuminate\Database\Eloquent\Builder $query
+     * @param  \Illuminate\Database\Eloquent\Builder  $query
      * @return \Illuminate\Database\Eloquent\Builder
      */
     public function scopeEstaSemana($query)
     {
         return $query->whereBetween('fecha', [
             now()->startOfWeek(),
-            now()->endOfWeek()
+            now()->endOfWeek(),
         ]);
     }
 
     /**
      * Scope para filtrar agendas del mes actual.
      *
-     * @param \Illuminate\Database\Eloquent\Builder $query
+     * @param  \Illuminate\Database\Eloquent\Builder  $query
      * @return \Illuminate\Database\Eloquent\Builder
      */
     public function scopeEsteMes($query)
     {
         return $query->whereMonth('fecha', now()->month)
-                    ->whereYear('fecha', now()->year);
+            ->whereYear('fecha', now()->year);
     }
 
     /**
      * Scope para filtrar agendas pendientes (status 0).
      *
-     * @param \Illuminate\Database\Eloquent\Builder $query
+     * @param  \Illuminate\Database\Eloquent\Builder  $query
      * @return \Illuminate\Database\Eloquent\Builder
      */
     public function scopePendientes($query)
@@ -165,7 +165,7 @@ trait HasAgendaScopes
     /**
      * Scope para filtrar agendas completadas (status 1).
      *
-     * @param \Illuminate\Database\Eloquent\Builder $query
+     * @param  \Illuminate\Database\Eloquent\Builder  $query
      * @return \Illuminate\Database\Eloquent\Builder
      */
     public function scopeCompletadas($query)
@@ -176,7 +176,7 @@ trait HasAgendaScopes
     /**
      * Scope para filtrar agendas canceladas (status 4).
      *
-     * @param \Illuminate\Database\Eloquent\Builder $query
+     * @param  \Illuminate\Database\Eloquent\Builder  $query
      * @return \Illuminate\Database\Eloquent\Builder
      */
     public function scopeCanceladas($query)
@@ -187,23 +187,22 @@ trait HasAgendaScopes
     /**
      * Busca por nombre o celular del lead agendado.
      *
-     * @param \Illuminate\Database\Eloquent\Builder $query
-     * @param string $search
+     * @param  \Illuminate\Database\Eloquent\Builder  $query
+     * @param  string  $search
      * @return \Illuminate\Database\Eloquent\Builder
      */
     public function scopeSearchReferido($query, $search)
     {
         return $query->whereHas('referido', function ($q) use ($search) {
-            $q->where('nombre', 'like', '%' . $search . '%')
-                ->orWhere('celular', 'like', '%' . $search . '%');
+            $q->where('nombre', 'like', '%'.$search.'%')
+                ->orWhere('celular', 'like', '%'.$search.'%');
         });
     }
 
     /**
      * Aplica los filtros del listado de agendas.
      *
-     * @param \Illuminate\Database\Eloquent\Builder $query
-     * @param array $filters
+     * @param  \Illuminate\Database\Eloquent\Builder  $query
      * @return \Illuminate\Database\Eloquent\Builder
      */
     public function scopeWithAgendaFilters($query, array $filters)

@@ -7,13 +7,13 @@ use App\Models\Configuracion\Sede;
 use App\Models\Financiero\Cartera\Cartera;
 use App\Models\Financiero\ConceptoPago\ConceptoPago;
 use App\Models\Financiero\Descuento\Descuento;
-use App\Services\Financiero\MatriculaDescuentoService;
 use App\Models\Financiero\LibroDiario\LdTurnoCaja;
 use App\Models\Financiero\ReciboPago\ReciboPago;
 use App\Models\Inventarios\InvAlmacen;
 use App\Models\Inventarios\InvPedido;
 use App\Models\Inventarios\ReciboPagoInvPedido;
 use App\Models\User;
+use App\Services\Financiero\MatriculaDescuentoService;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Spatie\Permission\Models\Permission;
 use Tests\TestCase;
@@ -26,9 +26,13 @@ class ReciboPagoTest extends TestCase
     use RefreshDatabase;
 
     private User $usuario;
+
     private Sede $sede;
+
     private Matricula $matricula;
+
     private ConceptoPago $conceptoMatricula;
+
     private ConceptoPago $conceptoMensualidad;
 
     protected function setUp(): void
@@ -53,18 +57,18 @@ class ReciboPagoTest extends TestCase
         ]);
 
         $this->sede = Sede::factory()->create([
-            'codigo_academico'  => 'TEST',
+            'codigo_academico' => 'TEST',
             'codigo_inventario' => 'INV',
         ]);
 
         // Matrícula sin LP para no disparar CarteraGeneradorService en setUp
         $this->matricula = Matricula::factory()->create([
-            'status'                => 1,
+            'status' => 1,
             'lp_precio_producto_id' => null,
         ]);
 
         // Conceptos usados por los servicios de distribución de cartera
-        $this->conceptoMatricula   = ConceptoPago::factory()->tipoCartera()->create(['nombre' => 'Matrícula',          'valor' => 0]);
+        $this->conceptoMatricula = ConceptoPago::factory()->tipoCartera()->create(['nombre' => 'Matrícula',          'valor' => 0]);
         $this->conceptoMensualidad = ConceptoPago::factory()->tipoCartera()->create(['nombre' => 'Pago de mensualidad', 'valor' => 0]);
 
         // Los recibos solo se generan dentro de un turno de caja abierto del cajero
@@ -76,7 +80,7 @@ class ReciboPagoTest extends TestCase
     private function crearRecibo(array $attrs = []): ReciboPago
     {
         return ReciboPago::factory()->create(array_merge([
-            'sede_id'   => $this->sede->id,
+            'sede_id' => $this->sede->id,
             'cajero_id' => $this->usuario->id,
         ], $attrs));
     }
@@ -85,13 +89,13 @@ class ReciboPagoTest extends TestCase
     private function payloadSoloAdicionales(ConceptoPago $concepto, array $overrides = []): array
     {
         return array_merge([
-            'sede_id'           => $this->sede->id,
-            'cajero_id'         => $this->usuario->id,
-            'matricula_id'      => $this->matricula->id,
-            'origen'            => ReciboPago::ORIGEN_ACADEMICO,
-            'fecha_recibo'      => now()->toDateString(),
+            'sede_id' => $this->sede->id,
+            'cajero_id' => $this->usuario->id,
+            'matricula_id' => $this->matricula->id,
+            'origen' => ReciboPago::ORIGEN_ACADEMICO,
+            'fecha_recibo' => now()->toDateString(),
             'fecha_transaccion' => now()->toDateString(),
-            'monto_a_pagar'     => (float) $concepto->valor,
+            'monto_a_pagar' => (float) $concepto->valor,
             'conceptos_adicionales' => [
                 ['concepto_pago_id' => $concepto->id, 'cantidad' => 1],
             ],
@@ -105,14 +109,14 @@ class ReciboPagoTest extends TestCase
     private function payloadCartera(float $monto, array $overrides = []): array
     {
         return array_merge([
-            'sede_id'           => $this->sede->id,
-            'cajero_id'         => $this->usuario->id,
-            'matricula_id'      => $this->matricula->id,
-            'origen'            => ReciboPago::ORIGEN_ACADEMICO,
-            'fecha_recibo'      => now()->toDateString(),
+            'sede_id' => $this->sede->id,
+            'cajero_id' => $this->usuario->id,
+            'matricula_id' => $this->matricula->id,
+            'origen' => ReciboPago::ORIGEN_ACADEMICO,
+            'fecha_recibo' => now()->toDateString(),
             'fecha_transaccion' => now()->toDateString(),
-            'monto_a_pagar'     => $monto,
-            'medios_pago'       => [
+            'monto_a_pagar' => $monto,
+            'medios_pago' => [
                 ['medio_pago' => 'efectivo', 'valor' => $monto],
             ],
         ], $overrides);
@@ -135,28 +139,27 @@ class ReciboPagoTest extends TestCase
     /**
      * Crea un recibo de inventario (origen=0) vinculado a un pedido.
      *
-     * @param User $estudiante
      * @return array{0: ReciboPago, 1: InvPedido}
      */
     private function crearReciboInventario(User $estudiante): array
     {
         $pedido = InvPedido::create([
-            'estudiante_id'   => $estudiante->id,
-            'sede_id'         => $this->sede->id,
-            'almacen_id'      => InvAlmacen::factory()->create(['sede_id' => $this->sede->id])->id,
-            'cajero_id'       => $this->usuario->id,
-            'valor_total'     => 80000,
+            'estudiante_id' => $estudiante->id,
+            'sede_id' => $this->sede->id,
+            'almacen_id' => InvAlmacen::factory()->create(['sede_id' => $this->sede->id])->id,
+            'cajero_id' => $this->usuario->id,
+            'valor_total' => 80000,
             'abono_acumulado' => 80000,
-            'saldo'           => 0,
-            'status'          => InvPedido::STATUS_PAGADO,
+            'saldo' => 0,
+            'status' => InvPedido::STATUS_PAGADO,
         ]);
 
         $recibo = ReciboPago::factory()->creado()->create([
-            'origen'        => ReciboPago::ORIGEN_INVENTARIOS,
-            'sede_id'       => $this->sede->id,
+            'origen' => ReciboPago::ORIGEN_INVENTARIOS,
+            'sede_id' => $this->sede->id,
             'estudiante_id' => $estudiante->id,
-            'matricula_id'  => null,
-            'valor_total'   => 80000,
+            'matricula_id' => null,
+            'valor_total' => 80000,
         ]);
 
         ReciboPagoInvPedido::create(['recibo_pago_id' => $recibo->id, 'pedido_id' => $pedido->id, 'monto_abonado' => 80000]);
@@ -212,7 +215,7 @@ class ReciboPagoTest extends TestCase
     {
         $this->crearRecibo();
         $otraSede = Sede::factory()->create([
-            'codigo_academico'  => 'OTR',
+            'codigo_academico' => 'OTR',
             'codigo_inventario' => 'OTRI',
         ]);
         ReciboPago::factory()->create(['sede_id' => $otraSede->id, 'cajero_id' => $this->usuario->id]);
@@ -397,7 +400,7 @@ class ReciboPagoTest extends TestCase
         $this->assertEquals(25000, $response->json('data.valor_total'));
 
         $this->assertDatabaseHas('recibos_pago', [
-            'sede_id'    => $this->sede->id,
+            'sede_id' => $this->sede->id,
             'valor_total' => 25000,
         ]);
     }
@@ -407,13 +410,13 @@ class ReciboPagoTest extends TestCase
     {
         // Cuota de matrícula pendiente
         $cartera = Cartera::factory()->create([
-            'matricula_id'  => $this->matricula->id,
-            'sede_id'       => $this->sede->id,
+            'matricula_id' => $this->matricula->id,
+            'sede_id' => $this->sede->id,
             'estudiante_id' => $this->matricula->estudiante_id,
-            'numero_cuota'  => 0,
-            'valor'         => 200000,
-            'saldo'         => 200000,
-            'status'        => Cartera::getStatusKey('Activa'),
+            'numero_cuota' => 0,
+            'valor' => 200000,
+            'saldo' => 200000,
+            'status' => Cartera::getStatusKey('Activa'),
         ]);
 
         $response = $this->actingAs($this->usuario)
@@ -424,8 +427,8 @@ class ReciboPagoTest extends TestCase
 
         // La cartera debe quedar cerrada
         $this->assertDatabaseHas('carteras', [
-            'id'     => $cartera->id,
-            'saldo'  => 0,
+            'id' => $cartera->id,
+            'saldo' => 0,
             'status' => Cartera::getStatusKey('Cerrada'),
         ]);
     }
@@ -436,25 +439,25 @@ class ReciboPagoTest extends TestCase
         $conceptoExtra = ConceptoPago::factory()->create(['nombre' => 'Copia Diploma', 'tipo' => 1, 'valor' => 10000]);
 
         Cartera::factory()->create([
-            'matricula_id'  => $this->matricula->id,
-            'sede_id'       => $this->sede->id,
+            'matricula_id' => $this->matricula->id,
+            'sede_id' => $this->sede->id,
             'estudiante_id' => $this->matricula->estudiante_id,
-            'numero_cuota'  => 1,
-            'valor'         => 100000,
-            'saldo'         => 100000,
-            'status'        => Cartera::getStatusKey('Activa'),
+            'numero_cuota' => 1,
+            'valor' => 100000,
+            'saldo' => 100000,
+            'status' => Cartera::getStatusKey('Activa'),
         ]);
 
         // Paga 110000: 10000 certificado + 100000 cuota
         $response = $this->actingAs($this->usuario)
             ->postJson(route('recibos-pago.store'), [
-                'sede_id'           => $this->sede->id,
-                'cajero_id'         => $this->usuario->id,
-                'matricula_id'      => $this->matricula->id,
-                'origen'            => ReciboPago::ORIGEN_ACADEMICO,
-                'fecha_recibo'      => now()->toDateString(),
+                'sede_id' => $this->sede->id,
+                'cajero_id' => $this->usuario->id,
+                'matricula_id' => $this->matricula->id,
+                'origen' => ReciboPago::ORIGEN_ACADEMICO,
+                'fecha_recibo' => now()->toDateString(),
                 'fecha_transaccion' => now()->toDateString(),
-                'monto_a_pagar'     => 110000,
+                'monto_a_pagar' => 110000,
                 'conceptos_adicionales' => [
                     ['concepto_pago_id' => $conceptoExtra->id, 'cantidad' => 1],
                 ],
@@ -474,13 +477,13 @@ class ReciboPagoTest extends TestCase
 
         $response = $this->actingAs($this->usuario)
             ->postJson(route('recibos-pago.store'), [
-                'sede_id'           => $this->sede->id,
-                'cajero_id'         => $this->usuario->id,
-                'matricula_id'      => $this->matricula->id,
-                'origen'            => ReciboPago::ORIGEN_ACADEMICO,
-                'fecha_recibo'      => now()->toDateString(),
+                'sede_id' => $this->sede->id,
+                'cajero_id' => $this->usuario->id,
+                'matricula_id' => $this->matricula->id,
+                'origen' => ReciboPago::ORIGEN_ACADEMICO,
+                'fecha_recibo' => now()->toDateString(),
                 'fecha_transaccion' => now()->toDateString(),
-                'monto_a_pagar'     => 10000, // menor que 50000
+                'monto_a_pagar' => 10000, // menor que 50000
                 'conceptos_adicionales' => [
                     ['concepto_pago_id' => $concepto->id, 'cantidad' => 1],
                 ],
@@ -499,13 +502,13 @@ class ReciboPagoTest extends TestCase
 
         $this->actingAs($this->usuario)
             ->postJson(route('recibos-pago.store'), [
-                'sede_id'           => $this->sede->id,
-                'cajero_id'         => $this->usuario->id,
-                'matricula_id'      => $this->matricula->id,
-                'origen'            => ReciboPago::ORIGEN_ACADEMICO,
-                'fecha_recibo'      => now()->toDateString(),
+                'sede_id' => $this->sede->id,
+                'cajero_id' => $this->usuario->id,
+                'matricula_id' => $this->matricula->id,
+                'origen' => ReciboPago::ORIGEN_ACADEMICO,
+                'fecha_recibo' => now()->toDateString(),
                 'fecha_transaccion' => now()->toDateString(),
-                'monto_a_pagar'     => 50000,
+                'monto_a_pagar' => 50000,
                 'conceptos_adicionales' => [
                     ['concepto_pago_id' => $concepto->id, 'cantidad' => 1],
                 ],
@@ -570,8 +573,8 @@ class ReciboPagoTest extends TestCase
             ->assertJsonPath('data.motivo_anulacion', 'Pago duplicado por error del cajero.');
 
         $this->assertDatabaseHas('recibos_pago', [
-            'id'               => $recibo->id,
-            'status'           => ReciboPago::STATUS_ANULADO,
+            'id' => $recibo->id,
+            'status' => ReciboPago::STATUS_ANULADO,
             'motivo_anulacion' => 'Pago duplicado por error del cajero.',
         ]);
     }
@@ -591,24 +594,24 @@ class ReciboPagoTest extends TestCase
     public function anular_recibo_revierte_carteras_afectadas(): void
     {
         // Crear recibo y cartera vinculados vía pivot id_relacional
-        $recibo  = $this->crearRecibo(['status' => ReciboPago::STATUS_CREADO]);
+        $recibo = $this->crearRecibo(['status' => ReciboPago::STATUS_CREADO]);
         $cartera = Cartera::factory()->create([
-            'matricula_id'  => $this->matricula->id,
-            'sede_id'       => $this->sede->id,
+            'matricula_id' => $this->matricula->id,
+            'sede_id' => $this->sede->id,
             'estudiante_id' => $this->matricula->estudiante_id,
-            'valor'         => 100000,
-            'saldo'         => 0,
-            'abono'         => 100000,
-            'status'        => Cartera::getStatusKey('Cerrada'),
+            'valor' => 100000,
+            'saldo' => 0,
+            'abono' => 100000,
+            'status' => Cartera::getStatusKey('Cerrada'),
         ]);
 
         // Vincular concepto con la cartera vía pivot (tipo 0 = Cartera)
         $recibo->conceptosPago()->attach($this->conceptoMatricula->id, [
-            'tipo'          => 0,
-            'valor'         => 100000,
-            'cantidad'      => 1,
-            'unitario'      => 100000,
-            'subtotal'      => 100000,
+            'tipo' => 0,
+            'valor' => 100000,
+            'cantidad' => 1,
+            'unitario' => 100000,
+            'subtotal' => 100000,
             'id_relacional' => $cartera->id,
             'observaciones' => 'test',
         ]);
@@ -630,39 +633,39 @@ class ReciboPagoTest extends TestCase
         // Escenario: cuota de 100 000, descuento 5 000, pago neto 95 000 → saldo 0
         $conceptoDescuento = ConceptoPago::factory()->tipoCartera()->create([
             'nombre' => ConceptoPago::DESCUENTO,
-            'valor'  => 0,
+            'valor' => 0,
         ]);
 
-        $recibo  = $this->crearRecibo(['status' => ReciboPago::STATUS_CREADO]);
+        $recibo = $this->crearRecibo(['status' => ReciboPago::STATUS_CREADO]);
         $cartera = Cartera::factory()->create([
-            'matricula_id'  => $this->matricula->id,
-            'sede_id'       => $this->sede->id,
+            'matricula_id' => $this->matricula->id,
+            'sede_id' => $this->sede->id,
             'estudiante_id' => $this->matricula->estudiante_id,
-            'valor'         => 100000,
-            'saldo'         => 0,
-            'abono'         => 95000,
-            'descuento'     => 5000,
-            'status'        => Cartera::getStatusKey('Cerrada'),
+            'valor' => 100000,
+            'saldo' => 0,
+            'abono' => 95000,
+            'descuento' => 5000,
+            'status' => Cartera::getStatusKey('Cerrada'),
         ]);
 
         // Línea de abono
         $recibo->conceptosPago()->attach($this->conceptoMatricula->id, [
-            'tipo'          => 0,
-            'valor'         => 95000,
-            'cantidad'      => 1,
-            'unitario'      => 95000,
-            'subtotal'      => 95000,
+            'tipo' => 0,
+            'valor' => 95000,
+            'cantidad' => 1,
+            'unitario' => 95000,
+            'subtotal' => 95000,
             'id_relacional' => $cartera->id,
             'observaciones' => 'Pago cuota 0',
         ]);
 
         // Línea de descuento pronto pago
         $recibo->conceptosPago()->attach($conceptoDescuento->id, [
-            'tipo'          => 0,
-            'valor'         => 5000,
-            'cantidad'      => 1,
-            'unitario'      => 5000,
-            'subtotal'      => 5000,
+            'tipo' => 0,
+            'valor' => 5000,
+            'cantidad' => 1,
+            'unitario' => 5000,
+            'subtotal' => 5000,
             'id_relacional' => $cartera->id,
             'observaciones' => 'Descuento pronto pago',
         ]);
@@ -674,9 +677,9 @@ class ReciboPagoTest extends TestCase
             ->assertOk();
 
         $cartera->refresh();
-        $this->assertEquals(0,      $cartera->abono,    'El abono debe quedar en 0');
-        $this->assertEquals(0,      $cartera->descuento, 'El descuento debe quedar en 0');
-        $this->assertEquals(100000, $cartera->saldo,    'El saldo debe quedar en el valor original');
+        $this->assertEquals(0, $cartera->abono, 'El abono debe quedar en 0');
+        $this->assertEquals(0, $cartera->descuento, 'El descuento debe quedar en 0');
+        $this->assertEquals(100000, $cartera->saldo, 'El saldo debe quedar en el valor original');
         $this->assertEquals(Cartera::getStatusKey('Activa'), $cartera->status);
     }
 
@@ -731,7 +734,7 @@ class ReciboPagoTest extends TestCase
             ->assertJsonPath('data.status', ReciboPago::STATUS_CERRADO);
 
         $this->assertDatabaseHas('recibos_pago', [
-            'id'     => $recibo->id,
+            'id' => $recibo->id,
             'status' => ReciboPago::STATUS_CERRADO,
         ]);
     }
@@ -765,17 +768,17 @@ class ReciboPagoTest extends TestCase
     {
         // Matrícula de 200.000 con 10 % de promoción, vencida; cuota 1 de 400.000 a futuro
         Descuento::factory()->vigente()->promocionMatricula()->create([
-            'tipo'       => Descuento::TIPO_PORCENTUAL,
-            'valor'      => 10,
+            'tipo' => Descuento::TIPO_PORCENTUAL,
+            'valor' => 10,
             'aplicacion' => Descuento::APLICACION_MATRICULA,
         ]);
         $this->congelarDescuentosMatricula();
         $matricula = $this->crearCuota(0, 200000, -1);
-        $cuota1    = $this->crearCuota(1, 400000, 30);
+        $cuota1 = $this->crearCuota(1, 400000, 30);
 
         $data = $this->actingAs($this->usuario)
             ->postJson(route('recibos-pago.precalcular-descuento'), [
-                'matricula_id'  => $this->matricula->id,
+                'matricula_id' => $this->matricula->id,
                 'monto_a_pagar' => 200000,
             ])
             ->assertOk()
@@ -802,7 +805,7 @@ class ReciboPagoTest extends TestCase
 
         $this->actingAs($this->usuario)
             ->postJson(route('recibos-pago.precalcular-descuento'), [
-                'matricula_id'  => $this->matricula->id,
+                'matricula_id' => $this->matricula->id,
                 'monto_a_pagar' => 150000,
             ])
             ->assertOk()
@@ -816,27 +819,27 @@ class ReciboPagoTest extends TestCase
     {
         // Descuento por pronto pago activo, 3 días de anticipación requeridos
         Descuento::factory()->vigente()->pagoAnticipado()->create([
-            'tipo'             => Descuento::TIPO_PORCENTUAL,
-            'valor'            => 10,
-            'aplicacion'       => Descuento::APLICACION_CUOTA,
+            'tipo' => Descuento::TIPO_PORCENTUAL,
+            'valor' => 10,
+            'aplicacion' => Descuento::APLICACION_CUOTA,
             'dias_anticipacion' => 3,
         ]);
 
         // Cuota próxima 6 días adelante (> 3 días de anticipación requeridos)
         $cartera = Cartera::factory()->create([
-            'matricula_id'     => $this->matricula->id,
-            'sede_id'          => $this->sede->id,
-            'estudiante_id'    => $this->matricula->estudiante_id,
-            'numero_cuota'     => 1,
-            'valor'            => 100000,
-            'saldo'            => 100000,
+            'matricula_id' => $this->matricula->id,
+            'sede_id' => $this->sede->id,
+            'estudiante_id' => $this->matricula->estudiante_id,
+            'numero_cuota' => 1,
+            'valor' => 100000,
+            'saldo' => 100000,
             'fecha_vencimiento' => now()->addDays(6)->toDateString(),
-            'status'           => Cartera::getStatusKey('Activa'),
+            'status' => Cartera::getStatusKey('Activa'),
         ]);
 
         $this->actingAs($this->usuario)
             ->postJson(route('recibos-pago.precalcular-descuento'), [
-                'matricula_id'  => $this->matricula->id,
+                'matricula_id' => $this->matricula->id,
                 'monto_a_pagar' => $cartera->saldo,
             ])
             ->assertOk()
@@ -853,19 +856,19 @@ class ReciboPagoTest extends TestCase
         ]);
 
         Cartera::factory()->create([
-            'matricula_id'    => $this->matricula->id,
-            'sede_id'         => $this->sede->id,
-            'estudiante_id'   => $this->matricula->estudiante_id,
-            'numero_cuota'    => 1,
-            'valor'           => 100000,
-            'saldo'           => 100000,
+            'matricula_id' => $this->matricula->id,
+            'sede_id' => $this->sede->id,
+            'estudiante_id' => $this->matricula->estudiante_id,
+            'numero_cuota' => 1,
+            'valor' => 100000,
+            'saldo' => 100000,
             'fecha_vencimiento' => now()->subDays(5)->toDateString(),
-            'status'          => Cartera::getStatusKey('Activa'),
+            'status' => Cartera::getStatusKey('Activa'),
         ]);
 
         $this->actingAs($this->usuario)
             ->postJson(route('recibos-pago.precalcular-descuento'), [
-                'matricula_id'  => $this->matricula->id,
+                'matricula_id' => $this->matricula->id,
                 'monto_a_pagar' => 100000,
             ])
             ->assertOk()
@@ -878,40 +881,40 @@ class ReciboPagoTest extends TestCase
         // Escenario: cuota 1 vencida ayer + cuota 2 próxima con anticipación suficiente.
         // El pronto pago debe aplicar a cuota 2 aunque cuota 1 esté vencida.
         Descuento::factory()->vigente()->pagoAnticipado()->create([
-            'tipo'             => Descuento::TIPO_PORCENTUAL,
-            'valor'            => 10,
-            'aplicacion'       => Descuento::APLICACION_CUOTA,
+            'tipo' => Descuento::TIPO_PORCENTUAL,
+            'valor' => 10,
+            'aplicacion' => Descuento::APLICACION_CUOTA,
             'dias_anticipacion' => 5,
         ]);
 
         // Cuota 1: vencida ayer
         Cartera::factory()->create([
-            'matricula_id'    => $this->matricula->id,
-            'sede_id'         => $this->sede->id,
-            'estudiante_id'   => $this->matricula->estudiante_id,
-            'numero_cuota'    => 1,
-            'valor'           => 100000,
-            'saldo'           => 100000,
+            'matricula_id' => $this->matricula->id,
+            'sede_id' => $this->sede->id,
+            'estudiante_id' => $this->matricula->estudiante_id,
+            'numero_cuota' => 1,
+            'valor' => 100000,
+            'saldo' => 100000,
             'fecha_vencimiento' => now()->subDay()->toDateString(),
-            'status'          => Cartera::getStatusKey('Activa'),
+            'status' => Cartera::getStatusKey('Activa'),
         ]);
 
         // Cuota 2: proxima en 30 días (cumple 5 días de anticipación)
         Cartera::factory()->create([
-            'matricula_id'    => $this->matricula->id,
-            'sede_id'         => $this->sede->id,
-            'estudiante_id'   => $this->matricula->estudiante_id,
-            'numero_cuota'    => 2,
-            'valor'           => 100000,
-            'saldo'           => 100000,
+            'matricula_id' => $this->matricula->id,
+            'sede_id' => $this->sede->id,
+            'estudiante_id' => $this->matricula->estudiante_id,
+            'numero_cuota' => 2,
+            'valor' => 100000,
+            'saldo' => 100000,
             'fecha_vencimiento' => now()->addDays(30)->toDateString(),
-            'status'          => Cartera::getStatusKey('Activa'),
+            'status' => Cartera::getStatusKey('Activa'),
         ]);
 
         // Paga $190.000: $100.000 cuota1 (bruto, vencida) + $90.000 cuota2 (neto con 10% descuento)
         $this->actingAs($this->usuario)
             ->postJson(route('recibos-pago.precalcular-descuento'), [
-                'matricula_id'  => $this->matricula->id,
+                'matricula_id' => $this->matricula->id,
                 'monto_a_pagar' => 190000,
             ])
             ->assertOk()
@@ -923,21 +926,21 @@ class ReciboPagoTest extends TestCase
     public function precalcular_descuento_retorna_aplica_false_sin_descuento_activo(): void
     {
         Cartera::factory()->create([
-            'matricula_id'    => $this->matricula->id,
-            'sede_id'         => $this->sede->id,
-            'estudiante_id'   => $this->matricula->estudiante_id,
-            'numero_cuota'    => 1,
-            'valor'           => 100000,
-            'saldo'           => 100000,
+            'matricula_id' => $this->matricula->id,
+            'sede_id' => $this->sede->id,
+            'estudiante_id' => $this->matricula->estudiante_id,
+            'numero_cuota' => 1,
+            'valor' => 100000,
+            'saldo' => 100000,
             'fecha_vencimiento' => now()->addDays(5)->toDateString(),
-            'status'          => Cartera::getStatusKey('Activa'),
+            'status' => Cartera::getStatusKey('Activa'),
         ]);
 
         // No existe ningún descuento activo de pronto pago
 
         $this->actingAs($this->usuario)
             ->postJson(route('recibos-pago.precalcular-descuento'), [
-                'matricula_id'  => $this->matricula->id,
+                'matricula_id' => $this->matricula->id,
                 'monto_a_pagar' => 100000,
             ])
             ->assertOk()
@@ -958,30 +961,30 @@ class ReciboPagoTest extends TestCase
     {
         // Descuento del 10 %, 3 días de anticipación requeridos
         Descuento::factory()->vigente()->pagoAnticipado()->create([
-            'tipo'             => Descuento::TIPO_PORCENTUAL,
-            'valor'            => 10,
-            'aplicacion'       => Descuento::APLICACION_CUOTA,
+            'tipo' => Descuento::TIPO_PORCENTUAL,
+            'valor' => 10,
+            'aplicacion' => Descuento::APLICACION_CUOTA,
             'dias_anticipacion' => 3,
         ]);
 
         // Dos cuotas próximas (6 y 11 días adelante, ambas > 3 días requeridos)
         foreach ([1, 2] as $num) {
             Cartera::factory()->create([
-                'matricula_id'     => $this->matricula->id,
-                'sede_id'          => $this->sede->id,
-                'estudiante_id'    => $this->matricula->estudiante_id,
-                'numero_cuota'     => $num,
-                'valor'            => 100000,
-                'saldo'            => 100000,
+                'matricula_id' => $this->matricula->id,
+                'sede_id' => $this->sede->id,
+                'estudiante_id' => $this->matricula->estudiante_id,
+                'numero_cuota' => $num,
+                'valor' => 100000,
+                'saldo' => 100000,
                 'fecha_vencimiento' => now()->addDays(5 * $num + 1)->toDateString(),
-                'status'           => Cartera::getStatusKey('Activa'),
+                'status' => Cartera::getStatusKey('Activa'),
             ]);
         }
 
         // Paga las dos cuotas completas = 200 000
         $response = $this->actingAs($this->usuario)
             ->postJson(route('recibos-pago.precalcular-descuento'), [
-                'matricula_id'  => $this->matricula->id,
+                'matricula_id' => $this->matricula->id,
                 'monto_a_pagar' => 200000,
             ])
             ->assertOk()
@@ -996,30 +999,30 @@ class ReciboPagoTest extends TestCase
     {
         // 3 días de anticipación requeridos
         Descuento::factory()->vigente()->pagoAnticipado()->create([
-            'tipo'             => Descuento::TIPO_PORCENTUAL,
-            'valor'            => 10,
-            'aplicacion'       => Descuento::APLICACION_CUOTA,
+            'tipo' => Descuento::TIPO_PORCENTUAL,
+            'valor' => 10,
+            'aplicacion' => Descuento::APLICACION_CUOTA,
             'dias_anticipacion' => 3,
         ]);
 
         // Dos cuotas próximas (6 y 11 días adelante)
         foreach ([1, 2] as $num) {
             Cartera::factory()->create([
-                'matricula_id'     => $this->matricula->id,
-                'sede_id'          => $this->sede->id,
-                'estudiante_id'    => $this->matricula->estudiante_id,
-                'numero_cuota'     => $num,
-                'valor'            => 100000,
-                'saldo'            => 100000,
+                'matricula_id' => $this->matricula->id,
+                'sede_id' => $this->sede->id,
+                'estudiante_id' => $this->matricula->estudiante_id,
+                'numero_cuota' => $num,
+                'valor' => 100000,
+                'saldo' => 100000,
                 'fecha_vencimiento' => now()->addDays(5 * $num + 1)->toDateString(),
-                'status'           => Cartera::getStatusKey('Activa'),
+                'status' => Cartera::getStatusKey('Activa'),
             ]);
         }
 
         // Solo paga 150 000: cubre la primera completa y la segunda a medias
         $response = $this->actingAs($this->usuario)
             ->postJson(route('recibos-pago.precalcular-descuento'), [
-                'matricula_id'  => $this->matricula->id,
+                'matricula_id' => $this->matricula->id,
                 'monto_a_pagar' => 150000,
             ])
             ->assertOk()
@@ -1034,27 +1037,27 @@ class ReciboPagoTest extends TestCase
     {
         // Descuento requiere 5 días de anticipación
         Descuento::factory()->vigente()->pagoAnticipado()->create([
-            'tipo'             => Descuento::TIPO_PORCENTUAL,
-            'valor'            => 10,
-            'aplicacion'       => Descuento::APLICACION_CUOTA,
+            'tipo' => Descuento::TIPO_PORCENTUAL,
+            'valor' => 10,
+            'aplicacion' => Descuento::APLICACION_CUOTA,
             'dias_anticipacion' => 5,
         ]);
 
         // Cuota que vence HOY (0 días de anticipación, se necesitan 5)
         Cartera::factory()->create([
-            'matricula_id'     => $this->matricula->id,
-            'sede_id'          => $this->sede->id,
-            'estudiante_id'    => $this->matricula->estudiante_id,
-            'numero_cuota'     => 1,
-            'valor'            => 100000,
-            'saldo'            => 100000,
+            'matricula_id' => $this->matricula->id,
+            'sede_id' => $this->sede->id,
+            'estudiante_id' => $this->matricula->estudiante_id,
+            'numero_cuota' => 1,
+            'valor' => 100000,
+            'saldo' => 100000,
             'fecha_vencimiento' => now()->toDateString(),
-            'status'           => Cartera::getStatusKey('Activa'),
+            'status' => Cartera::getStatusKey('Activa'),
         ]);
 
         $this->actingAs($this->usuario)
             ->postJson(route('recibos-pago.precalcular-descuento'), [
-                'matricula_id'  => $this->matricula->id,
+                'matricula_id' => $this->matricula->id,
                 'monto_a_pagar' => 100000,
             ])
             ->assertOk()
@@ -1066,27 +1069,27 @@ class ReciboPagoTest extends TestCase
     {
         // Descuento de pronto pago (solo aplica a cuotas mensuales)
         Descuento::factory()->vigente()->pagoAnticipado()->create([
-            'tipo'             => Descuento::TIPO_PORCENTUAL,
-            'valor'            => 10,
-            'aplicacion'       => Descuento::APLICACION_CUOTA,
+            'tipo' => Descuento::TIPO_PORCENTUAL,
+            'valor' => 10,
+            'aplicacion' => Descuento::APLICACION_CUOTA,
             'dias_anticipacion' => 3,
         ]);
 
         // Solo cuota 0 (matrícula) pendiente — no hay cuotas mensuales
         Cartera::factory()->create([
-            'matricula_id'     => $this->matricula->id,
-            'sede_id'          => $this->sede->id,
-            'estudiante_id'    => $this->matricula->estudiante_id,
-            'numero_cuota'     => 0,
-            'valor'            => 150000,
-            'saldo'            => 150000,
+            'matricula_id' => $this->matricula->id,
+            'sede_id' => $this->sede->id,
+            'estudiante_id' => $this->matricula->estudiante_id,
+            'numero_cuota' => 0,
+            'valor' => 150000,
+            'saldo' => 150000,
             'fecha_vencimiento' => now()->addDays(10)->toDateString(),
-            'status'           => Cartera::getStatusKey('Activa'),
+            'status' => Cartera::getStatusKey('Activa'),
         ]);
 
         $this->actingAs($this->usuario)
             ->postJson(route('recibos-pago.precalcular-descuento'), [
-                'matricula_id'  => $this->matricula->id,
+                'matricula_id' => $this->matricula->id,
                 'monto_a_pagar' => 150000,
             ])
             ->assertOk()
@@ -1098,23 +1101,23 @@ class ReciboPagoTest extends TestCase
     {
         // 3 días de anticipación requeridos
         Descuento::factory()->vigente()->pagoAnticipado()->create([
-            'tipo'             => Descuento::TIPO_PORCENTUAL,
-            'valor'            => 10,
-            'aplicacion'       => Descuento::APLICACION_CUOTA,
+            'tipo' => Descuento::TIPO_PORCENTUAL,
+            'valor' => 10,
+            'aplicacion' => Descuento::APLICACION_CUOTA,
             'dias_anticipacion' => 3,
         ]);
 
         // Cuotas 6 y 11 días adelante (> 3 días requeridos)
         foreach ([1, 2] as $num) {
             Cartera::factory()->create([
-                'matricula_id'     => $this->matricula->id,
-                'sede_id'          => $this->sede->id,
-                'estudiante_id'    => $this->matricula->estudiante_id,
-                'numero_cuota'     => $num,
-                'valor'            => 100000,
-                'saldo'            => 100000,
+                'matricula_id' => $this->matricula->id,
+                'sede_id' => $this->sede->id,
+                'estudiante_id' => $this->matricula->estudiante_id,
+                'numero_cuota' => $num,
+                'valor' => 100000,
+                'saldo' => 100000,
                 'fecha_vencimiento' => now()->addDays(5 * $num + 1)->toDateString(),
-                'status'           => Cartera::getStatusKey('Activa'),
+                'status' => Cartera::getStatusKey('Activa'),
             ]);
         }
 
@@ -1122,7 +1125,7 @@ class ReciboPagoTest extends TestCase
         $response = $this->actingAs($this->usuario)
             ->postJson(route('recibos-pago.store'), $this->payloadCartera(180000, [
                 'aplicar_descuento' => true,
-                'medios_pago'       => [['medio_pago' => 'efectivo', 'valor' => 180000]],
+                'medios_pago' => [['medio_pago' => 'efectivo', 'valor' => 180000]],
             ]))
             ->assertCreated();
 
@@ -1143,28 +1146,28 @@ class ReciboPagoTest extends TestCase
     {
         // Descuento de matrícula: $50 000 fijo por promoción
         Descuento::factory()->vigente()->promocionMatricula()->create([
-            'tipo'       => Descuento::TIPO_VALOR_FIJO,
-            'valor'      => 50000,
+            'tipo' => Descuento::TIPO_VALOR_FIJO,
+            'valor' => 50000,
             'aplicacion' => Descuento::APLICACION_MATRICULA,
         ]);
         $this->congelarDescuentosMatricula();
 
         // Cuota 0 (matrícula) pendiente
         Cartera::factory()->create([
-            'matricula_id'     => $this->matricula->id,
-            'sede_id'          => $this->sede->id,
-            'estudiante_id'    => $this->matricula->estudiante_id,
-            'numero_cuota'     => 0,
-            'valor'            => 150000,
-            'saldo'            => 150000,
+            'matricula_id' => $this->matricula->id,
+            'sede_id' => $this->sede->id,
+            'estudiante_id' => $this->matricula->estudiante_id,
+            'numero_cuota' => 0,
+            'valor' => 150000,
+            'saldo' => 150000,
             'fecha_vencimiento' => now()->addDays(5)->toDateString(),
-            'status'           => Cartera::getStatusKey('Activa'),
+            'status' => Cartera::getStatusKey('Activa'),
         ]);
 
         // El concepto DESCUENTO es necesario para la línea de descuento
         ConceptoPago::factory()->tipoCartera()->create([
             'nombre' => ConceptoPago::DESCUENTO,
-            'valor'  => 0,
+            'valor' => 0,
         ]);
 
         // Usuario paga el monto neto: $150 000 − $50 000 descuento = $100 000
@@ -1180,22 +1183,22 @@ class ReciboPagoTest extends TestCase
         $cuotaCero = Cartera::where('matricula_id', $this->matricula->id)->where('numero_cuota', 0)->first();
 
         $this->assertDatabaseHas('recibo_pago_descuento', [
-            'recibo_pago_id'  => $response->json('data.id'),
-            'descuento_id'    => $descuento->id,
-            'cartera_id'      => $cuotaCero->id,
-            'rubro'           => 'matricula',
-            'valor_original'  => 150000,
+            'recibo_pago_id' => $response->json('data.id'),
+            'descuento_id' => $descuento->id,
+            'cartera_id' => $cuotaCero->id,
+            'rubro' => 'matricula',
+            'valor_original' => 150000,
             'valor_descuento' => 50000,
-            'valor_final'     => 100000,
+            'valor_final' => 100000,
         ]);
         $this->assertDatabaseHas('descuento_aplicado', [
-            'descuento_id'    => $descuento->id,
-            'concepto_tipo'   => 'matricula',
-            'concepto_id'     => $cuotaCero->id,
-            'valor_original'  => 150000,
+            'descuento_id' => $descuento->id,
+            'concepto_tipo' => 'matricula',
+            'concepto_id' => $cuotaCero->id,
+            'valor_original' => 150000,
             'valor_descuento' => 50000,
-            'valor_final'     => 100000,
-            'sede_id'         => $this->sede->id,
+            'valor_final' => 100000,
+            'sede_id' => $this->sede->id,
         ]);
     }
 
@@ -1204,9 +1207,9 @@ class ReciboPagoTest extends TestCase
     {
         foreach ([10, 10] as $valor) {
             Descuento::factory()->vigente()->promocionMatricula()->create([
-                'tipo'                => Descuento::TIPO_PORCENTUAL,
-                'valor'               => $valor,
-                'aplicacion'          => Descuento::APLICACION_MATRICULA,
+                'tipo' => Descuento::TIPO_PORCENTUAL,
+                'valor' => $valor,
+                'aplicacion' => Descuento::APLICACION_MATRICULA,
                 'permite_acumulacion' => true,
             ]);
         }
@@ -1235,45 +1238,45 @@ class ReciboPagoTest extends TestCase
     {
         // Descuento de pronto pago (solo cuotas mensuales)
         Descuento::factory()->vigente()->pagoAnticipado()->create([
-            'tipo'             => Descuento::TIPO_PORCENTUAL,
-            'valor'            => 10,
-            'aplicacion'       => Descuento::APLICACION_CUOTA,
+            'tipo' => Descuento::TIPO_PORCENTUAL,
+            'valor' => 10,
+            'aplicacion' => Descuento::APLICACION_CUOTA,
             'dias_anticipacion' => 3,
         ]);
 
         // Cuota 0 y cuota 1 pendientes
         Cartera::factory()->create([
-            'matricula_id'     => $this->matricula->id,
-            'sede_id'          => $this->sede->id,
-            'estudiante_id'    => $this->matricula->estudiante_id,
-            'numero_cuota'     => 0,
-            'valor'            => 100000,
-            'saldo'            => 100000,
+            'matricula_id' => $this->matricula->id,
+            'sede_id' => $this->sede->id,
+            'estudiante_id' => $this->matricula->estudiante_id,
+            'numero_cuota' => 0,
+            'valor' => 100000,
+            'saldo' => 100000,
             'fecha_vencimiento' => now()->addDays(10)->toDateString(),
-            'status'           => Cartera::getStatusKey('Activa'),
+            'status' => Cartera::getStatusKey('Activa'),
         ]);
 
         Cartera::factory()->create([
-            'matricula_id'     => $this->matricula->id,
-            'sede_id'          => $this->sede->id,
-            'estudiante_id'    => $this->matricula->estudiante_id,
-            'numero_cuota'     => 1,
-            'valor'            => 100000,
-            'saldo'            => 100000,
+            'matricula_id' => $this->matricula->id,
+            'sede_id' => $this->sede->id,
+            'estudiante_id' => $this->matricula->estudiante_id,
+            'numero_cuota' => 1,
+            'valor' => 100000,
+            'saldo' => 100000,
             'fecha_vencimiento' => now()->addDays(15)->toDateString(),
-            'status'           => Cartera::getStatusKey('Activa'),
+            'status' => Cartera::getStatusKey('Activa'),
         ]);
 
         ConceptoPago::factory()->tipoCartera()->create([
             'nombre' => ConceptoPago::DESCUENTO,
-            'valor'  => 0,
+            'valor' => 0,
         ]);
 
         // Usuario paga el neto: $100 000 (cuota 0 sin desc.) + $90 000 (cuota 1 con 10 %) = $190 000
         $response = $this->actingAs($this->usuario)
             ->postJson(route('recibos-pago.store'), $this->payloadCartera(190000, [
                 'aplicar_descuento' => true,
-                'medios_pago'       => [['medio_pago' => 'efectivo', 'valor' => 190000]],
+                'medios_pago' => [['medio_pago' => 'efectivo', 'valor' => 190000]],
             ]))
             ->assertCreated();
 
@@ -1288,28 +1291,28 @@ class ReciboPagoTest extends TestCase
         // El estudiante quiere pagar el saldo restante antes del vencimiento: debe recibir el
         // descuento de pronto pago calculado sobre el saldo ($20 000), no sobre el valor bruto.
         Descuento::factory()->vigente()->pagoAnticipado()->create([
-            'tipo'             => Descuento::TIPO_PORCENTUAL,
-            'valor'            => 5,
-            'aplicacion'       => Descuento::APLICACION_CUOTA,
+            'tipo' => Descuento::TIPO_PORCENTUAL,
+            'valor' => 5,
+            'aplicacion' => Descuento::APLICACION_CUOTA,
             'dias_anticipacion' => 3,
         ]);
 
         $cartera = Cartera::factory()->create([
-            'matricula_id'     => $this->matricula->id,
-            'sede_id'          => $this->sede->id,
-            'estudiante_id'    => $this->matricula->estudiante_id,
-            'numero_cuota'     => 1,
-            'valor'            => 100000,
-            'abono'            => 80000,
-            'descuento'        => 0,
-            'saldo'            => 20000,
+            'matricula_id' => $this->matricula->id,
+            'sede_id' => $this->sede->id,
+            'estudiante_id' => $this->matricula->estudiante_id,
+            'numero_cuota' => 1,
+            'valor' => 100000,
+            'abono' => 80000,
+            'descuento' => 0,
+            'saldo' => 20000,
             'fecha_vencimiento' => now()->addDays(15)->toDateString(),
-            'status'           => Cartera::getStatusKey('Abonada'),
+            'status' => Cartera::getStatusKey('Abonada'),
         ]);
 
         ConceptoPago::factory()->tipoCartera()->create([
             'nombre' => ConceptoPago::DESCUENTO,
-            'valor'  => 0,
+            'valor' => 0,
         ]);
 
         // Descuento sobre valor bruto: 5 % × $100 000 = $5 000 → el estudiante paga $15 000
@@ -1317,7 +1320,7 @@ class ReciboPagoTest extends TestCase
         $response = $this->actingAs($this->usuario)
             ->postJson(route('recibos-pago.store'), $this->payloadCartera(15000, [
                 'aplicar_descuento' => true,
-                'medios_pago'       => [['medio_pago' => 'efectivo', 'valor' => 15000]],
+                'medios_pago' => [['medio_pago' => 'efectivo', 'valor' => 15000]],
             ]))
             ->assertCreated();
 
@@ -1328,8 +1331,8 @@ class ReciboPagoTest extends TestCase
         $cartera->refresh();
         $this->assertEquals(0, $cartera->saldo, 'El saldo debe ser 0 tras cerrar la cuota abonada');
         $this->assertEquals(Cartera::getStatusKey('Cerrada'), $cartera->status);
-        $this->assertEquals(95000, $cartera->abono,    'El abono total debe ser $80 000 previo + $15 000 nuevo');
-        $this->assertEquals(5000,  $cartera->descuento, 'El descuento debe ser $5 000 (5 % del valor bruto)');
+        $this->assertEquals(95000, $cartera->abono, 'El abono total debe ser $80 000 previo + $15 000 nuevo');
+        $this->assertEquals(5000, $cartera->descuento, 'El descuento debe ser $5 000 (5 % del valor bruto)');
     }
 
     /** @test */
@@ -1340,35 +1343,35 @@ class ReciboPagoTest extends TestCase
         // El operador no debe poder registrar $10 000 porque el excedente ($5 000) no
         // tiene cuota a la que distribuirse — el sistema debe rechazar el monto.
         Descuento::factory()->vigente()->pagoAnticipado()->create([
-            'tipo'             => Descuento::TIPO_PORCENTUAL,
-            'valor'            => 5,
-            'aplicacion'       => Descuento::APLICACION_CUOTA,
+            'tipo' => Descuento::TIPO_PORCENTUAL,
+            'valor' => 5,
+            'aplicacion' => Descuento::APLICACION_CUOTA,
             'dias_anticipacion' => 3,
         ]);
 
         Cartera::factory()->create([
-            'matricula_id'     => $this->matricula->id,
-            'sede_id'          => $this->sede->id,
-            'estudiante_id'    => $this->matricula->estudiante_id,
-            'numero_cuota'     => 1,
-            'valor'            => 100000,
-            'abono'            => 90000,
-            'descuento'        => 0,
-            'saldo'            => 10000,
+            'matricula_id' => $this->matricula->id,
+            'sede_id' => $this->sede->id,
+            'estudiante_id' => $this->matricula->estudiante_id,
+            'numero_cuota' => 1,
+            'valor' => 100000,
+            'abono' => 90000,
+            'descuento' => 0,
+            'saldo' => 10000,
             'fecha_vencimiento' => now()->addDays(15)->toDateString(),
-            'status'           => Cartera::getStatusKey('Abonada'),
+            'status' => Cartera::getStatusKey('Abonada'),
         ]);
 
         ConceptoPago::factory()->tipoCartera()->create([
             'nombre' => ConceptoPago::DESCUENTO,
-            'valor'  => 0,
+            'valor' => 0,
         ]);
 
         // Intenta pagar el saldo bruto ($10 000): excede el costo efectivo ($5 000)
         $this->actingAs($this->usuario)
             ->postJson(route('recibos-pago.store'), $this->payloadCartera(10000, [
                 'aplicar_descuento' => true,
-                'medios_pago'       => [['medio_pago' => 'efectivo', 'valor' => 10000]],
+                'medios_pago' => [['medio_pago' => 'efectivo', 'valor' => 10000]],
             ]))
             ->assertUnprocessable()
             ->assertJsonFragment(['message' => 'El monto (10000) supera el costo efectivo de las cuotas pendientes. El máximo a pagar es 5000.']);
@@ -1381,35 +1384,35 @@ class ReciboPagoTest extends TestCase
         // vuelva a $20 000 (el restante antes del pago) y no a $100 000 (valor bruto).
         // Esto prueba que anular() usa pivot->valor (abono neto), no pivot->subtotal (bruto).
         Descuento::factory()->vigente()->pagoAnticipado()->create([
-            'tipo'             => Descuento::TIPO_PORCENTUAL,
-            'valor'            => 5,
-            'aplicacion'       => Descuento::APLICACION_CUOTA,
+            'tipo' => Descuento::TIPO_PORCENTUAL,
+            'valor' => 5,
+            'aplicacion' => Descuento::APLICACION_CUOTA,
             'dias_anticipacion' => 3,
         ]);
 
         $cartera = Cartera::factory()->create([
-            'matricula_id'     => $this->matricula->id,
-            'sede_id'          => $this->sede->id,
-            'estudiante_id'    => $this->matricula->estudiante_id,
-            'numero_cuota'     => 1,
-            'valor'            => 100000,
-            'abono'            => 80000,
-            'descuento'        => 0,
-            'saldo'            => 20000,
+            'matricula_id' => $this->matricula->id,
+            'sede_id' => $this->sede->id,
+            'estudiante_id' => $this->matricula->estudiante_id,
+            'numero_cuota' => 1,
+            'valor' => 100000,
+            'abono' => 80000,
+            'descuento' => 0,
+            'saldo' => 20000,
             'fecha_vencimiento' => now()->addDays(15)->toDateString(),
-            'status'           => Cartera::getStatusKey('Abonada'),
+            'status' => Cartera::getStatusKey('Abonada'),
         ]);
 
         ConceptoPago::factory()->tipoCartera()->create([
             'nombre' => ConceptoPago::DESCUENTO,
-            'valor'  => 0,
+            'valor' => 0,
         ]);
 
         // Crear el recibo cerrando la cuota abonada (paga el neto = $15 000)
         $storeResponse = $this->actingAs($this->usuario)
             ->postJson(route('recibos-pago.store'), $this->payloadCartera(15000, [
                 'aplicar_descuento' => true,
-                'medios_pago'       => [['medio_pago' => 'efectivo', 'valor' => 15000]],
+                'medios_pago' => [['medio_pago' => 'efectivo', 'valor' => 15000]],
             ]))
             ->assertCreated();
 
@@ -1424,9 +1427,9 @@ class ReciboPagoTest extends TestCase
 
         // La cuota debe volver a su estado anterior: Abonada, saldo $20 000, abono $80 000
         $cartera->refresh();
-        $this->assertEquals(20000, $cartera->saldo,    'El saldo debe restaurarse a $20 000 (no al valor bruto $100 000)');
-        $this->assertEquals(80000, $cartera->abono,    'El abono previo de $80 000 debe conservarse');
-        $this->assertEquals(0,     $cartera->descuento, 'El descuento debe revertirse a 0');
+        $this->assertEquals(20000, $cartera->saldo, 'El saldo debe restaurarse a $20 000 (no al valor bruto $100 000)');
+        $this->assertEquals(80000, $cartera->abono, 'El abono previo de $80 000 debe conservarse');
+        $this->assertEquals(0, $cartera->descuento, 'El descuento debe revertirse a 0');
         $this->assertEquals(Cartera::getStatusKey('Abonada'), $cartera->status, 'Debe volver a estado Abonada');
     }
 
@@ -1436,16 +1439,16 @@ class ReciboPagoTest extends TestCase
     private function crearCuota(int $numeroCuota, float $valor, int $diasVencimiento = 5): Cartera
     {
         return Cartera::factory()->create([
-            'matricula_id'      => $this->matricula->id,
-            'sede_id'           => $this->sede->id,
-            'estudiante_id'     => $this->matricula->estudiante_id,
-            'numero_cuota'      => $numeroCuota,
-            'valor'             => $valor,
-            'saldo'             => $valor,
-            'abono'             => 0,
-            'descuento'         => 0,
+            'matricula_id' => $this->matricula->id,
+            'sede_id' => $this->sede->id,
+            'estudiante_id' => $this->matricula->estudiante_id,
+            'numero_cuota' => $numeroCuota,
+            'valor' => $valor,
+            'saldo' => $valor,
+            'abono' => 0,
+            'descuento' => 0,
             'fecha_vencimiento' => now()->addDays($diasVencimiento)->toDateString(),
-            'status'            => Cartera::getStatusKey('Activa'),
+            'status' => Cartera::getStatusKey('Activa'),
         ]);
     }
 
@@ -1453,13 +1456,13 @@ class ReciboPagoTest extends TestCase
     private function payloadCostoCero(array $overrides = []): array
     {
         return array_merge([
-            'sede_id'           => $this->sede->id,
-            'cajero_id'         => $this->usuario->id,
-            'matricula_id'      => $this->matricula->id,
-            'origen'            => ReciboPago::ORIGEN_ACADEMICO,
-            'fecha_recibo'      => now()->toDateString(),
+            'sede_id' => $this->sede->id,
+            'cajero_id' => $this->usuario->id,
+            'matricula_id' => $this->matricula->id,
+            'origen' => ReciboPago::ORIGEN_ACADEMICO,
+            'fecha_recibo' => now()->toDateString(),
             'fecha_transaccion' => now()->toDateString(),
-            'monto_a_pagar'     => 0,
+            'monto_a_pagar' => 0,
             'aplicar_descuento' => true,
         ], $overrides);
     }
@@ -1475,8 +1478,8 @@ class ReciboPagoTest extends TestCase
     private function crearDescuentoMatricula100(): void
     {
         Descuento::factory()->vigente()->promocionMatricula()->create([
-            'tipo'       => Descuento::TIPO_PORCENTUAL,
-            'valor'      => 100,
+            'tipo' => Descuento::TIPO_PORCENTUAL,
+            'valor' => 100,
             'aplicacion' => Descuento::APLICACION_MATRICULA,
         ]);
         $this->congelarDescuentosMatricula();
@@ -1488,7 +1491,7 @@ class ReciboPagoTest extends TestCase
     {
         $this->crearDescuentoMatricula100();
         $matricula = $this->crearCuota(0, 150000);
-        $cuota1    = $this->crearCuota(1, 100000, 30);
+        $cuota1 = $this->crearCuota(1, 100000, 30);
 
         $response = $this->actingAs($this->usuario)
             ->postJson(route('recibos-pago.store'), $this->payloadCostoCero())
@@ -1532,9 +1535,9 @@ class ReciboPagoTest extends TestCase
     public function store_costo_cero_descarga_cuota_con_pronto_pago_del_100(): void
     {
         Descuento::factory()->vigente()->pagoAnticipado()->create([
-            'tipo'              => Descuento::TIPO_PORCENTUAL,
-            'valor'             => 100,
-            'aplicacion'        => Descuento::APLICACION_CUOTA,
+            'tipo' => Descuento::TIPO_PORCENTUAL,
+            'valor' => 100,
+            'aplicacion' => Descuento::APLICACION_CUOTA,
             'dias_anticipacion' => 0,
         ]);
         ConceptoPago::factory()->tipoCartera()->create(['nombre' => ConceptoPago::DESCUENTO, 'valor' => 0]);
@@ -1602,8 +1605,8 @@ class ReciboPagoTest extends TestCase
     /** @test */
     public function store_con_pago_tambien_descarga_cuotas_de_costo_cero_posteriores(): void
     {
-        $cuota1    = $this->crearCuota(1, 100000, 5);
-        $cuota2    = $this->crearCuota(2, 100000, 35);
+        $cuota1 = $this->crearCuota(1, 100000, 5);
+        $cuota2 = $this->crearCuota(2, 100000, 35);
         $cuotaCero = $this->crearCuota(3, 0, 65);
 
         // Paga solo la cuota 1; la cuota 3 (valor 0) se descarga aunque la 2 siga pendiente
@@ -1612,7 +1615,7 @@ class ReciboPagoTest extends TestCase
             ->assertCreated();
 
         $this->assertEquals(Cartera::getStatusKey('Cerrada'), $cuota1->refresh()->status);
-        $this->assertEquals(Cartera::getStatusKey('Activa'),  $cuota2->refresh()->status);
+        $this->assertEquals(Cartera::getStatusKey('Activa'), $cuota2->refresh()->status);
         $this->assertEquals(Cartera::getStatusKey('Cerrada'), $cuotaCero->refresh()->status);
     }
 
@@ -1652,7 +1655,7 @@ class ReciboPagoTest extends TestCase
 
         $this->actingAs($this->usuario)
             ->postJson(route('recibos-pago.precalcular-descuento'), [
-                'matricula_id'  => $this->matricula->id,
+                'matricula_id' => $this->matricula->id,
                 'monto_a_pagar' => 0,
             ])
             ->assertOk()

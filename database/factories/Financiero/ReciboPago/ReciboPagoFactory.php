@@ -36,11 +36,11 @@ class ReciboPagoFactory extends Factory
         $origen = fake()->randomElement([ReciboPago::ORIGEN_INVENTARIOS, ReciboPago::ORIGEN_ACADEMICO]);
 
         // Configurar códigos si no existen
-        if (!$sede->codigo_academico) {
+        if (! $sede->codigo_academico) {
             $sede->codigo_academico = 'ACAD';
             $sede->save();
         }
-        if (!$sede->codigo_inventario) {
+        if (! $sede->codigo_inventario) {
             $sede->codigo_inventario = 'INV';
             $sede->save();
         }
@@ -75,8 +75,6 @@ class ReciboPagoFactory extends Factory
 
     /**
      * Indica que el recibo está en proceso.
-     *
-     * @return static
      */
     public function enProceso(): static
     {
@@ -87,8 +85,6 @@ class ReciboPagoFactory extends Factory
 
     /**
      * Indica que el recibo está creado.
-     *
-     * @return static
      */
     public function creado(): static
     {
@@ -99,8 +95,6 @@ class ReciboPagoFactory extends Factory
 
     /**
      * Indica que el recibo está cerrado.
-     *
-     * @return static
      */
     public function cerrado(): static
     {
@@ -112,8 +106,6 @@ class ReciboPagoFactory extends Factory
 
     /**
      * Indica que el recibo está anulado.
-     *
-     * @return static
      */
     public function anulado(): static
     {
@@ -125,48 +117,42 @@ class ReciboPagoFactory extends Factory
     /**
      * Indica que el recibo está pendiente de aprobación (transferencia).
      * No genera número de recibo.
-     *
-     * @return static
      */
     public function pendienteAprobacion(): static
     {
         return $this->state(fn (array $attributes) => [
-            'status'         => ReciboPago::STATUS_PENDIENTE_APROBACION,
-            'numero_recibo'  => null,
-            'consecutivo'    => null,
-            'prefijo'        => null,
+            'status' => ReciboPago::STATUS_PENDIENTE_APROBACION,
+            'numero_recibo' => null,
+            'consecutivo' => null,
+            'prefijo' => null,
             'aplicar_descuento' => false,
         ]);
     }
 
     /**
      * Indica que el recibo fue rechazado por el validador.
-     *
-     * @return static
      */
     public function rechazado(): static
     {
         return $this->state(fn (array $attributes) => [
-            'status'         => ReciboPago::STATUS_RECHAZADO,
-            'numero_recibo'  => null,
-            'consecutivo'    => null,
-            'prefijo'        => null,
+            'status' => ReciboPago::STATUS_RECHAZADO,
+            'numero_recibo' => null,
+            'consecutivo' => null,
+            'prefijo' => null,
             'motivo_rechazo' => 'Número de transacción no corresponde al banco indicado.',
         ]);
     }
 
     /**
      * Indica que el recibo es de origen académico.
-     *
-     * @return static
      */
     public function academico(): static
     {
         return $this->state(function (array $attributes) {
             $sede = Sede::find($attributes['sede_id']) ?? Sede::inRandomOrder()->first() ?? Sede::factory()->create();
 
-            if (!$sede->codigo_academico) {
-                $sede->codigo_academico = 'ACAD' . $sede->id;
+            if (! $sede->codigo_academico) {
+                $sede->codigo_academico = 'ACAD'.$sede->id;
                 $sede->save();
             }
 
@@ -179,16 +165,14 @@ class ReciboPagoFactory extends Factory
 
     /**
      * Indica que el recibo es de origen inventario.
-     *
-     * @return static
      */
     public function inventario(): static
     {
         return $this->state(function (array $attributes) {
             $sede = Sede::find($attributes['sede_id']) ?? Sede::inRandomOrder()->first() ?? Sede::factory()->create();
 
-            if (!$sede->codigo_inventario) {
-                $sede->codigo_inventario = 'INV' . $sede->id;
+            if (! $sede->codigo_inventario) {
+                $sede->codigo_inventario = 'INV'.$sede->id;
                 $sede->save();
             }
 
@@ -199,4 +183,3 @@ class ReciboPagoFactory extends Factory
         });
     }
 }
-

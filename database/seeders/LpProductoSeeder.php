@@ -17,8 +17,6 @@ use Illuminate\Support\Facades\Log;
  * Crea productos del catálogo LP y, para los de tipo 'curso' y 'modulo',
  * genera automáticamente el vínculo en lp_producto_referencias.
  * Los productos complementarios (diplomas, registros, etc.) no llevan referencia.
- *
- * @package Database\Seeders
  */
 class LpProductoSeeder extends Seeder
 {
@@ -31,21 +29,19 @@ class LpProductoSeeder extends Seeder
      *
      * Usa firstOrCreate para que el seeder sea idempotente: puede ejecutarse
      * múltiples veces sin generar duplicados.
-     *
-     * @return void
      */
     public function run(): void
     {
         $this->command->info('Iniciando creación de productos LP...');
 
-        $tipoCurso        = LpTipoProducto::where('codigo', 'curso')->first();
-        $tipoModulo       = LpTipoProducto::where('codigo', 'modulo')->first();
+        $tipoCurso = LpTipoProducto::where('codigo', 'curso')->first();
+        $tipoModulo = LpTipoProducto::where('codigo', 'modulo')->first();
         $tipoComplementario = LpTipoProducto::where('codigo', 'complementario')->first();
 
-        if (!$tipoCurso || !$tipoModulo || !$tipoComplementario) {
+        if (! $tipoCurso || ! $tipoModulo || ! $tipoComplementario) {
             $this->call(LpTipoProductoSeeder::class);
-            $tipoCurso        = LpTipoProducto::where('codigo', 'curso')->first();
-            $tipoModulo       = LpTipoProducto::where('codigo', 'modulo')->first();
+            $tipoCurso = LpTipoProducto::where('codigo', 'curso')->first();
+            $tipoModulo = LpTipoProducto::where('codigo', 'modulo')->first();
             $tipoComplementario = LpTipoProducto::where('codigo', 'complementario')->first();
         }
 
@@ -59,19 +55,19 @@ class LpProductoSeeder extends Seeder
             foreach ($cursos->take(20) as $curso) {
                 try {
                     $producto = LpProducto::firstOrCreate(
-                        ['codigo' => 'CURSO-' . str_pad($curso->id, 4, '0', STR_PAD_LEFT)],
+                        ['codigo' => 'CURSO-'.str_pad($curso->id, 4, '0', STR_PAD_LEFT)],
                         [
                             'tipo_producto_id' => $tipoCurso->id,
-                            'nombre'           => $curso->nombre ?? "Curso {$curso->id}",
-                            'descripcion'      => "Producto basado en el curso: {$curso->nombre}",
-                            'status'           => 1,
+                            'nombre' => $curso->nombre ?? "Curso {$curso->id}",
+                            'descripcion' => "Producto basado en el curso: {$curso->nombre}",
+                            'status' => 1,
                         ]
                     );
 
                     // Vincular al curso si aún no está vinculado
                     LpProductoReferencia::firstOrCreate([
-                        'lp_producto_id'  => $producto->id,
-                        'referencia_id'   => $curso->id,
+                        'lp_producto_id' => $producto->id,
+                        'referencia_id' => $curso->id,
                         'referencia_tipo' => LpProductoReferencia::TIPO_CURSO,
                     ]);
 
@@ -91,7 +87,7 @@ class LpProductoSeeder extends Seeder
             for ($i = 1; $i <= 5; $i++) {
                 try {
                     LpProducto::factory()->activo()->curso()->create([
-                        'codigo' => 'CURSO-EJ-' . str_pad($i, 3, '0', STR_PAD_LEFT),
+                        'codigo' => 'CURSO-EJ-'.str_pad($i, 3, '0', STR_PAD_LEFT),
                     ]);
                     $creados++;
                 } catch (Exception $e) {
@@ -109,18 +105,18 @@ class LpProductoSeeder extends Seeder
             foreach ($modulos->take(15) as $modulo) {
                 try {
                     $producto = LpProducto::firstOrCreate(
-                        ['codigo' => 'MOD-' . str_pad($modulo->id, 4, '0', STR_PAD_LEFT)],
+                        ['codigo' => 'MOD-'.str_pad($modulo->id, 4, '0', STR_PAD_LEFT)],
                         [
                             'tipo_producto_id' => $tipoModulo->id,
-                            'nombre'           => $modulo->nombre ?? "Módulo {$modulo->id}",
-                            'descripcion'      => "Producto basado en el módulo: {$modulo->nombre}",
-                            'status'           => 1,
+                            'nombre' => $modulo->nombre ?? "Módulo {$modulo->id}",
+                            'descripcion' => "Producto basado en el módulo: {$modulo->nombre}",
+                            'status' => 1,
                         ]
                     );
 
                     LpProductoReferencia::firstOrCreate([
-                        'lp_producto_id'  => $producto->id,
-                        'referencia_id'   => $modulo->id,
+                        'lp_producto_id' => $producto->id,
+                        'referencia_id' => $modulo->id,
                         'referencia_tipo' => LpProductoReferencia::TIPO_MODULO,
                     ]);
 
@@ -143,7 +139,7 @@ class LpProductoSeeder extends Seeder
         $complementarios = [
             ['codigo' => 'CERT-001',     'nombre' => 'Certificado de Estudios',      'descripcion' => 'Certificado oficial de estudios completados'],
             ['codigo' => 'DIPLOMA-001',  'nombre' => 'Diploma de Graduación',        'descripcion' => 'Diploma oficial de grado académico'],
-            ['codigo' => 'REG-NOTAS-001','nombre' => 'Registro de Notas',            'descripcion' => 'Documento oficial de notas académicas'],
+            ['codigo' => 'REG-NOTAS-001', 'nombre' => 'Registro de Notas',            'descripcion' => 'Documento oficial de notas académicas'],
             ['codigo' => 'MAT-001',      'nombre' => 'Material Didáctico',           'descripcion' => 'Material didáctico complementario del curso'],
             ['codigo' => 'KIT-001',      'nombre' => 'Kit de Herramientas',          'descripcion' => 'Kit de herramientas para desarrollo'],
             ['codigo' => 'CERT-DIG-001', 'nombre' => 'Certificado Digital',          'descripcion' => 'Certificado digital de estudios'],
@@ -155,9 +151,9 @@ class LpProductoSeeder extends Seeder
                     ['codigo' => $data['codigo']],
                     [
                         'tipo_producto_id' => $tipoComplementario->id,
-                        'nombre'           => $data['nombre'],
-                        'descripcion'      => $data['descripcion'],
-                        'status'           => 1,
+                        'nombre' => $data['nombre'],
+                        'descripcion' => $data['descripcion'],
+                        'status' => 1,
                     ]
                 );
 

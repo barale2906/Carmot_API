@@ -11,26 +11,25 @@ use Illuminate\Support\Facades\Log;
  *
  * Maneja la aplicación de filtros dinámicos a modelos Eloquent.
  * Permite aplicar filtros de forma flexible basándose en configuración JSON.
- *
- * @package App\Services
  */
 class DynamicFilterService
 {
     /**
      * Aplica filtros dinámicos a cualquier modelo.
      *
-     * @param string $modelClass Clase del modelo a filtrar
-     * @param array $filters Array de filtros con estructura:
-     *   [
-     *     ['field' => 'nombre', 'type' => 'exact', 'value' => 'Juan', 'operator' => '='],
-     *     ['field' => 'edad', 'type' => 'range', 'value' => ['min' => 18, 'max' => 65]]
-     *   ]
+     * @param  string  $modelClass  Clase del modelo a filtrar
+     * @param  array  $filters  Array de filtros con estructura:
+     *                          [
+     *                          ['field' => 'nombre', 'type' => 'exact', 'value' => 'Juan', 'operator' => '='],
+     *                          ['field' => 'edad', 'type' => 'range', 'value' => ['min' => 18, 'max' => 65]]
+     *                          ]
      * @return \Illuminate\Database\Eloquent\Builder Query builder con filtros aplicados
+     *
      * @throws \InvalidArgumentException Si el modelo no existe o no es válido
      */
     public function applyFilters($modelClass, $filters = [])
     {
-        if (!class_exists($modelClass) || !is_subclass_of($modelClass, Model::class)) {
+        if (! class_exists($modelClass) || ! is_subclass_of($modelClass, Model::class)) {
             throw new \InvalidArgumentException("La clase de modelo '{$modelClass}' no es válida.");
         }
 
@@ -44,9 +43,9 @@ class DynamicFilterService
             try {
                 $this->applyFilter($query, $filter);
             } catch (\Exception $e) {
-                Log::warning("Error aplicando filtro dinámico", [
+                Log::warning('Error aplicando filtro dinámico', [
                     'filter' => $filter,
-                    'error' => $e->getMessage()
+                    'error' => $e->getMessage(),
                 ]);
                 // Continuar con el siguiente filtro en caso de error
             }
@@ -58,14 +57,15 @@ class DynamicFilterService
     /**
      * Aplica un filtro específico al query builder.
      *
-     * @param \Illuminate\Database\Eloquent\Builder $query Query builder
-     * @param array $filter Configuración del filtro
+     * @param  \Illuminate\Database\Eloquent\Builder  $query  Query builder
+     * @param  array  $filter  Configuración del filtro
      * @return \Illuminate\Database\Eloquent\Builder Query builder modificado
+     *
      * @throws \InvalidArgumentException Si el filtro no tiene la estructura correcta
      */
     private function applyFilter($query, $filter)
     {
-        if (!isset($filter['field']) || !isset($filter['type']) || !isset($filter['value'])) {
+        if (! isset($filter['field']) || ! isset($filter['type']) || ! isset($filter['value'])) {
             throw new \InvalidArgumentException("El filtro debe contener 'field', 'type' y 'value'.");
         }
 
@@ -79,14 +79,14 @@ class DynamicFilterService
                 break;
 
             case 'in':
-                if (!is_array($value)) {
+                if (! is_array($value)) {
                     throw new \InvalidArgumentException("El valor para filtro 'in' debe ser un array.");
                 }
                 $query->filterByIn($field, $value);
                 break;
 
             case 'date_range':
-                if (!isset($value['start']) || !isset($value['end'])) {
+                if (! isset($value['start']) || ! isset($value['end'])) {
                     throw new \InvalidArgumentException("El filtro 'date_range' requiere 'start' y 'end'.");
                 }
                 $query->filterByDateRange($field, $value['start'], $value['end']);
@@ -97,7 +97,7 @@ class DynamicFilterService
                 break;
 
             case 'multiple':
-                if (!is_array($value)) {
+                if (! is_array($value)) {
                     throw new \InvalidArgumentException("El valor para filtro 'multiple' debe ser un array.");
                 }
                 $query->filterByConditions($value);
@@ -109,7 +109,7 @@ class DynamicFilterService
                 break;
 
             case 'range':
-                if (!isset($value['min']) || !isset($value['max'])) {
+                if (! isset($value['min']) || ! isset($value['max'])) {
                     throw new \InvalidArgumentException("El filtro 'range' requiere 'min' y 'max'.");
                 }
                 $query->filterByRange($field, $value['min'], $value['max']);
@@ -130,8 +130,8 @@ class DynamicFilterService
     /**
      * Aplica filtros personalizados con lógica específica.
      *
-     * @param \Illuminate\Database\Eloquent\Builder $query Query builder
-     * @param array $filter Configuración del filtro personalizado
+     * @param  \Illuminate\Database\Eloquent\Builder  $query  Query builder
+     * @param  array  $filter  Configuración del filtro personalizado
      * @return \Illuminate\Database\Eloquent\Builder Query builder modificado
      */
     private function applyCustomFilter($query, $filter)
@@ -168,7 +168,7 @@ class DynamicFilterService
     /**
      * Valida la estructura de un filtro.
      *
-     * @param array $filter Filtro a validar
+     * @param  array  $filter  Filtro a validar
      * @return bool True si el filtro es válido
      */
     public function validateFilter($filter)
@@ -176,7 +176,7 @@ class DynamicFilterService
         $requiredFields = ['field', 'type', 'value'];
 
         foreach ($requiredFields as $field) {
-            if (!isset($filter[$field])) {
+            if (! isset($filter[$field])) {
                 return false;
             }
         }
@@ -197,38 +197,38 @@ class DynamicFilterService
             'exact' => [
                 'name' => 'Exacto',
                 'description' => 'Búsqueda exacta por valor',
-                'requires' => ['field', 'value', 'operator (opcional)']
+                'requires' => ['field', 'value', 'operator (opcional)'],
             ],
             'in' => [
                 'name' => 'En lista',
                 'description' => 'Búsqueda por múltiples valores',
-                'requires' => ['field', 'value (array)']
+                'requires' => ['field', 'value (array)'],
             ],
             'date_range' => [
                 'name' => 'Rango de fechas',
                 'description' => 'Filtro por rango de fechas',
-                'requires' => ['field', 'value (start, end)']
+                'requires' => ['field', 'value (start, end)'],
             ],
             'text' => [
                 'name' => 'Texto',
                 'description' => 'Búsqueda de texto con comodines',
-                'requires' => ['field', 'value']
+                'requires' => ['field', 'value'],
             ],
             'multiple' => [
                 'name' => 'Múltiples condiciones',
                 'description' => 'Aplicar múltiples condiciones',
-                'requires' => ['field', 'value (array de condiciones)']
+                'requires' => ['field', 'value (array de condiciones)'],
             ],
             'null' => [
                 'name' => 'Nulo/No nulo',
                 'description' => 'Filtrar por valores nulos o no nulos',
-                'requires' => ['field', 'value (boolean)']
+                'requires' => ['field', 'value (boolean)'],
             ],
             'range' => [
                 'name' => 'Rango numérico',
                 'description' => 'Filtro por rango numérico',
-                'requires' => ['field', 'value (min, max)']
-            ]
+                'requires' => ['field', 'value (min, max)'],
+            ],
         ];
     }
 }

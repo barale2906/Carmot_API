@@ -26,15 +26,11 @@ class ClonarCicloService
     public function __construct(
         private readonly CalendarioGrupoService $calendario,
         private readonly CalendarioLaboralService $calendarioLaboral,
-    ) {
-    }
+    ) {}
 
     /**
      * Última fecha de dictado del ciclo: la mayor entre su fecha_fin y la
      * fecha_fin_grupo de sus grupos. Null si el ciclo no tiene fechas calculadas.
-     *
-     * @param Ciclo $ciclo
-     * @return Carbon|null
      */
     public function fechaTerminacion(Ciclo $ciclo): ?Carbon
     {
@@ -54,9 +50,8 @@ class ClonarCicloService
      * - fecha_minima: el día siguiente a la terminación del origen (o hoy, si es posterior).
      * - fecha_inicio_sugerida: primer día de clase (ver esDiaDeClase) desde la fecha mínima.
      *
-     * @param Ciclo $origen
      * @return array{fecha_terminacion_origen: string, fecha_minima: string, fecha_inicio_sugerida: string, dias_clase: array<int, string>}|null
-     *         Null si el origen no tiene fechas calculadas.
+     *                                                                                                                                           Null si el origen no tiene fechas calculadas.
      */
     public function sugerirFechaInicio(Ciclo $origen): ?array
     {
@@ -70,9 +65,9 @@ class ClonarCicloService
 
         return [
             'fecha_terminacion_origen' => $terminacion->toDateString(),
-            'fecha_minima'             => $minima->toDateString(),
-            'fecha_inicio_sugerida'    => $this->primerDiaDeClase($origen, $minima)->toDateString(),
-            'dias_clase'               => $this->diasClase($origen),
+            'fecha_minima' => $minima->toDateString(),
+            'fecha_inicio_sugerida' => $this->primerDiaDeClase($origen, $minima)->toDateString(),
+            'dias_clase' => $this->diasClase($origen),
         ];
     }
 
@@ -80,10 +75,6 @@ class ClonarCicloService
      * Indica si la fecha es un día de clase del ciclo: una sesión laborable del
      * primer grupo (por orden) que tiene horarios. Si ningún grupo tiene horarios,
      * basta con que sea el mismo día de la semana en que inició el origen.
-     *
-     * @param Ciclo  $origen
-     * @param Carbon $fecha
-     * @return bool
      */
     public function esDiaDeClase(Ciclo $origen, Carbon $fecha): bool
     {
@@ -93,7 +84,6 @@ class ClonarCicloService
     /**
      * Días de la semana en que se dictan las clases del ciclo (ver esDiaDeClase).
      *
-     * @param Ciclo $origen
      * @return array<int, string> Ej. ['lunes', 'miércoles']
      */
     public function diasClase(Ciclo $origen): array
@@ -142,10 +132,10 @@ class ClonarCicloService
      * fijo se conserva la duración en días del ciclo origen, salvo que se indique
      * $fechaFin. Los inscritos arrancan en cero.
      *
-     * @param Ciclo       $origen      Ciclo a copiar.
-     * @param string      $fechaInicio Nueva fecha de inicio (Y-m-d).
-     * @param string|null $nombre      Nombre del clon; por defecto "{nombre} (copia)" único.
-     * @param string|null $fechaFin    Fecha fin fija del clon (solo modo fijo).
+     * @param  Ciclo  $origen  Ciclo a copiar.
+     * @param  string  $fechaInicio  Nueva fecha de inicio (Y-m-d).
+     * @param  string|null  $nombre  Nombre del clon; por defecto "{nombre} (copia)" único.
+     * @param  string|null  $fechaFin  Fecha fin fija del clon (solo modo fijo).
      * @return Ciclo Ciclo creado con sus relaciones cargadas.
      *
      * @throws ValidationException Si el clon se solapa con otro ciclo en algún grupo.
@@ -162,15 +152,15 @@ class ClonarCicloService
             }
 
             $clon = Ciclo::create([
-                'sede_id'              => $origen->sede_id,
-                'curso_id'             => $origen->curso_id,
-                'nombre'               => $nombre ?? $this->nombreUnico($origen->nombre),
-                'descripcion'          => $origen->descripcion,
-                'fecha_inicio'         => $inicio->toDateString(),
-                'fecha_fin'            => $fechaFinFija,
+                'sede_id' => $origen->sede_id,
+                'curso_id' => $origen->curso_id,
+                'nombre' => $nombre ?? $this->nombreUnico($origen->nombre),
+                'descripcion' => $origen->descripcion,
+                'fecha_inicio' => $inicio->toDateString(),
+                'fecha_fin' => $fechaFinFija,
                 'fecha_fin_automatica' => $origen->fecha_fin_automatica,
-                'inscritos'            => 0,
-                'status'               => $origen->status,
+                'inscritos' => 0,
+                'status' => $origen->status,
             ]);
 
             $gruposConOrden = $origen->grupos()->get()
@@ -192,8 +182,6 @@ class ClonarCicloService
      * otro ciclo vigente (no eliminado). Lanza ValidationException con un mensaje
      * por cada conflicto en el campo fecha_inicio.
      *
-     * @param Ciclo $clon
-     * @return void
      *
      * @throws ValidationException
      */
@@ -203,7 +191,7 @@ class ClonarCicloService
 
         foreach ($clon->grupos()->get() as $grupo) {
             $inicio = $grupo->pivot->fecha_inicio_grupo;
-            $fin    = $grupo->pivot->fecha_fin_grupo;
+            $fin = $grupo->pivot->fecha_fin_grupo;
 
             if (! $inicio || ! $fin) {
                 continue;

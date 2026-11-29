@@ -7,8 +7,8 @@ trait HasSeguimientoScopes
     /**
      * Filtra los seguimientos por referido específico.
      *
-     * @param \Illuminate\Database\Eloquent\Builder $query
-     * @param int $referidoId ID del referido
+     * @param  \Illuminate\Database\Eloquent\Builder  $query
+     * @param  int  $referidoId  ID del referido
      * @return \Illuminate\Database\Eloquent\Builder
      */
     public function scopeByReferido($query, $referidoId)
@@ -19,8 +19,8 @@ trait HasSeguimientoScopes
     /**
      * Filtra los seguimientos por seguidor específico.
      *
-     * @param \Illuminate\Database\Eloquent\Builder $query
-     * @param int $seguidorId ID del seguidor
+     * @param  \Illuminate\Database\Eloquent\Builder  $query
+     * @param  int  $seguidorId  ID del seguidor
      * @return \Illuminate\Database\Eloquent\Builder
      */
     public function scopeBySeguidor($query, $seguidorId)
@@ -31,9 +31,9 @@ trait HasSeguimientoScopes
     /**
      * Filtra los seguimientos por rango de fechas.
      *
-     * @param \Illuminate\Database\Eloquent\Builder $query
-     * @param string $startDate Fecha de inicio
-     * @param string $endDate Fecha de fin
+     * @param  \Illuminate\Database\Eloquent\Builder  $query
+     * @param  string  $startDate  Fecha de inicio
+     * @param  string  $endDate  Fecha de fin
      * @return \Illuminate\Database\Eloquent\Builder
      */
     public function scopeByDateRange($query, $startDate, $endDate)
@@ -44,14 +44,14 @@ trait HasSeguimientoScopes
     /**
      * Busca en el contenido del seguimiento o en el nombre/celular del lead.
      *
-     * @param \Illuminate\Database\Eloquent\Builder $query
-     * @param string $search Término de búsqueda
+     * @param  \Illuminate\Database\Eloquent\Builder  $query
+     * @param  string  $search  Término de búsqueda
      * @return \Illuminate\Database\Eloquent\Builder
      */
     public function scopeSearchInContent($query, $search)
     {
         return $query->where(function ($q) use ($search) {
-            $q->where('seguimiento', 'like', '%' . $search . '%')
+            $q->where('seguimiento', 'like', '%'.$search.'%')
                 ->orWhereHas('referido', fn ($r) => $r->search($search));
         });
     }
@@ -60,8 +60,7 @@ trait HasSeguimientoScopes
      * Seguimientos de leads vigentes (no eliminados) que cumplen los filtros del listado de
      * leads (search, status, gestor_id).
      *
-     * @param \Illuminate\Database\Eloquent\Builder $query
-     * @param array $filtros
+     * @param  \Illuminate\Database\Eloquent\Builder  $query
      * @return \Illuminate\Database\Eloquent\Builder
      */
     public function scopeDeLeads($query, array $filtros)
@@ -73,7 +72,7 @@ trait HasSeguimientoScopes
      * Ordena por fecha (más reciente primero) y, en la misma fecha, por nombre del lead:
      * el mismo orden de la bitácora agrupada por lead.
      *
-     * @param \Illuminate\Database\Eloquent\Builder $query
+     * @param  \Illuminate\Database\Eloquent\Builder  $query
      * @return \Illuminate\Database\Eloquent\Builder
      */
     public function scopeOrdenadoPorFechaYLead($query)
@@ -88,8 +87,7 @@ trait HasSeguimientoScopes
     /**
      * Aplica filtros dinámicos específicos para seguimientos.
      *
-     * @param \Illuminate\Database\Eloquent\Builder $query
-     * @param array $filters
+     * @param  \Illuminate\Database\Eloquent\Builder  $query
      * @return \Illuminate\Database\Eloquent\Builder
      */
     public function scopeWithSeguimientoFilters($query, array $filters)

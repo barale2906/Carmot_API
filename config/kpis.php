@@ -5,16 +5,16 @@ return [
     'allowed_operations' => [
         'numeric' => ['count', 'sum', 'avg', 'max', 'min'],
         'integer' => ['count', 'sum', 'avg', 'max', 'min'],
-        'float'   => ['count', 'sum', 'avg', 'max', 'min'],
-        'string'  => ['count'],
+        'float' => ['count', 'sum', 'avg', 'max', 'min'],
+        'string' => ['count'],
         'boolean' => ['count'],
-        'date'    => ['count'],
-        'datetime'=> ['count'],
+        'date' => ['count'],
+        'datetime' => ['count'],
     ],
 
     // Presets de periodos disponibles en el sistema
     'period_presets' => [
-        'daily', 'weekly', 'monthly', 'quarterly', 'yearly'
+        'daily', 'weekly', 'monthly', 'quarterly', 'yearly',
     ],
 
     // Modelos disponibles para KPIs y su metadato necesario.

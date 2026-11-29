@@ -16,8 +16,6 @@ use Illuminate\Database\Eloquent\Model;
  * Las columnas, sus títulos y la fila de resumen los define el administrador en
  * cada versión de la plantilla; la tabla se pinta siempre con el mismo parcial,
  * así que agregar un bloque no implica mantener una vista nueva.
- *
- * @package App\Services\Academico\Documentacion
  */
 class DocBloqueRenderService
 {
@@ -25,21 +23,18 @@ class DocBloqueRenderService
     private const VISTA_TABLA = 'pdf.bloques.tabla';
 
     /**
-     * @param DocVariableResolverService $variables Formateo de las celdas por tipo.
+     * @param  DocVariableResolverService  $variables  Formateo de las celdas por tipo.
      */
-    public function __construct(private DocVariableResolverService $variables)
-    {
-    }
+    public function __construct(private DocVariableResolverService $variables) {}
 
     /**
      * Catálogo de bloques disponibles para un tipo de entidad, con sus columnas.
      *
-     * @param string|null $entidadType
      * @return array<int, array<string, mixed>>
      */
     public function catalogo(?string $entidadType): array
     {
-        if (!$entidadType) {
+        if (! $entidadType) {
             return [];
         }
 
@@ -47,11 +42,11 @@ class DocBloqueRenderService
 
         foreach (config("documentacion.bloques.{$entidadType}", []) as $clave => $definicion) {
             $catalogo[] = [
-                'clave'       => $clave,
-                'marcador'    => '{{ ' . DocVariableResolverService::PREFIJO_BLOQUE . $clave . ' }}',
-                'label'       => $definicion['label'],
+                'clave' => $clave,
+                'marcador' => '{{ '.DocVariableResolverService::PREFIJO_BLOQUE.$clave.' }}',
+                'label' => $definicion['label'],
                 'descripcion' => $definicion['descripcion'] ?? null,
-                'columnas'    => $this->columnasDe($clave, $entidadType),
+                'columnas' => $this->columnasDe($clave, $entidadType),
             ];
         }
 
@@ -61,7 +56,6 @@ class DocBloqueRenderService
     /**
      * Claves de bloque válidas para un tipo de entidad.
      *
-     * @param string|null $entidadType
      * @return array<int, string>
      */
     public function clavesValidas(?string $entidadType): array
@@ -72,15 +66,13 @@ class DocBloqueRenderService
     /**
      * Columnas que declara un bloque del catálogo.
      *
-     * @param string      $clave
-     * @param string|null $entidadType
      * @return array<int, array{clave: string, label: string, type: string}>
      */
     public function columnasDe(string $clave, ?string $entidadType): array
     {
         $bloque = $this->instanciar($clave, $entidadType);
 
-        if (!$bloque) {
+        if (! $bloque) {
             return [];
         }
 
@@ -90,7 +82,7 @@ class DocBloqueRenderService
             $columnas[] = [
                 'clave' => $columna,
                 'label' => $definicion['label'],
-                'type'  => $definicion['type'],
+                'type' => $definicion['type'],
             ];
         }
 
@@ -100,7 +92,6 @@ class DocBloqueRenderService
     /**
      * Claves de bloque usadas dentro de un contenido.
      *
-     * @param string $contenidoHtml
      * @return array<int, string>
      */
     public function clavesUsadas(string $contenidoHtml): array
@@ -124,26 +115,21 @@ class DocBloqueRenderService
      * Un bloque usado en el contenido sin configuración guardada se imprime con
      * todas sus columnas, para que el documento nunca salga vacío por falta de
      * configuración.
-     *
-     * @param string       $contenidoHtml
-     * @param DocPlantilla $plantilla
-     * @param Model|null   $entidad
-     * @return string
      */
     public function renderizar(string $contenidoHtml, DocPlantilla $plantilla, ?Model $entidad): string
     {
         $entidadType = $entidad ? get_class($entidad) : null;
-        $configs     = $plantilla->bloques()->get()->keyBy('bloque_key');
-        $contenido   = $contenidoHtml;
+        $configs = $plantilla->bloques()->get()->keyBy('bloque_key');
+        $contenido = $contenidoHtml;
 
         foreach ($this->clavesUsadas($contenidoHtml) as $clave) {
-            $marcador = DocVariableResolverService::PREFIJO_BLOQUE . $clave;
-            $tabla    = $entidad
+            $marcador = DocVariableResolverService::PREFIJO_BLOQUE.$clave;
+            $tabla = $entidad
                 ? $this->tabla($clave, $entidadType, $entidad, $configs->get($clave))
                 : '';
 
             $contenido = preg_replace_callback(
-                '/\{\{\s*' . preg_quote($marcador, '/') . '\s*\}\}/',
+                '/\{\{\s*'.preg_quote($marcador, '/').'\s*\}\}/',
                 fn () => $tabla,
                 $contenido
             );
@@ -154,35 +140,29 @@ class DocBloqueRenderService
 
     /**
      * Construye el HTML de la tabla de un bloque.
-     *
-     * @param string                  $clave
-     * @param string|null             $entidadType
-     * @param Model                   $entidad
-     * @param DocPlantillaBloque|null $config
-     * @return string
      */
     private function tabla(string $clave, ?string $entidadType, Model $entidad, ?DocPlantillaBloque $config): string
     {
         $bloque = $this->instanciar($clave, $entidadType);
 
-        if (!$bloque) {
+        if (! $bloque) {
             return '';
         }
 
         $declaradas = $bloque->columnas();
-        $elegidas   = $config?->columnas ?: array_keys($declaradas);
-        $titulos    = $config?->titulos ?? [];
+        $elegidas = $config?->columnas ?: array_keys($declaradas);
+        $titulos = $config?->titulos ?? [];
 
         $columnas = [];
 
         foreach ($elegidas as $columna) {
-            if (!isset($declaradas[$columna])) {
+            if (! isset($declaradas[$columna])) {
                 continue;
             }
 
             $columnas[$columna] = [
                 'label' => $titulos[$columna] ?? $declaradas[$columna]['label'],
-                'type'  => $declaradas[$columna]['type'],
+                'type' => $declaradas[$columna]['type'],
             ];
         }
 
@@ -194,8 +174,8 @@ class DocBloqueRenderService
 
         return view(self::VISTA_TABLA, [
             'columnas' => $columnas,
-            'filas'    => $this->formatearFilas($datos['filas'], $columnas),
-            'resumen'  => ($config === null || $config->mostrar_resumen)
+            'filas' => $this->formatearFilas($datos['filas'], $columnas),
+            'resumen' => ($config === null || $config->mostrar_resumen)
                 ? $this->formatearResumen($datos['resumen'] ?? null, $columnas)
                 : null,
         ])->render();
@@ -204,8 +184,8 @@ class DocBloqueRenderService
     /**
      * Formatea cada celda según el tipo de su columna.
      *
-     * @param array<int, array<string, mixed>>                     $filas
-     * @param array<string, array{label: string, type: string}>    $columnas
+     * @param  array<int, array<string, mixed>>  $filas
+     * @param  array<string, array{label: string, type: string}>  $columnas
      * @return array<int, array<string, string>>
      */
     private function formatearFilas(array $filas, array $columnas): array
@@ -228,13 +208,13 @@ class DocBloqueRenderService
     /**
      * Formatea la fila de resumen del bloque.
      *
-     * @param array{label: string, valores: array<string, mixed>}|null $resumen
-     * @param array<string, array{label: string, type: string}>        $columnas
+     * @param  array{label: string, valores: array<string, mixed>}|null  $resumen
+     * @param  array<string, array{label: string, type: string}>  $columnas
      * @return array{label: string, valores: array<string, string>}|null
      */
     private function formatearResumen(?array $resumen, array $columnas): ?array
     {
-        if (!$resumen) {
+        if (! $resumen) {
             return null;
         }
 
@@ -251,10 +231,6 @@ class DocBloqueRenderService
 
     /**
      * Instancia el bloque registrado en el catálogo.
-     *
-     * @param string      $clave
-     * @param string|null $entidadType
-     * @return DocBloqueContract|null
      */
     private function instanciar(string $clave, ?string $entidadType): ?DocBloqueContract
     {

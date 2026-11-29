@@ -25,9 +25,9 @@ class InvUnidadMedidaFactory extends Factory
         $choice = $this->faker->unique()->randomElement($unidades);
 
         return [
-            'nombre'      => $choice['nombre'] . ' ' . $this->faker->word(),
+            'nombre' => $choice['nombre'].' '.$this->faker->word(),
             'abreviatura' => $choice['abreviatura'],
-            'status'      => $this->faker->randomElement([0, 1]),
+            'status' => $this->faker->randomElement([0, 1]),
         ];
     }
 

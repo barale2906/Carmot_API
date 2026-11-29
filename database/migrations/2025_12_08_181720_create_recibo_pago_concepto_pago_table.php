@@ -11,8 +11,6 @@ return new class extends Migration
      *
      * Crea la tabla pivot recibo_pago_concepto_pago que almacena
      * el detalle de los conceptos de pago en cada recibo.
-     *
-     * @return void
      */
     public function up(): void
     {
@@ -51,12 +49,9 @@ return new class extends Migration
      * Revierte las migraciones.
      *
      * Elimina la tabla recibo_pago_concepto_pago si existe.
-     *
-     * @return void
      */
     public function down(): void
     {
         Schema::dropIfExists('recibo_pago_concepto_pago');
     }
 };
-

@@ -16,8 +16,6 @@ class AddReposicionPermissionsSeeder extends Seeder
 {
     /**
      * Ejecuta el seeder de permisos.
-     *
-     * @return void
      */
     public function run(): void
     {

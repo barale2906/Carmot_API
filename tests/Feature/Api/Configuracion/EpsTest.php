@@ -97,9 +97,9 @@ class EpsTest extends TestCase
     public function store_crea_eps_con_datos_validos(): void
     {
         $payload = [
-            'nombre'    => 'Nueva EPS',
+            'nombre' => 'Nueva EPS',
             'direccion' => 'Calle 1 # 2-3',
-            'status'    => 1,
+            'status' => 1,
         ];
 
         $this->actingAs($this->usuario)
@@ -243,7 +243,7 @@ class EpsTest extends TestCase
     /** @test */
     public function trashed_retorna_solo_eliminadas(): void
     {
-        $activa    = Eps::factory()->create();
+        $activa = Eps::factory()->create();
         $eliminada = Eps::factory()->create();
         $eliminada->delete();
 

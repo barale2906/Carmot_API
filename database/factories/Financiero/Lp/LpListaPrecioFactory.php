@@ -20,6 +20,7 @@ class LpListaPrecioFactory extends Factory
      * @var string
      */
     protected $model = LpListaPrecio::class;
+
     /**
      * Define the model's default state.
      *
@@ -166,7 +167,7 @@ class LpListaPrecioFactory extends Factory
     /**
      * Estado para crear una lista con poblaciones específicas.
      *
-     * @param array $poblacionIds IDs de las poblaciones
+     * @param  array  $poblacionIds  IDs de las poblaciones
      * @return \Illuminate\Database\Eloquent\Factories\Factory
      */
     public function conPoblaciones(array $poblacionIds): static
@@ -179,20 +180,16 @@ class LpListaPrecioFactory extends Factory
     /**
      * Estado para crear una lista con poblaciones aleatorias.
      *
-     * @param int $cantidad Cantidad de poblaciones a asignar
+     * @param  int  $cantidad  Cantidad de poblaciones a asignar
      * @return \Illuminate\Database\Eloquent\Factories\Factory
      */
     public function conPoblacionesAleatorias(int $cantidad = 3): static
     {
         return $this->afterCreating(function (LpListaPrecio $lista) use ($cantidad) {
             $poblaciones = Poblacion::inRandomOrder()->limit($cantidad)->pluck('id')->toArray();
-            if (!empty($poblaciones)) {
+            if (! empty($poblaciones)) {
                 $lista->poblaciones()->attach($poblaciones);
             }
         });
     }
 }
-
-
-
-

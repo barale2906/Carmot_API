@@ -21,44 +21,42 @@ use Illuminate\Database\Eloquent\SoftDeletes;
  *  - kit:    compuesto de simples o grupos; stock calculado como el mínimo de sus componentes.
  *  - grupo:  agrupa variantes (ej. "Camisa"); no tiene stock ni precio.
  *
- * @property int         $id
- * @property string      $codigo
- * @property string      $nombre
+ * @property int $id
+ * @property string $codigo
+ * @property string $nombre
  * @property string|null $descripcion
- * @property string      $tipo         simple|kit|grupo
+ * @property string $tipo simple|kit|grupo
  * @property string|null $imagen
- * @property int|null    $categoria_id
- * @property int|null    $unidad_medida_id
- * @property int|null    $producto_padre_id
- * @property int         $status
+ * @property int|null $categoria_id
+ * @property int|null $unidad_medida_id
+ * @property int|null $producto_padre_id
+ * @property int $status
  */
 class InvProducto extends Model
 {
-    use HasFactory;
-    use SoftDeletes;
     use HasActiveStatus;
+    use HasFactory;
     use HasInvProductoFilterScopes;
     use HasSortingScopes;
+    use SoftDeletes;
 
     protected $table = 'inv_productos';
 
     protected $guarded = ['id'];
 
     protected $casts = [
-        'status'            => 'integer',
-        'categoria_id'      => 'integer',
-        'unidad_medida_id'  => 'integer',
+        'status' => 'integer',
+        'categoria_id' => 'integer',
+        'unidad_medida_id' => 'integer',
         'producto_padre_id' => 'integer',
-        'punto_reorden'     => 'integer',
-        'created_at'        => 'datetime',
-        'updated_at'        => 'datetime',
-        'deleted_at'        => 'datetime',
+        'punto_reorden' => 'integer',
+        'created_at' => 'datetime',
+        'updated_at' => 'datetime',
+        'deleted_at' => 'datetime',
     ];
 
     /**
      * Categoría del producto.
-     *
-     * @return BelongsTo
      */
     public function categoria(): BelongsTo
     {
@@ -67,8 +65,6 @@ class InvProducto extends Model
 
     /**
      * Unidad de medida del producto.
-     *
-     * @return BelongsTo
      */
     public function unidadMedida(): BelongsTo
     {
@@ -77,8 +73,6 @@ class InvProducto extends Model
 
     /**
      * Grupo padre cuando este producto es una variante.
-     *
-     * @return BelongsTo
      */
     public function productoPadre(): BelongsTo
     {
@@ -87,8 +81,6 @@ class InvProducto extends Model
 
     /**
      * Variantes (hijos) cuando este producto es un grupo.
-     *
-     * @return HasMany
      */
     public function variantes(): HasMany
     {
@@ -97,8 +89,6 @@ class InvProducto extends Model
 
     /**
      * Componentes cuando este producto es un kit.
-     *
-     * @return HasMany
      */
     public function kitComponentes(): HasMany
     {
@@ -107,8 +97,6 @@ class InvProducto extends Model
 
     /**
      * Kits a los que pertenece este producto como componente.
-     *
-     * @return HasMany
      */
     public function enKits(): HasMany
     {
@@ -117,8 +105,6 @@ class InvProducto extends Model
 
     /**
      * Descuentos de inventario configurados para este producto (pivot descuento_inv_producto).
-     *
-     * @return BelongsToMany
      */
     public function descuentosInventario(): BelongsToMany
     {

@@ -38,14 +38,14 @@ class SedeCodigoTest extends TestCase
     private function payloadBase(array $overrides = []): array
     {
         return array_merge([
-            'nombre'       => 'Sede Test',
-            'direccion'    => 'Calle 1 # 2-3',
-            'telefono'     => '3101234567',
-            'email'        => 'sede.test@example.com',
-            'hora_inicio'  => '08:00:00',
-            'hora_fin'     => '18:00:00',
+            'nombre' => 'Sede Test',
+            'direccion' => 'Calle 1 # 2-3',
+            'telefono' => '3101234567',
+            'email' => 'sede.test@example.com',
+            'hora_inicio' => '08:00:00',
+            'hora_fin' => '18:00:00',
             'poblacion_id' => \App\Models\Configuracion\Poblacion::factory()->create()->id,
-            'areas'        => [\App\Models\Configuracion\Area::factory()->create()->id],
+            'areas' => [\App\Models\Configuracion\Area::factory()->create()->id],
         ], $overrides);
     }
 
@@ -56,7 +56,7 @@ class SedeCodigoTest extends TestCase
     {
         $response = $this->actingAs($this->usuario)
             ->postJson(route('sedes.store'), $this->payloadBase([
-                'codigo_academico'  => 'TUN-AC',
+                'codigo_academico' => 'TUN-AC',
                 'codigo_inventario' => 'TUN-INV',
             ]));
 
@@ -65,7 +65,7 @@ class SedeCodigoTest extends TestCase
             ->assertJsonPath('data.codigo_inventario', 'TUN-INV');
 
         $this->assertDatabaseHas('sedes', [
-            'codigo_academico'  => 'TUN-AC',
+            'codigo_academico' => 'TUN-AC',
             'codigo_inventario' => 'TUN-INV',
         ]);
     }
@@ -118,8 +118,8 @@ class SedeCodigoTest extends TestCase
     /** @test */
     public function update_regenera_los_horarios_de_sede_sin_borrar_los_de_los_grupos(): void
     {
-        $sede  = Sede::factory()->create();
-        $area  = \App\Models\Configuracion\Area::factory()->create();
+        $sede = Sede::factory()->create();
+        $area = \App\Models\Configuracion\Area::factory()->create();
         $grupo = \App\Models\Academico\Grupo::factory()->create(['sede_id' => $sede->id]);
         $sede->areas()->attach($area->id);
 
@@ -142,7 +142,7 @@ class SedeCodigoTest extends TestCase
     public function un_usuario_no_edita_una_sede_que_no_tiene_asignada(): void
     {
         $propia = Sede::factory()->create();
-        $ajena  = Sede::factory()->create();
+        $ajena = Sede::factory()->create();
         $coordinador = User::factory()->create();
         $coordinador->givePermissionTo('co_sedeEditar');
         $coordinador->sedes()->attach($propia->id);
@@ -196,7 +196,7 @@ class SedeCodigoTest extends TestCase
     public function show_expone_los_codigos_en_la_respuesta(): void
     {
         $sede = Sede::factory()->create([
-            'codigo_academico'  => 'IPI-AC',
+            'codigo_academico' => 'IPI-AC',
             'codigo_inventario' => 'IPI-INV',
         ]);
 

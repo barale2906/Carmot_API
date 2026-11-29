@@ -14,8 +14,6 @@ return new class extends Migration
      * columnas se muestran, en qué orden, con qué títulos y si lleva fila de
      * resumen. Se asocia a la versión y no al tipo de documento para que cambiar
      * las columnas pase por el mismo flujo de aprobación que cambiar el texto.
-     *
-     * @return void
      */
     public function up(): void
     {
@@ -43,8 +41,6 @@ return new class extends Migration
      * Revierte las migraciones.
      *
      * Elimina la tabla doc_plantilla_bloques si existe.
-     *
-     * @return void
      */
     public function down(): void
     {

@@ -21,14 +21,12 @@ use Illuminate\Support\Facades\DB;
  */
 class DiaNoLaborableService
 {
-    public function __construct(private readonly FestivosColombiaService $festivos)
-    {
-    }
+    public function __construct(private readonly FestivosColombiaService $festivos) {}
 
     /**
      * Registra un día no laborable por cada fecha entre fecha_inicio y fecha_fin.
      *
-     * @param array $datos fecha_inicio, fecha_fin, nombre, tipo, sede_id?, observaciones?
+     * @param  array  $datos  fecha_inicio, fecha_fin, nombre, tipo, sede_id?, observaciones?
      * @return array{creados: Collection<int, DiaNoLaborable>, omitidos: array<int, array{fecha: string, motivo: string}>}
      */
     public function registrarRango(array $datos): array
@@ -38,8 +36,8 @@ class DiaNoLaborableService
             ->all();
 
         return $this->registrar($fechas, [
-            'tipo'          => $datos['tipo'],
-            'sede_id'       => $datos['sede_id'] ?? null,
+            'tipo' => $datos['tipo'],
+            'sede_id' => $datos['sede_id'] ?? null,
             'observaciones' => $datos['observaciones'] ?? null,
         ], false);
     }
@@ -47,30 +45,29 @@ class DiaNoLaborableService
     /**
      * Registra los festivos nacionales de Colombia del año.
      *
-     * @param int      $anio
-     * @param int|null $sedeId NULL = todas las sedes
+     * @param  int|null  $sedeId  NULL = todas las sedes
      * @return array{creados: Collection<int, DiaNoLaborable>, omitidos: array<int, array{fecha: string, motivo: string}>}
      */
     public function generarFestivos(int $anio, ?int $sedeId): array
     {
         return $this->registrar($this->festivos->festivos($anio), [
-            'tipo'          => 'festivo',
-            'sede_id'       => $sedeId,
-            'observaciones' => 'Generado automáticamente (festivos de Colombia ' . $anio . ').',
+            'tipo' => 'festivo',
+            'sede_id' => $sedeId,
+            'observaciones' => 'Generado automáticamente (festivos de Colombia '.$anio.').',
         ], true);
     }
 
     /**
      * Crea los días que no estén duplicados.
      *
-     * @param array<int, array{fecha: string, nombre: string}> $fechas
-     * @param array $atributos  tipo, sede_id, observaciones
-     * @param bool  $respetarEliminados  Omitir fechas eliminadas lógicamente para la misma sede
+     * @param  array<int, array{fecha: string, nombre: string}>  $fechas
+     * @param  array  $atributos  tipo, sede_id, observaciones
+     * @param  bool  $respetarEliminados  Omitir fechas eliminadas lógicamente para la misma sede
      * @return array{creados: Collection<int, DiaNoLaborable>, omitidos: array<int, array{fecha: string, motivo: string}>}
      */
     private function registrar(array $fechas, array $atributos, bool $respetarEliminados): array
     {
-        $creados  = collect();
+        $creados = collect();
         $omitidos = [];
 
         DB::transaction(function () use ($fechas, $atributos, $respetarEliminados, $creados, &$omitidos) {
@@ -83,11 +80,12 @@ class DiaNoLaborableService
 
                 if ($motivo) {
                     $omitidos[] = ['fecha' => $item['fecha'], 'motivo' => $motivo];
+
                     continue;
                 }
 
                 $creados->push(DiaNoLaborable::create($atributos + [
-                    'fecha'  => $item['fecha'],
+                    'fecha' => $item['fecha'],
                     'nombre' => $item['nombre'],
                     'status' => 1,
                 ]));

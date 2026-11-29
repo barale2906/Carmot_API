@@ -22,7 +22,9 @@ class DashboardResumenTest extends TestCase
     use RefreshDatabase;
 
     private User $usuario;
+
     private Sede $sedePropia;
+
     private Sede $sedeAjena;
 
     protected function setUp(): void
@@ -35,7 +37,7 @@ class DashboardResumenTest extends TestCase
         }
 
         $this->sedePropia = Sede::factory()->create();
-        $this->sedeAjena  = Sede::factory()->create();
+        $this->sedeAjena = Sede::factory()->create();
 
         $this->usuario = User::factory()->create();
         $this->usuario->sedes()->attach($this->sedePropia->id);

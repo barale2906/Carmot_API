@@ -27,7 +27,6 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
  * @property string|null $comprobante_path Ruta del comprobante en storage
  * @property \Carbon\Carbon $created_at Fecha de creación
  * @property \Carbon\Carbon $updated_at Fecha de actualización
- *
  * @property-read \App\Models\Financiero\ReciboPago\ReciboPago $reciboPago Recibo de pago asociado
  * @property-read \App\Models\Configuracion\Banco|null $banco_rel Entidad bancaria del catálogo
  * @property-read \App\Models\Configuracion\CuentaBancaria|null $cuentaBancaria Cuenta destino de la transferencia
@@ -41,12 +40,12 @@ class ReciboPagoMedioPago extends Model
      * Lo comparten los recibos de pago y los registros del libro diario.
      */
     public const MEDIOS = [
-        'efectivo'        => 'Efectivo',
-        'transferencia'   => 'Transferencia',
-        'tarjeta_debito'  => 'Tarjeta débito',
+        'efectivo' => 'Efectivo',
+        'transferencia' => 'Transferencia',
+        'tarjeta_debito' => 'Tarjeta débito',
         'tarjeta_credito' => 'Tarjeta crédito',
-        'cheque'          => 'Cheque',
-        'consignacion'    => 'Consignación',
+        'cheque' => 'Cheque',
+        'consignacion' => 'Consignación',
     ];
 
     /**
@@ -64,7 +63,7 @@ class ReciboPagoMedioPago extends Model
     protected $guarded = ['id', 'created_at', 'updated_at'];
 
     protected $casts = [
-        'valor'    => 'decimal:2',
+        'valor' => 'decimal:2',
         'banco_id' => 'integer',
         'cuenta_bancaria_id' => 'integer',
         'fecha_transferencia' => 'date',
@@ -72,8 +71,6 @@ class ReciboPagoMedioPago extends Model
 
     /**
      * Relación con ReciboPago (muchos a uno).
-     *
-     * @return BelongsTo
      */
     public function reciboPago(): BelongsTo
     {
@@ -82,8 +79,6 @@ class ReciboPagoMedioPago extends Model
 
     /**
      * Entidad bancaria del catálogo (solo para transferencias).
-     *
-     * @return BelongsTo
      */
     public function banco(): BelongsTo
     {
@@ -93,8 +88,6 @@ class ReciboPagoMedioPago extends Model
     /**
      * Cuenta del instituto a la que entró la transferencia. Incluye las eliminadas para
      * conservar el histórico de los recibos.
-     *
-     * @return BelongsTo
      */
     public function cuentaBancaria(): BelongsTo
     {
@@ -103,8 +96,6 @@ class ReciboPagoMedioPago extends Model
 
     /**
      * Devuelve la URL pública del comprobante si existe.
-     *
-     * @return string|null
      */
     public function getComprobanteUrlAttribute(): ?string
     {
@@ -113,4 +104,3 @@ class ReciboPagoMedioPago extends Model
             : null;
     }
 }
-

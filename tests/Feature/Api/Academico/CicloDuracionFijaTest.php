@@ -32,11 +32,17 @@ class CicloDuracionFijaTest extends TestCase
     private const INICIO = '2027-02-01';
 
     private User $usuario;
+
     private Sede $sede;
+
     private Curso $curso;
+
     private Modulo $moduloA;
+
     private Grupo $grupoA;
+
     private Grupo $grupoB;
+
     private ?int $areaId = null;
 
     protected function setUp(): void
@@ -53,11 +59,11 @@ class CicloDuracionFijaTest extends TestCase
         $this->usuario = User::factory()->create();
         $this->usuario->givePermissionTo($permisos);
 
-        $this->sede  = Sede::factory()->create();
+        $this->sede = Sede::factory()->create();
         $this->curso = Curso::factory()->create();
 
         $this->moduloA = Modulo::create(['nombre' => 'Módulo A', 'duracion' => 10, 'status' => 1]);
-        $moduloB       = Modulo::create(['nombre' => 'Módulo B', 'duracion' => 10, 'status' => 1]);
+        $moduloB = Modulo::create(['nombre' => 'Módulo B', 'duracion' => 10, 'status' => 1]);
 
         DB::table('modulo_curso')->insert([
             ['modulo_id' => $this->moduloA->id, 'curso_id' => $this->curso->id, 'orden' => 1, 'created_at' => now(), 'updated_at' => now()],
@@ -142,7 +148,7 @@ class CicloDuracionFijaTest extends TestCase
         $origen = Ciclo::latest('id')->first();
 
         $response = $this->crearCicloFijo('2027-02-24', '2027-02-10');
-        $ciclo    = Ciclo::latest('id')->first();
+        $ciclo = Ciclo::latest('id')->first();
 
         // A conserva el slot del origen (no se ajusta) y termina después de la fecha fijada
         $this->assertPivot($ciclo, $this->grupoA, '2027-02-01', '2027-03-01', 10.0);
@@ -267,7 +273,7 @@ class CicloDuracionFijaTest extends TestCase
     public function update_rechaza_agregar_un_grupo_sin_horarios(): void
     {
         $this->crearCiclo([]);
-        $ciclo      = Ciclo::firstOrFail();
+        $ciclo = Ciclo::firstOrFail();
         $sinHorario = Grupo::factory()->create(['sede_id' => $this->sede->id, 'modulo_id' => $this->moduloA->id, 'status' => 1]);
 
         $this->actingAs($this->usuario)
@@ -297,9 +303,9 @@ class CicloDuracionFijaTest extends TestCase
     {
         $response = $this->actingAs($this->usuario)
             ->getJson(route('ciclos.previsualizar', [
-                'curso_id'     => $this->curso->id,
+                'curso_id' => $this->curso->id,
                 'fecha_inicio' => self::INICIO,
-                'fecha_fin'    => '2027-03-02',
+                'fecha_fin' => '2027-03-02',
             ]))
             ->assertOk()
             ->assertJsonPath('data.fecha_fin', '2027-03-02')
@@ -357,8 +363,8 @@ class CicloDuracionFijaTest extends TestCase
     public function planeacion_reparte_las_horas_ajustadas_entre_los_temas_sin_tocar_el_curriculo(): void
     {
         $topicoId = DB::table('topicos')->insertGetId(['nombre' => 'Tópico 1', 'descripcion' => '-', 'duracion' => 10, 'status' => 1, 'created_at' => now(), 'updated_at' => now()]);
-        $tema1    = DB::table('temas')->insertGetId(['nombre' => 'Tema 1', 'descripcion' => '-', 'duracion' => 4, 'status' => 1, 'created_at' => now(), 'updated_at' => now()]);
-        $tema2    = DB::table('temas')->insertGetId(['nombre' => 'Tema 2', 'descripcion' => '-', 'duracion' => 6, 'status' => 1, 'created_at' => now(), 'updated_at' => now()]);
+        $tema1 = DB::table('temas')->insertGetId(['nombre' => 'Tema 1', 'descripcion' => '-', 'duracion' => 4, 'status' => 1, 'created_at' => now(), 'updated_at' => now()]);
+        $tema2 = DB::table('temas')->insertGetId(['nombre' => 'Tema 2', 'descripcion' => '-', 'duracion' => 6, 'status' => 1, 'created_at' => now(), 'updated_at' => now()]);
         DB::table('topico_modulo')->insert(['topico_id' => $topicoId, 'modulo_id' => $this->moduloA->id, 'created_at' => now(), 'updated_at' => now()]);
         DB::table('tema_topico')->insert([
             ['tema_id' => $tema1, 'topico_id' => $topicoId, 'created_at' => now(), 'updated_at' => now()],
@@ -418,12 +424,12 @@ class CicloDuracionFijaTest extends TestCase
         static $n = 0;
 
         return array_merge([
-            'sede_id'      => $this->sede->id,
-            'curso_id'     => $this->curso->id,
-            'nombre'       => 'Ciclo ' . (++$n),
+            'sede_id' => $this->sede->id,
+            'curso_id' => $this->curso->id,
+            'nombre' => 'Ciclo '.(++$n),
             'fecha_inicio' => self::INICIO,
-            'status'       => 1,
-            'grupos'       => [$this->grupoA->id, $this->grupoB->id],
+            'status' => 1,
+            'grupos' => [$this->grupoA->id, $this->grupoB->id],
         ], $datos);
     }
 

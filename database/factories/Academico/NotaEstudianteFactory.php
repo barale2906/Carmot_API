@@ -25,14 +25,14 @@ class NotaEstudianteFactory extends Factory
     public function definition(): array
     {
         $grupo = Grupo::inRandomOrder()->first();
-        if (!$grupo) {
+        if (! $grupo) {
             $grupo = Grupo::factory()->create();
         }
 
         $modulo = $grupo->modulo;
-        if (!$modulo) {
+        if (! $modulo) {
             $modulo = Modulo::inRandomOrder()->first();
-            if (!$modulo) {
+            if (! $modulo) {
                 $modulo = Modulo::factory()->create();
             }
         }
@@ -45,7 +45,7 @@ class NotaEstudianteFactory extends Factory
             ->inRandomOrder()
             ->first();
 
-        if (!$esquema) {
+        if (! $esquema) {
             $esquema = EsquemaCalificacion::factory()->activo()->paraModulo($modulo->id)->create();
         }
 
@@ -53,21 +53,21 @@ class NotaEstudianteFactory extends Factory
             ->inRandomOrder()
             ->first();
 
-        if (!$tipoNota) {
+        if (! $tipoNota) {
             $tipoNota = TipoNotaEsquema::factory()->create([
                 'esquema_calificacion_id' => $esquema->id,
             ]);
         }
 
         $estudiante = User::inRandomOrder()->first();
-        if (!$estudiante) {
+        if (! $estudiante) {
             $estudiante = User::factory()->create();
         }
 
         $profesor = User::role('profesor')->inRandomOrder()->first();
-        if (!$profesor) {
+        if (! $profesor) {
             $profesor = User::inRandomOrder()->first();
-            if (!$profesor) {
+            if (! $profesor) {
                 $profesor = User::factory()->create();
             }
         }
@@ -136,7 +136,6 @@ class NotaEstudianteFactory extends Factory
     /**
      * Estado para crear una nota con valor específico.
      *
-     * @param float $nota
      * @return \Illuminate\Database\Eloquent\Factories\Factory
      */
     public function conNota(float $nota): static
@@ -157,7 +156,6 @@ class NotaEstudianteFactory extends Factory
     /**
      * Estado para crear una nota para un estudiante específico.
      *
-     * @param int $estudianteId
      * @return \Illuminate\Database\Eloquent\Factories\Factory
      */
     public function paraEstudiante(int $estudianteId): static
@@ -172,8 +170,6 @@ class NotaEstudianteFactory extends Factory
     /**
      * Estado para crear una nota para un grupo y módulo específicos.
      *
-     * @param int $grupoId
-     * @param int $moduloId
      * @return \Illuminate\Database\Eloquent\Factories\Factory
      */
     public function paraGrupoModulo(int $grupoId, int $moduloId): static
@@ -187,7 +183,7 @@ class NotaEstudianteFactory extends Factory
                 ->where('status', 1)
                 ->first();
 
-            if (!$esquema) {
+            if (! $esquema) {
                 $esquema = EsquemaCalificacion::factory()->activo()->paraGrupo($grupoId)->create();
             }
 
@@ -195,7 +191,7 @@ class NotaEstudianteFactory extends Factory
                 ->inRandomOrder()
                 ->first();
 
-            if (!$tipoNota) {
+            if (! $tipoNota) {
                 $tipoNota = TipoNotaEsquema::factory()->create([
                     'esquema_calificacion_id' => $esquema->id,
                 ]);
@@ -233,7 +229,7 @@ class NotaEstudianteFactory extends Factory
                 $nuevoEstudiante = User::inRandomOrder()
                     ->where('id', '!=', $nota->estudiante_id)
                     ->first();
-                
+
                 if ($nuevoEstudiante) {
                     $nota->estudiante_id = $nuevoEstudiante->id;
                 }

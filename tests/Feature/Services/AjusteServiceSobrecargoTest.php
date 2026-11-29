@@ -35,7 +35,7 @@ class AjusteServiceSobrecargoTest extends TestCase
     {
         [$recibo, $medio] = $this->reciboConTarjeta(100000);
         $porcentual = Descuento::factory()->sobrecargoPorMedioPago()->porcentual()->create(['valor' => 3]);
-        $fijo       = Descuento::factory()->sobrecargoPorMedioPago()->valorFijo()->create(['valor' => 2000]);
+        $fijo = Descuento::factory()->sobrecargoPorMedioPago()->valorFijo()->create(['valor' => 2000]);
 
         $servicio = app(AjusteService::class);
         $servicio->aplicarSobrecargo($porcentual, $recibo, $medio);
@@ -51,10 +51,10 @@ class AjusteServiceSobrecargoTest extends TestCase
     private function reciboConTarjeta(float $valor): array
     {
         $recibo = ReciboPago::factory()->academico()->create();
-        $medio  = ReciboPagoMedioPago::create([
+        $medio = ReciboPagoMedioPago::create([
             'recibo_pago_id' => $recibo->id,
-            'medio_pago'     => 'tarjeta_credito',
-            'valor'          => $valor,
+            'medio_pago' => 'tarjeta_credito',
+            'valor' => $valor,
         ]);
 
         return [$recibo, $medio];

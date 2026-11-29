@@ -2,8 +2,8 @@
 
 namespace Database\Factories\Academico;
 
-use App\Models\User;
 use App\Models\Academico\Curso;
+use App\Models\User;
 use Illuminate\Database\Eloquent\Factories\Factory;
 
 /**
@@ -28,10 +28,10 @@ class CursoFactory extends Factory
     public function definition(): array
     {
         return [
-            'nombre'    => fake()->randomElement(['Soldadura','Motos','Carros']),
-            'duracion'  => fake()->randomNumber([100,150,200,250,300]),
-            'tipo'      => fake()->randomElement([0,1]),
-            'status'    => fake()->randomElement([0,1]),
+            'nombre' => fake()->randomElement(['Soldadura', 'Motos', 'Carros']),
+            'duracion' => fake()->randomNumber([100, 150, 200, 250, 300]),
+            'tipo' => fake()->randomElement([0, 1]),
+            'status' => fake()->randomElement([0, 1]),
         ];
     }
 
@@ -55,10 +55,9 @@ class CursoFactory extends Factory
      * Crear un curso con estudiantes específicos.
      * Si no se especifica cantidad, se crean entre 3 y 8 estudiantes aleatorios.
      *
-     * @param int|null $cantidad Número de estudiantes a crear
-     * @return static
+     * @param  int|null  $cantidad  Número de estudiantes a crear
      */
-    public function conEstudiantes(int $cantidad = null): static
+    public function conEstudiantes(?int $cantidad = null): static
     {
         return $this->afterCreating(function (Curso $curso) use ($cantidad) {
             $cantidadEstudiantes = $cantidad ?? fake()->numberBetween(3, 8);
@@ -69,8 +68,6 @@ class CursoFactory extends Factory
 
     /**
      * Crear un curso sin estudiantes asociados.
-     *
-     * @return static
      */
     public function sinEstudiantes(): static
     {
@@ -82,8 +79,7 @@ class CursoFactory extends Factory
     /**
      * Crear un curso asociando estudiantes existentes por sus IDs.
      *
-     * @param array $userIds Array de IDs de usuarios existentes
-     * @return static
+     * @param  array  $userIds  Array de IDs de usuarios existentes
      */
     public function conEstudiantesExistentes(array $userIds): static
     {
@@ -95,8 +91,7 @@ class CursoFactory extends Factory
     /**
      * Crear un curso con un número específico de estudiantes nuevos.
      *
-     * @param int $cantidad Número exacto de estudiantes a crear
-     * @return static
+     * @param  int  $cantidad  Número exacto de estudiantes a crear
      */
     public function conNumeroEstudiantes(int $cantidad): static
     {

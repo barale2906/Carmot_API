@@ -36,8 +36,8 @@ class DocEscaneadoMatriculaTest extends TestCase
         app()[\Spatie\Permission\PermissionRegistrar::class]->forgetCachedPermissions();
 
         $permisos = [
-            'aca_documentos'      => 'ver la bitácora de documentos',
-            'aca_documentoSubir'  => 'cargar documentos escaneados',
+            'aca_documentos' => 'ver la bitácora de documentos',
+            'aca_documentoSubir' => 'cargar documentos escaneados',
             'aca_documentoAnular' => 'eliminar registros de la bitácora',
         ];
 
@@ -48,7 +48,7 @@ class DocEscaneadoMatriculaTest extends TestCase
         $this->usuario = User::factory()->create();
         $this->usuario->givePermissionTo(array_keys($permisos));
 
-        $this->contrato  = DocTipoDocumento::factory()->conformaMatricula()->create(['nombre' => 'Contrato de matrícula']);
+        $this->contrato = DocTipoDocumento::factory()->conformaMatricula()->create(['nombre' => 'Contrato de matrícula']);
         $this->matricula = Matricula::factory()->create(['fecha_matricula' => '2026-10-01']);
 
         Storage::fake(DocDocumento::DISCO_ARCHIVOS);
@@ -57,8 +57,7 @@ class DocEscaneadoMatriculaTest extends TestCase
     /**
      * Sube un escaneado para la matrícula de la prueba.
      *
-     * @param array<string, mixed> $datos
-     * @param User|null            $usuario
+     * @param  array<string, mixed>  $datos
      * @return \Illuminate\Testing\TestResponse
      */
     private function subir(array $datos, ?User $usuario = null)
@@ -73,9 +72,6 @@ class DocEscaneadoMatriculaTest extends TestCase
 
     /**
      * Archivo PDF de prueba.
-     *
-     * @param string $nombre
-     * @return UploadedFile
      */
     private function pdf(string $nombre = 'contrato-firmado.pdf'): UploadedFile
     {
@@ -87,7 +83,7 @@ class DocEscaneadoMatriculaTest extends TestCase
     {
         $response = $this->subir([
             'tipo_documento_id' => $this->contrato->id,
-            'archivo'           => $this->pdf(),
+            'archivo' => $this->pdf(),
         ]);
 
         $response->assertCreated()
@@ -103,7 +99,7 @@ class DocEscaneadoMatriculaTest extends TestCase
         $this->assertSame(Matricula::class, $documento->entidad_type);
         $this->assertSame($this->matricula->id, $documento->entidad_id);
         $this->assertSame($this->usuario->id, $documento->generado_por);
-        $this->assertMatchesRegularExpression('#^documentos/' . $this->usuario->id . '_\d{8}_\d{6}\.pdf$#', $documento->archivo_path);
+        $this->assertMatchesRegularExpression('#^documentos/'.$this->usuario->id.'_\d{8}_\d{6}\.pdf$#', $documento->archivo_path);
         Storage::disk(DocDocumento::DISCO_ARCHIVOS)->assertExists($documento->archivo_path);
     }
 
@@ -112,7 +108,7 @@ class DocEscaneadoMatriculaTest extends TestCase
     {
         $this->subir([
             'descripcion' => DocDocumento::DESCRIPCION_HOJA_MATRICULA,
-            'archivo'     => UploadedFile::fake()->image('hoja.jpg'),
+            'archivo' => UploadedFile::fake()->image('hoja.jpg'),
         ])
             ->assertCreated()
             ->assertJsonPath('data.tipo_documento_id', null)
@@ -125,7 +121,7 @@ class DocEscaneadoMatriculaTest extends TestCase
     public function subir_de_nuevo_el_mismo_documento_manda_el_anterior_a_la_papelera(): void
     {
         $primero = $this->subir(['tipo_documento_id' => $this->contrato->id, 'archivo' => $this->pdf('v1.pdf')])->json('data.id');
-        $hoja    = $this->subir(['descripcion' => 'Hoja de matrícula', 'archivo' => $this->pdf('hoja.pdf')])->json('data.id');
+        $hoja = $this->subir(['descripcion' => 'Hoja de matrícula', 'archivo' => $this->pdf('hoja.pdf')])->json('data.id');
         $segundo = $this->subir(['tipo_documento_id' => $this->contrato->id, 'archivo' => $this->pdf('v2.pdf')])->json('data.id');
 
         $this->assertSoftDeleted('doc_documentos', ['id' => $primero]);
@@ -142,9 +138,9 @@ class DocEscaneadoMatriculaTest extends TestCase
     {
         $otra = DocDocumento::create([
             'tipo_documento_id' => $this->contrato->id,
-            'entidad_type'      => Matricula::class,
-            'entidad_id'        => Matricula::factory()->create()->id,
-            'origen'            => DocDocumento::ORIGEN_SUBIDO,
+            'entidad_type' => Matricula::class,
+            'entidad_id' => Matricula::factory()->create()->id,
+            'origen' => DocDocumento::ORIGEN_SUBIDO,
         ]);
 
         $this->subir(['tipo_documento_id' => $this->contrato->id, 'archivo' => $this->pdf()])->assertCreated();
@@ -159,12 +155,12 @@ class DocEscaneadoMatriculaTest extends TestCase
 
         $this->subir([
             'tipo_documento_id' => $this->contrato->id,
-            'archivo'           => UploadedFile::fake()->create('notas.docx', 10, 'application/vnd.openxmlformats-officedocument.wordprocessingml.document'),
+            'archivo' => UploadedFile::fake()->create('notas.docx', 10, 'application/vnd.openxmlformats-officedocument.wordprocessingml.document'),
         ])->assertJsonValidationErrors(['archivo']);
 
         $this->subir([
             'tipo_documento_id' => $this->contrato->id,
-            'archivo'           => UploadedFile::fake()->create('grande.pdf', 10241, 'application/pdf'),
+            'archivo' => UploadedFile::fake()->create('grande.pdf', 10241, 'application/pdf'),
         ])->assertJsonValidationErrors(['archivo']);
 
         $this->assertDatabaseCount('doc_documentos', 0);
@@ -174,7 +170,7 @@ class DocEscaneadoMatriculaTest extends TestCase
     public function rechaza_un_tipo_inactivo_o_de_otra_entidad(): void
     {
         $inactivo = DocTipoDocumento::factory()->conformaMatricula()->inactivo()->create();
-        $general  = DocTipoDocumento::factory()->create();
+        $general = DocTipoDocumento::factory()->create();
 
         $this->subir(['tipo_documento_id' => $inactivo->id, 'archivo' => $this->pdf()])
             ->assertJsonValidationErrors(['tipo_documento_id']);
@@ -222,9 +218,9 @@ class DocEscaneadoMatriculaTest extends TestCase
     {
         $emision = DocDocumento::create([
             'tipo_documento_id' => $this->contrato->id,
-            'entidad_type'      => Matricula::class,
-            'entidad_id'        => $this->matricula->id,
-            'origen'            => DocDocumento::ORIGEN_GENERADO,
+            'entidad_type' => Matricula::class,
+            'entidad_id' => $this->matricula->id,
+            'origen' => DocDocumento::ORIGEN_GENERADO,
         ]);
 
         $this->actingAs($this->usuario)
@@ -251,8 +247,8 @@ class DocEscaneadoMatriculaTest extends TestCase
         $this->actingAs($this->usuario)
             ->getJson(route('documentacion.documentos.index', [
                 'entidad_type' => Matricula::class,
-                'entidad_id'   => $this->matricula->id,
-                'origen'       => DocDocumento::ORIGEN_SUBIDO,
+                'entidad_id' => $this->matricula->id,
+                'origen' => DocDocumento::ORIGEN_SUBIDO,
             ]))
             ->assertOk()
             ->assertJsonCount(2, 'data');
@@ -261,7 +257,7 @@ class DocEscaneadoMatriculaTest extends TestCase
     /** @test */
     public function eliminar_definitivamente_borra_el_archivo(): void
     {
-        $id   = $this->subir(['tipo_documento_id' => $this->contrato->id, 'archivo' => $this->pdf()])->json('data.id');
+        $id = $this->subir(['tipo_documento_id' => $this->contrato->id, 'archivo' => $this->pdf()])->json('data.id');
         $ruta = DocDocumento::findOrFail($id)->archivo_path;
 
         $this->actingAs($this->usuario)->deleteJson(route('documentacion.documentos.destroy', $id))->assertOk();

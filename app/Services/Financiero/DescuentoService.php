@@ -4,7 +4,6 @@ namespace App\Services\Financiero;
 
 use App\Models\Financiero\Descuento\Descuento;
 use App\Models\Financiero\Descuento\DescuentoAplicado;
-use App\Models\Financiero\Lp\LpPrecioProducto;
 use Carbon\Carbon;
 
 /**
@@ -13,8 +12,6 @@ use Carbon\Carbon;
  * Contiene la lógica de negocio para calcular y aplicar descuentos a productos.
  * Maneja la acumulación de descuentos, validación de condiciones de activación
  * y registro del historial de descuentos aplicados.
- *
- * @package App\Services\Financiero
  */
 class DescuentoService
 {
@@ -22,14 +19,14 @@ class DescuentoService
      * Obtiene los descuentos aplicables para un producto en una lista de precios,
      * considerando la sede, población, condiciones de activación y códigos promocionales.
      *
-     * @param int $productoId ID del producto
-     * @param int $listaPrecioId ID de la lista de precios
-     * @param int|null $sedeId ID de la sede (opcional)
-     * @param int|null $poblacionId ID de la población (opcional)
-     * @param Carbon|null $fecha Fecha actual para verificar vigencia
-     * @param string|null $codigoPromocional Código promocional ingresado (opcional)
-     * @param Carbon|null $fechaPago Fecha de pago (para pago anticipado)
-     * @param Carbon|null $fechaProgramada Fecha programada de pago (para pago anticipado)
+     * @param  int  $productoId  ID del producto
+     * @param  int  $listaPrecioId  ID de la lista de precios
+     * @param  int|null  $sedeId  ID de la sede (opcional)
+     * @param  int|null  $poblacionId  ID de la población (opcional)
+     * @param  Carbon|null  $fecha  Fecha actual para verificar vigencia
+     * @param  string|null  $codigoPromocional  Código promocional ingresado (opcional)
+     * @param  Carbon|null  $fechaPago  Fecha de pago (para pago anticipado)
+     * @param  Carbon|null  $fechaProgramada  Fecha programada de pago (para pago anticipado)
      * @return \Illuminate\Database\Eloquent\Collection Colección de descuentos aplicables
      */
     public function obtenerDescuentosAplicables(
@@ -47,26 +44,26 @@ class DescuentoService
         $descuentos = Descuento::whereHas('listasPrecios', function ($query) use ($listaPrecioId) {
             $query->where('lp_listas_precios.id', $listaPrecioId);
         })
-        ->vigentes($fecha)
-        ->get()
-        ->filter(function ($descuento) use ($productoId, $sedeId, $poblacionId, $fecha, $codigoPromocional, $fechaPago, $fechaProgramada) {
-            // Verificar si aplica al producto
-            if (!$descuento->aplicaAProducto($productoId)) {
-                return false;
-            }
+            ->vigentes($fecha)
+            ->get()
+            ->filter(function ($descuento) use ($productoId, $sedeId, $poblacionId, $fecha, $codigoPromocional, $fechaPago, $fechaProgramada) {
+                // Verificar si aplica al producto
+                if (! $descuento->aplicaAProducto($productoId)) {
+                    return false;
+                }
 
-            // Verificar si aplica a la sede o población
-            if ($sedeId && !$descuento->aplicaASede($sedeId)) {
-                return false;
-            }
+                // Verificar si aplica a la sede o población
+                if ($sedeId && ! $descuento->aplicaASede($sedeId)) {
+                    return false;
+                }
 
-            if ($poblacionId && !$descuento->aplicaAPoblacion($poblacionId)) {
-                return false;
-            }
+                if ($poblacionId && ! $descuento->aplicaAPoblacion($poblacionId)) {
+                    return false;
+                }
 
-            // Verificar condiciones de activación
-            return $descuento->puedeActivar($fecha, $codigoPromocional, $fechaPago, $fechaProgramada);
-        });
+                // Verificar condiciones de activación
+                return $descuento->puedeActivar($fecha, $codigoPromocional, $fechaPago, $fechaProgramada);
+            });
 
         return $descuentos;
     }
@@ -75,16 +72,16 @@ class DescuentoService
      * Calcula el precio final de un producto aplicando los descuentos correspondientes.
      * Considera la lógica de acumulación y asegura que los valores nunca sean negativos.
      *
-     * @param float $precioTotal Precio total del producto
-     * @param float $matricula Valor de la matrícula
-     * @param float $valorCuota Valor de la cuota
-     * @param int $productoId ID del producto
-     * @param int $listaPrecioId ID de la lista de precios
-     * @param int|null $sedeId ID de la sede (opcional)
-     * @param int|null $poblacionId ID de la población (opcional)
-     * @param string|null $codigoPromocional Código promocional ingresado (opcional)
-     * @param Carbon|null $fechaPago Fecha de pago (para pago anticipado)
-     * @param Carbon|null $fechaProgramada Fecha programada de pago (para pago anticipado)
+     * @param  float  $precioTotal  Precio total del producto
+     * @param  float  $matricula  Valor de la matrícula
+     * @param  float  $valorCuota  Valor de la cuota
+     * @param  int  $productoId  ID del producto
+     * @param  int  $listaPrecioId  ID de la lista de precios
+     * @param  int|null  $sedeId  ID de la sede (opcional)
+     * @param  int|null  $poblacionId  ID de la población (opcional)
+     * @param  string|null  $codigoPromocional  Código promocional ingresado (opcional)
+     * @param  Carbon|null  $fechaPago  Fecha de pago (para pago anticipado)
+     * @param  Carbon|null  $fechaProgramada  Fecha programada de pago (para pago anticipado)
      * @return array Array con los valores calculados después de aplicar descuentos
      */
     public function calcularPrecioConDescuentos(
@@ -117,7 +114,7 @@ class DescuentoService
         $descuentosNoAcumulables = [];
 
         foreach ($descuentos as $descuento) {
-            if (!$descuento->permite_acumulacion) {
+            if (! $descuento->permite_acumulacion) {
                 $descuentosNoAcumulables[] = $descuento;
             } else {
                 switch ($descuento->aplicacion) {
@@ -143,7 +140,7 @@ class DescuentoService
         ];
 
         // Si hay descuentos no acumulables, solo aplicar el de mayor valor
-        if (!empty($descuentosNoAcumulables)) {
+        if (! empty($descuentosNoAcumulables)) {
             $mejorDescuento = collect($descuentosNoAcumulables)->sortByDesc(function ($d) use ($precioTotal, $matricula, $valorCuota) {
                 $valor = match ($d->aplicacion) {
                     Descuento::APLICACION_VALOR_TOTAL => $d->calcularDescuento($precioTotal),
@@ -151,6 +148,7 @@ class DescuentoService
                     Descuento::APLICACION_CUOTA => $d->calcularDescuento($valorCuota),
                     default => 0,
                 };
+
                 return $valor;
             })->first();
 
@@ -250,16 +248,16 @@ class DescuentoService
     /**
      * Registra un descuento aplicado en el historial.
      *
-     * @param Descuento $descuento Descuento que se aplicó
-     * @param string $conceptoTipo Tipo de concepto (matricula, cuota, pago_contado)
-     * @param int $conceptoId ID del concepto de pago
-     * @param float $valorOriginal Valor original antes del descuento
-     * @param float $valorDescuento Valor del descuento aplicado
-     * @param float $valorFinal Valor final después del descuento
-     * @param int|null $productoId ID del producto relacionado
-     * @param int|null $listaPrecioId ID de la lista de precios relacionada
-     * @param int|null $sedeId ID de la sede donde se aplicó
-     * @param string|null $observaciones Observaciones adicionales
+     * @param  Descuento  $descuento  Descuento que se aplicó
+     * @param  string  $conceptoTipo  Tipo de concepto (matricula, cuota, pago_contado)
+     * @param  int  $conceptoId  ID del concepto de pago
+     * @param  float  $valorOriginal  Valor original antes del descuento
+     * @param  float  $valorDescuento  Valor del descuento aplicado
+     * @param  float  $valorFinal  Valor final después del descuento
+     * @param  int|null  $productoId  ID del producto relacionado
+     * @param  int|null  $listaPrecioId  ID de la lista de precios relacionada
+     * @param  int|null  $sedeId  ID de la sede donde se aplicó
+     * @param  string|null  $observaciones  Observaciones adicionales
      * @return DescuentoAplicado Registro creado
      */
     public function registrarDescuentoAplicado(
@@ -288,4 +286,3 @@ class DescuentoService
         ]);
     }
 }
-

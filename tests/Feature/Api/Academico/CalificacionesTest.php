@@ -21,7 +21,9 @@ class CalificacionesTest extends TestCase
     use RefreshDatabase;
 
     private User $profesor;
+
     private Grupo $grupo;
+
     private User $estudiante;
 
     protected function setUp(): void
@@ -43,13 +45,13 @@ class CalificacionesTest extends TestCase
         Ciclo::find($matricula->ciclo_id)->grupos()->attach($this->grupo->id, ['orden' => 1]);
     }
 
-    private function crearEsquema(array $tipos = null): EsquemaCalificacion
+    private function crearEsquema(?array $tipos = null): EsquemaCalificacion
     {
         $id = $this->actingAs($this->profesor)->postJson(route('esquemas-calificacion.store'), [
-            'modulo_id'      => $this->grupo->modulo_id,
-            'grupo_id'       => $this->grupo->id,
+            'modulo_id' => $this->grupo->modulo_id,
+            'grupo_id' => $this->grupo->id,
             'nombre_esquema' => 'Esquema del grupo',
-            'tipos_nota'     => $tipos ?? [
+            'tipos_nota' => $tipos ?? [
                 ['nombre_tipo' => 'Parcial', 'peso' => 40, 'orden' => 1],
                 ['nombre_tipo' => 'Final', 'peso' => 60, 'orden' => 2],
             ],
@@ -61,11 +63,11 @@ class CalificacionesTest extends TestCase
     private function registrarNota(EsquemaCalificacion $esquema, int $tipoId, float $nota, array $overrides = [])
     {
         return $this->actingAs($this->profesor)->postJson(route('notas-estudiantes.masivo'), array_merge([
-            'grupo_id'                => $this->grupo->id,
-            'modulo_id'               => $this->grupo->modulo_id,
+            'grupo_id' => $this->grupo->id,
+            'modulo_id' => $this->grupo->modulo_id,
             'esquema_calificacion_id' => $esquema->id,
-            'tipo_nota_esquema_id'    => $tipoId,
-            'notas'                   => [['estudiante_id' => $this->estudiante->id, 'nota' => $nota]],
+            'tipo_nota_esquema_id' => $tipoId,
+            'notas' => [['estudiante_id' => $this->estudiante->id, 'nota' => $nota]],
         ], $overrides));
     }
 
@@ -73,9 +75,9 @@ class CalificacionesTest extends TestCase
     public function crear_esquema_exige_que_los_pesos_sumen_100(): void
     {
         $this->actingAs($this->profesor)->postJson(route('esquemas-calificacion.store'), [
-            'modulo_id'      => $this->grupo->modulo_id,
+            'modulo_id' => $this->grupo->modulo_id,
             'nombre_esquema' => 'Descuadrado',
-            'tipos_nota'     => [['nombre_tipo' => 'Único', 'peso' => 70, 'orden' => 1]],
+            'tipos_nota' => [['nombre_tipo' => 'Único', 'peso' => 70, 'orden' => 1]],
         ])->assertUnprocessable()->assertJsonValidationErrors('tipos_nota');
     }
 

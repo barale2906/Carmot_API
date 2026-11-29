@@ -24,7 +24,7 @@ class EpsFactory extends Factory
         ];
 
         return [
-            'nombre' => $this->faker->unique()->randomElement($nombres) . ' ' . $this->faker->companySuffix(),
+            'nombre' => $this->faker->unique()->randomElement($nombres).' '.$this->faker->companySuffix(),
             'direccion' => $this->faker->address(),
             'status' => $this->faker->randomElement([0, 1]),
         ];
@@ -32,8 +32,6 @@ class EpsFactory extends Factory
 
     /**
      * Estado activo.
-     *
-     * @return static
      */
     public function activa(): static
     {
@@ -42,8 +40,6 @@ class EpsFactory extends Factory
 
     /**
      * Estado inactivo.
-     *
-     * @return static
      */
     public function inactiva(): static
     {

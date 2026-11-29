@@ -18,7 +18,7 @@ class AreaFactory extends Factory
     public function definition(): array
     {
         return [
-            'nombre' => $this->faker->company() . ' - Area',
+            'nombre' => $this->faker->company().' - Area',
             'status' => $this->faker->randomElement([0, 1]), // 0 = Inactivo, 1 = Activo
         ];
     }
@@ -26,8 +26,6 @@ class AreaFactory extends Factory
     /**
      * Configura el estado del modelo después de la creación.
      * Por defecto, NO crea relaciones automáticamente para evitar duplicados.
-     *
-     * @return static
      */
     public function configure(): static
     {
@@ -39,9 +37,6 @@ class AreaFactory extends Factory
 
     /**
      * Crea un área con sedes específicas.
-     *
-     * @param array $sedeIds
-     * @return static
      */
     public function withSedes(array $sedeIds): static
     {
@@ -52,8 +47,6 @@ class AreaFactory extends Factory
 
     /**
      * Crea un área sin sedes.
-     *
-     * @return static
      */
     public function withoutSedes(): static
     {
@@ -64,8 +57,6 @@ class AreaFactory extends Factory
 
     /**
      * Crea un área con sedes aleatorias automáticamente.
-     *
-     * @return static
      */
     public function withRandomSedes(): static
     {
@@ -86,8 +77,6 @@ class AreaFactory extends Factory
 
     /**
      * Crea un área activa.
-     *
-     * @return static
      */
     public function active(): static
     {
@@ -100,8 +89,6 @@ class AreaFactory extends Factory
 
     /**
      * Crea un área inactiva.
-     *
-     * @return static
      */
     public function inactive(): static
     {

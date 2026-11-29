@@ -33,7 +33,6 @@ use Illuminate\Database\Eloquent\SoftDeletes;
  * @property \Carbon\Carbon $created_at Fecha de creación
  * @property \Carbon\Carbon $updated_at Fecha de última actualización
  * @property \Carbon\Carbon|null $deleted_at Fecha de eliminación (soft delete)
- *
  * @property-read \App\Models\User $estudiante Estudiante al que pertenece
  * @property-read \App\Models\Academico\Grupo $grupo Grupo al que pertenece
  * @property-read \App\Models\Academico\Modulo $modulo Módulo al que pertenece
@@ -43,7 +42,7 @@ use Illuminate\Database\Eloquent\SoftDeletes;
  */
 class NotaEstudiante extends Model
 {
-    use HasFactory, SoftDeletes, HasFilterScopes, HasGenericScopes, HasSortingScopes, HasRelationScopes;
+    use HasFactory, HasFilterScopes, HasGenericScopes, HasRelationScopes, HasSortingScopes, SoftDeletes;
 
     protected $guarded = ['id', 'created_at', 'updated_at'];
 
@@ -63,8 +62,6 @@ class NotaEstudiante extends Model
 
     /**
      * Relación con User - Estudiante (muchos a uno).
-     *
-     * @return BelongsTo
      */
     public function estudiante(): BelongsTo
     {
@@ -73,8 +70,6 @@ class NotaEstudiante extends Model
 
     /**
      * Relación con Grupo (muchos a uno).
-     *
-     * @return BelongsTo
      */
     public function grupo(): BelongsTo
     {
@@ -83,8 +78,6 @@ class NotaEstudiante extends Model
 
     /**
      * Relación con Modulo (muchos a uno).
-     *
-     * @return BelongsTo
      */
     public function modulo(): BelongsTo
     {
@@ -93,8 +86,6 @@ class NotaEstudiante extends Model
 
     /**
      * Relación con EsquemaCalificacion (muchos a uno).
-     *
-     * @return BelongsTo
      */
     public function esquemaCalificacion(): BelongsTo
     {
@@ -103,8 +94,6 @@ class NotaEstudiante extends Model
 
     /**
      * Relación con TipoNotaEsquema (muchos a uno).
-     *
-     * @return BelongsTo
      */
     public function tipoNotaEsquema(): BelongsTo
     {
@@ -113,8 +102,6 @@ class NotaEstudiante extends Model
 
     /**
      * Relación con User - Registrado Por (muchos a uno).
-     *
-     * @return BelongsTo
      */
     public function registradoPor(): BelongsTo
     {
@@ -123,10 +110,6 @@ class NotaEstudiante extends Model
 
     /**
      * Calcula la nota ponderada basándose en el peso del tipo de nota.
-     *
-     * @param float $nota
-     * @param float $peso
-     * @return float
      */
     public static function calcularNotaPonderada(float $nota, float $peso): float
     {
@@ -136,8 +119,8 @@ class NotaEstudiante extends Model
     /**
      * Scope para filtrar por estudiante.
      *
-     * @param \Illuminate\Database\Eloquent\Builder $query
-     * @param int $estudianteId
+     * @param  \Illuminate\Database\Eloquent\Builder  $query
+     * @param  int  $estudianteId
      * @return \Illuminate\Database\Eloquent\Builder
      */
     public function scopeByEstudiante($query, $estudianteId)
@@ -148,8 +131,8 @@ class NotaEstudiante extends Model
     /**
      * Scope para filtrar por grupo.
      *
-     * @param \Illuminate\Database\Eloquent\Builder $query
-     * @param int $grupoId
+     * @param  \Illuminate\Database\Eloquent\Builder  $query
+     * @param  int  $grupoId
      * @return \Illuminate\Database\Eloquent\Builder
      */
     public function scopeByGrupo($query, $grupoId)
@@ -160,8 +143,8 @@ class NotaEstudiante extends Model
     /**
      * Scope para filtrar por módulo.
      *
-     * @param \Illuminate\Database\Eloquent\Builder $query
-     * @param int $moduloId
+     * @param  \Illuminate\Database\Eloquent\Builder  $query
+     * @param  int  $moduloId
      * @return \Illuminate\Database\Eloquent\Builder
      */
     public function scopeByModulo($query, $moduloId)
@@ -172,9 +155,9 @@ class NotaEstudiante extends Model
     /**
      * Scope para filtrar por estudiante y módulo.
      *
-     * @param \Illuminate\Database\Eloquent\Builder $query
-     * @param int $estudianteId
-     * @param int $moduloId
+     * @param  \Illuminate\Database\Eloquent\Builder  $query
+     * @param  int  $estudianteId
+     * @param  int  $moduloId
      * @return \Illuminate\Database\Eloquent\Builder
      */
     public function scopeByEstudianteModulo($query, $estudianteId, $moduloId)
@@ -186,9 +169,9 @@ class NotaEstudiante extends Model
     /**
      * Scope para filtrar por grupo y módulo.
      *
-     * @param \Illuminate\Database\Eloquent\Builder $query
-     * @param int $grupoId
-     * @param int $moduloId
+     * @param  \Illuminate\Database\Eloquent\Builder  $query
+     * @param  int  $grupoId
+     * @param  int  $moduloId
      * @return \Illuminate\Database\Eloquent\Builder
      */
     public function scopeByGrupoModulo($query, $grupoId, $moduloId)
@@ -200,8 +183,8 @@ class NotaEstudiante extends Model
     /**
      * Scope de notas de los estudiantes matriculados en el ciclo, en los grupos del ciclo.
      *
-     * @param \Illuminate\Database\Eloquent\Builder $query
-     * @param int $cicloId
+     * @param  \Illuminate\Database\Eloquent\Builder  $query
+     * @param  int  $cicloId
      * @return \Illuminate\Database\Eloquent\Builder
      */
     public function scopeByCiclo($query, $cicloId)
@@ -214,8 +197,8 @@ class NotaEstudiante extends Model
     /**
      * Scope de notas de los grupos que dicta el profesor.
      *
-     * @param \Illuminate\Database\Eloquent\Builder $query
-     * @param int $profesorId
+     * @param  \Illuminate\Database\Eloquent\Builder  $query
+     * @param  int  $profesorId
      * @return \Illuminate\Database\Eloquent\Builder
      */
     public function scopeByProfesor($query, $profesorId)
@@ -226,8 +209,8 @@ class NotaEstudiante extends Model
     /**
      * Scope para filtrar por estado.
      *
-     * @param \Illuminate\Database\Eloquent\Builder $query
-     * @param int $status
+     * @param  \Illuminate\Database\Eloquent\Builder  $query
+     * @param  int  $status
      * @return \Illuminate\Database\Eloquent\Builder
      */
     public function scopeByStatus($query, $status)
@@ -237,8 +220,6 @@ class NotaEstudiante extends Model
 
     /**
      * Obtiene los campos permitidos para ordenamiento.
-     *
-     * @return array
      */
     protected function getAllowedSortFields(): array
     {
@@ -248,14 +229,12 @@ class NotaEstudiante extends Model
             'fecha_registro',
             'status',
             'created_at',
-            'updated_at'
+            'updated_at',
         ];
     }
 
     /**
      * Obtiene las relaciones permitidas para este modelo.
-     *
-     * @return array
      */
     protected function getAllowedRelations(): array
     {
@@ -265,14 +244,12 @@ class NotaEstudiante extends Model
             'modulo',
             'esquemaCalificacion',
             'tipoNotaEsquema',
-            'registradoPor'
+            'registradoPor',
         ];
     }
 
     /**
      * Obtiene las relaciones por defecto a cargar.
-     *
-     * @return array
      */
     protected function getDefaultRelations(): array
     {
@@ -281,8 +258,6 @@ class NotaEstudiante extends Model
 
     /**
      * Obtiene las relaciones que pueden ser contadas.
-     *
-     * @return array
      */
     protected function getCountableRelations(): array
     {
@@ -292,8 +267,7 @@ class NotaEstudiante extends Model
     /**
      * Scope para aplicar múltiples filtros de manera dinámica.
      *
-     * @param \Illuminate\Database\Eloquent\Builder $query
-     * @param array $filters
+     * @param  \Illuminate\Database\Eloquent\Builder  $query
      * @return \Illuminate\Database\Eloquent\Builder
      */
     public function scopeWithFilters($query, array $filters)

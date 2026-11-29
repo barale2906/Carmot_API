@@ -29,7 +29,6 @@ class InvMenuTest extends TestCase
     /**
      * IDs de todas las opciones del módulo Inventario visibles para el usuario.
      *
-     * @param User $user
      * @return array<int, string>
      */
     private function opcionesInventario(User $user): array
@@ -37,8 +36,8 @@ class InvMenuTest extends TestCase
         $inventario = collect($this->actingAs($user)->getJson('/api/menu')->assertOk()->json('data'))
             ->firstWhere('id', 'inventario');
 
-        $ids   = [];
-        $pila  = $inventario['children'] ?? [];
+        $ids = [];
+        $pila = $inventario['children'] ?? [];
         while ($nodo = array_pop($pila)) {
             $ids[] = $nodo['id'];
             array_push($pila, ...($nodo['children'] ?? []));

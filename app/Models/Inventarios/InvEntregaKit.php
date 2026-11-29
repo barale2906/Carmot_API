@@ -13,36 +13,36 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
  * Creado automáticamente cuando el pedido pasa a 'pagado'.
  * Status: pendiente → parcial → completo.
  *
- * @property int    $id
- * @property int    $pedido_item_id
- * @property int    $kit_producto_id
- * @property int    $cantidad_kits
+ * @property int $id
+ * @property int $pedido_item_id
+ * @property int $kit_producto_id
+ * @property int $cantidad_kits
  * @property string $status
  * @property int|null $user_id
  */
 class InvEntregaKit extends Model
 {
     public const STATUS_PENDIENTE = 'pendiente';
-    public const STATUS_PARCIAL   = 'parcial';
-    public const STATUS_COMPLETO  = 'completo';
+
+    public const STATUS_PARCIAL = 'parcial';
+
+    public const STATUS_COMPLETO = 'completo';
 
     protected $table = 'inv_entregas_kit';
 
     protected $guarded = ['id'];
 
     protected $casts = [
-        'pedido_item_id'  => 'integer',
+        'pedido_item_id' => 'integer',
         'kit_producto_id' => 'integer',
-        'cantidad_kits'   => 'integer',
-        'user_id'         => 'integer',
-        'created_at'      => 'datetime',
-        'updated_at'      => 'datetime',
+        'cantidad_kits' => 'integer',
+        'user_id' => 'integer',
+        'created_at' => 'datetime',
+        'updated_at' => 'datetime',
     ];
 
     /**
      * Ítem de pedido al que pertenece esta entrega.
-     *
-     * @return BelongsTo
      */
     public function pedidoItem(): BelongsTo
     {
@@ -51,8 +51,6 @@ class InvEntregaKit extends Model
 
     /**
      * Producto kit despachado.
-     *
-     * @return BelongsTo
      */
     public function kitProducto(): BelongsTo
     {
@@ -61,8 +59,6 @@ class InvEntregaKit extends Model
 
     /**
      * Líneas de componente de esta entrega.
-     *
-     * @return HasMany
      */
     public function componentes(): HasMany
     {
@@ -71,8 +67,6 @@ class InvEntregaKit extends Model
 
     /**
      * Usuario que ejecutó la entrega.
-     *
-     * @return BelongsTo
      */
     public function usuario(): BelongsTo
     {
@@ -81,8 +75,6 @@ class InvEntregaKit extends Model
 
     /**
      * Recalcula y actualiza el status según el estado de sus componentes.
-     *
-     * @return void
      */
     public function recalcularStatus(): void
     {

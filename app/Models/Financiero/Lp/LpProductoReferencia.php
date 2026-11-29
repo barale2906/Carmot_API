@@ -23,7 +23,6 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
  * @property string $referencia_tipo Tipo de referencia: 'curso' o 'modulo'
  * @property \Carbon\Carbon $created_at
  * @property \Carbon\Carbon $updated_at
- *
  * @property-read \App\Models\Financiero\Lp\LpProducto $producto Producto LP asociado
  * @property-read \App\Models\Academico\Curso|\App\Models\Academico\Modulo|null $referenciaModel Entidad académica asociada
  */
@@ -53,7 +52,7 @@ class LpProductoReferencia extends Model
      */
     protected $casts = [
         'lp_producto_id' => 'integer',
-        'referencia_id'  => 'integer',
+        'referencia_id' => 'integer',
     ];
 
     /**
@@ -61,7 +60,7 @@ class LpProductoReferencia extends Model
      *
      * @var string
      */
-    const TIPO_CURSO  = 'curso';
+    const TIPO_CURSO = 'curso';
 
     /**
      * Valor del campo referencia_tipo para módulos académicos.
@@ -88,8 +87,6 @@ class LpProductoReferencia extends Model
     /**
      * Relación con LpProducto (muchos a uno).
      * Una referencia pertenece a un producto LP.
-     *
-     * @return BelongsTo
      */
     public function producto(): BelongsTo
     {
@@ -118,9 +115,9 @@ class LpProductoReferencia extends Model
 
         // Fallback con consulta individual (evitar en loops; usar loadReferenciaModels())
         return match ($this->referencia_tipo) {
-            self::TIPO_CURSO  => Curso::find($this->referencia_id),
+            self::TIPO_CURSO => Curso::find($this->referencia_id),
             self::TIPO_MODULO => Modulo::find($this->referencia_id),
-            default           => null,
+            default => null,
         };
     }
 

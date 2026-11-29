@@ -19,7 +19,7 @@ class TipoAplazamientoSeeder extends Seeder
             ['nombre' => 'Alistamiento / licencia',  'descripcion' => 'El docente asignado debe cumplir obligaciones militares, cívicas o de licencia reglamentaria.'],
             ['nombre' => 'Obras locativas',          'descripcion' => 'La sede requiere adecuaciones físicas que impiden el normal desarrollo de las clases.'],
             ['nombre' => 'Fuerza mayor',             'descripcion' => 'Eventos imprevistos e irresistibles (desastres naturales, emergencias sanitarias, orden público, etc.).'],
-            ['nombre' => 'Suspensión administrativa','descripcion' => 'Decisión administrativa interna que requiere pausar el ciclo temporalmente.'],
+            ['nombre' => 'Suspensión administrativa', 'descripcion' => 'Decisión administrativa interna que requiere pausar el ciclo temporalmente.'],
         ];
 
         foreach ($tipos as $tipo) {

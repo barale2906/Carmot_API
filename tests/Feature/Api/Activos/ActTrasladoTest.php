@@ -19,10 +19,15 @@ class ActTrasladoTest extends TestCase
     use RefreshDatabase;
 
     private User $origen;
+
     private User $destino;
+
     private Sede $sedeOrigen;
+
     private Sede $sedeDestino;
+
     private Area $bodega;
+
     private ActActivo $activo;
 
     protected function setUp(): void
@@ -34,7 +39,7 @@ class ActTrasladoTest extends TestCase
             Permission::create(['name' => $permiso, 'descripcion' => $permiso]);
         }
 
-        $this->sedeOrigen  = Sede::factory()->create();
+        $this->sedeOrigen = Sede::factory()->create();
         $this->sedeDestino = Sede::factory()->create();
         $this->bodega = Area::factory()->create(['nombre' => 'Bodega', 'status' => 1]);
         $this->bodega->sedes()->attach($this->sedeDestino->id);
@@ -56,8 +61,8 @@ class ActTrasladoTest extends TestCase
         $this->actingAs($this->origen)->postJson(route('act-activos.trasladar', $this->activo), array_merge([
             'sede_id' => $this->sedeDestino->id,
             'area_id' => $this->bodega->id,
-            'fecha'   => now()->subDays(2)->toDateString(),
-            'motivo'  => 'Se necesita en la sede de destino',
+            'fecha' => now()->subDays(2)->toDateString(),
+            'motivo' => 'Se necesita en la sede de destino',
         ], $overrides))->assertOk();
 
         return $this->activo->trasladoPendiente()->firstOrFail();
@@ -100,7 +105,7 @@ class ActTrasladoTest extends TestCase
         $traslado = $this->enviar(['responsable_id' => $profesor->id]);
 
         $this->actingAs($this->destino)->postJson(route('act-traslados.recibir', $traslado), [
-            'fecha_recepcion'         => now()->toDateString(),
+            'fecha_recepcion' => now()->toDateString(),
             'observaciones_recepcion' => 'Llegó con la careta rayada',
         ])->assertOk()
             ->assertJsonPath('data.estado_traslado', 'recibido')

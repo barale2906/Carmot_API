@@ -8,8 +8,6 @@ return new class extends Migration
 {
     /**
      * Crea la tabla inv_pedido_items — líneas de producto de un pedido de inventario.
-     *
-     * @return void
      */
     public function up(): void
     {
@@ -37,9 +35,6 @@ return new class extends Migration
         });
     }
 
-    /**
-     * @return void
-     */
     public function down(): void
     {
         Schema::dropIfExists('inv_pedido_items');

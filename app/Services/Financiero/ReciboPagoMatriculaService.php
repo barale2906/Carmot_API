@@ -27,7 +27,7 @@ class ReciboPagoMatriculaService
      * Genera el ReciboPago de la cuota 0 para una matrícula recién creada.
      * Debe llamarse tras CarteraGeneradorService::generarParaMatricula().
      *
-     * @param  Matricula $matricula  debe tener lpPrecioProducto cargado
+     * @param  Matricula  $matricula  debe tener lpPrecioProducto cargado
      */
     public function generarParaMatricula(Matricula $matricula): void
     {
@@ -47,17 +47,17 @@ class ReciboPagoMatriculaService
         DB::transaction(function () use ($matricula, $lp, $cartera, $sedeId) {
             // Crear el ReciboPago
             $recibo = ReciboPago::create([
-                'origen'            => ReciboPago::ORIGEN_ACADEMICO,
-                'matricula_id'      => $matricula->id,
-                'cartera_id'        => $cartera->id,
-                'sede_id'           => $sedeId,
-                'estudiante_id'     => $matricula->estudiante_id,
-                'cajero_id'         => $matricula->matriculado_por_id,
-                'fecha_recibo'      => $matricula->fecha_matricula,
+                'origen' => ReciboPago::ORIGEN_ACADEMICO,
+                'matricula_id' => $matricula->id,
+                'cartera_id' => $cartera->id,
+                'sede_id' => $sedeId,
+                'estudiante_id' => $matricula->estudiante_id,
+                'cajero_id' => $matricula->matriculado_por_id,
+                'fecha_recibo' => $matricula->fecha_matricula,
                 'fecha_transaccion' => now(),
-                'valor_total'       => $cartera->valor,
-                'descuento_total'   => 0,
-                'status'            => ReciboPago::STATUS_CREADO,
+                'valor_total' => $cartera->valor,
+                'descuento_total' => 0,
+                'status' => ReciboPago::STATUS_CREADO,
             ]);
 
             // Vincular la lista de precios al recibo
@@ -79,15 +79,15 @@ class ReciboPagoMatriculaService
 
             if ($concepto) {
                 $recibo->conceptosPago()->attach($concepto->id, [
-                    'tipo'           => $concepto->tipo,
-                    'valor'          => $valorCartera,
-                    'cantidad'       => 1,
-                    'unitario'       => $valorCartera,
-                    'subtotal'       => $valorCartera,
-                    'id_relacional'  => $cartera->id,
-                    'observaciones'  => "Auto-generado al matricular — cuota {$cartera->numero_cuota}",
+                    'tipo' => $concepto->tipo,
+                    'valor' => $valorCartera,
+                    'cantidad' => 1,
+                    'unitario' => $valorCartera,
+                    'subtotal' => $valorCartera,
+                    'id_relacional' => $cartera->id,
+                    'observaciones' => "Auto-generado al matricular — cuota {$cartera->numero_cuota}",
                     'status_cartera' => $cartera->status,
-                    'saldo_cartera'  => (float) $cartera->saldo,
+                    'saldo_cartera' => (float) $cartera->saldo,
                 ]);
             }
         });

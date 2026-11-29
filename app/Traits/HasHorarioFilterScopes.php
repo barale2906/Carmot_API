@@ -7,30 +7,30 @@ trait HasHorarioFilterScopes
     /**
      * Scope para filtrar por búsqueda general.
      *
-     * @param \Illuminate\Database\Eloquent\Builder $query
-     * @param string $search
+     * @param  \Illuminate\Database\Eloquent\Builder  $query
+     * @param  string  $search
      * @return \Illuminate\Database\Eloquent\Builder
      */
     public function scopeSearch($query, $search)
     {
         return $query->where(function ($q) use ($search) {
-            $q->where('dia', 'like', '%' . $search . '%')
-              ->orWhere('grupo_nombre', 'like', '%' . $search . '%')
-              ->orWhereHas('sede', function ($sedeQuery) use ($search) {
-                  $sedeQuery->where('nombre', 'like', '%' . $search . '%')
-                           ->orWhere('direccion', 'like', '%' . $search . '%');
-              })
-              ->orWhereHas('area', function ($areaQuery) use ($search) {
-                  $areaQuery->where('nombre', 'like', '%' . $search . '%');
-              });
+            $q->where('dia', 'like', '%'.$search.'%')
+                ->orWhere('grupo_nombre', 'like', '%'.$search.'%')
+                ->orWhereHas('sede', function ($sedeQuery) use ($search) {
+                    $sedeQuery->where('nombre', 'like', '%'.$search.'%')
+                        ->orWhere('direccion', 'like', '%'.$search.'%');
+                })
+                ->orWhereHas('area', function ($areaQuery) use ($search) {
+                    $areaQuery->where('nombre', 'like', '%'.$search.'%');
+                });
         });
     }
 
     /**
      * Scope para filtrar por sede.
      *
-     * @param \Illuminate\Database\Eloquent\Builder $query
-     * @param int $sedeId
+     * @param  \Illuminate\Database\Eloquent\Builder  $query
+     * @param  int  $sedeId
      * @return \Illuminate\Database\Eloquent\Builder
      */
     public function scopeBySede($query, $sedeId)
@@ -41,8 +41,8 @@ trait HasHorarioFilterScopes
     /**
      * Scope para filtrar por área.
      *
-     * @param \Illuminate\Database\Eloquent\Builder $query
-     * @param int $areaId
+     * @param  \Illuminate\Database\Eloquent\Builder  $query
+     * @param  int  $areaId
      * @return \Illuminate\Database\Eloquent\Builder
      */
     public function scopeByArea($query, $areaId)
@@ -53,8 +53,8 @@ trait HasHorarioFilterScopes
     /**
      * Scope para filtrar por día.
      *
-     * @param \Illuminate\Database\Eloquent\Builder $query
-     * @param string $dia
+     * @param  \Illuminate\Database\Eloquent\Builder  $query
+     * @param  string  $dia
      * @return \Illuminate\Database\Eloquent\Builder
      */
     public function scopeByDia($query, $dia)
@@ -65,8 +65,8 @@ trait HasHorarioFilterScopes
     /**
      * Scope para filtrar por tipo de horario.
      *
-     * @param \Illuminate\Database\Eloquent\Builder $query
-     * @param bool $tipo
+     * @param  \Illuminate\Database\Eloquent\Builder  $query
+     * @param  bool  $tipo
      * @return \Illuminate\Database\Eloquent\Builder
      */
     public function scopeByTipo($query, $tipo)
@@ -77,8 +77,8 @@ trait HasHorarioFilterScopes
     /**
      * Scope para filtrar por período.
      *
-     * @param \Illuminate\Database\Eloquent\Builder $query
-     * @param bool $periodo
+     * @param  \Illuminate\Database\Eloquent\Builder  $query
+     * @param  bool  $periodo
      * @return \Illuminate\Database\Eloquent\Builder
      */
     public function scopeByPeriodo($query, $periodo)
@@ -89,8 +89,8 @@ trait HasHorarioFilterScopes
     /**
      * Scope para filtrar por status.
      *
-     * @param \Illuminate\Database\Eloquent\Builder $query
-     * @param int $status
+     * @param  \Illuminate\Database\Eloquent\Builder  $query
+     * @param  int  $status
      * @return \Illuminate\Database\Eloquent\Builder
      */
     public function scopeByStatus($query, $status)
@@ -101,8 +101,8 @@ trait HasHorarioFilterScopes
     /**
      * Scope para filtrar por grupo.
      *
-     * @param \Illuminate\Database\Eloquent\Builder $query
-     * @param int $grupoId
+     * @param  \Illuminate\Database\Eloquent\Builder  $query
+     * @param  int  $grupoId
      * @return \Illuminate\Database\Eloquent\Builder
      */
     public function scopeByGrupo($query, $grupoId)
@@ -113,21 +113,21 @@ trait HasHorarioFilterScopes
     /**
      * Scope para filtrar por nombre de grupo.
      *
-     * @param \Illuminate\Database\Eloquent\Builder $query
-     * @param string $grupoNombre
+     * @param  \Illuminate\Database\Eloquent\Builder  $query
+     * @param  string  $grupoNombre
      * @return \Illuminate\Database\Eloquent\Builder
      */
     public function scopeByGrupoNombre($query, $grupoNombre)
     {
-        return $query->where('grupo_nombre', 'like', '%' . $grupoNombre . '%');
+        return $query->where('grupo_nombre', 'like', '%'.$grupoNombre.'%');
     }
 
     /**
      * Scope para filtrar por rango de hora.
      *
-     * @param \Illuminate\Database\Eloquent\Builder $query
-     * @param string $horaInicio
-     * @param string $horaFin
+     * @param  \Illuminate\Database\Eloquent\Builder  $query
+     * @param  string  $horaInicio
+     * @param  string  $horaFin
      * @return \Illuminate\Database\Eloquent\Builder
      */
     public function scopeByRangoHora($query, $horaInicio, $horaFin = null)
@@ -142,8 +142,7 @@ trait HasHorarioFilterScopes
     /**
      * Scope para aplicar múltiples filtros de manera dinámica.
      *
-     * @param \Illuminate\Database\Eloquent\Builder $query
-     * @param array $filters
+     * @param  \Illuminate\Database\Eloquent\Builder  $query
      * @return \Illuminate\Database\Eloquent\Builder
      */
     public function scopeWithFilters($query, array $filters)

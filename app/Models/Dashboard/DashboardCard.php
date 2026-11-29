@@ -24,7 +24,6 @@ use Illuminate\Database\Eloquent\SoftDeletes;
  * @property int $x_position Posición horizontal en el grid
  * @property int $y_position Posición vertical en el grid
  * @property string|null $period_type Tipo de periodo (daily, weekly, monthly, yearly)
- *
  * @property string|null $chart_type Tipo de gráfico (bar, pie, line, area, scatter)
  * @property array|null $chart_parameters Parámetros específicos del gráfico
  * @property array|null $chart_schema JSON con esquema del gráfico para ECharts
@@ -34,7 +33,6 @@ use Illuminate\Database\Eloquent\SoftDeletes;
  * @property \Carbon\Carbon $created_at Fecha de creación
  * @property \Carbon\Carbon $updated_at Fecha de última actualización
  * @property \Carbon\Carbon|null $deleted_at Fecha de eliminación (soft delete)
- *
  * @property-read \App\Models\Dashboard\Dashboard $dashboard Dashboard al que pertenece
  * @property-read \App\Models\Dashboard\Kpi $kpi KPI que muestra esta tarjeta
  */
@@ -50,7 +48,7 @@ class DashboardCard extends Model
     protected $fillable = [
         'dashboard_id', 'kpi_id', 'title', 'background_color', 'text_color',
         'width', 'height', 'x_position', 'y_position', 'period_type',
-        'order', 'chart_type', 'chart_parameters', 'chart_schema', 'group_by', 'filters'
+        'order', 'chart_type', 'chart_parameters', 'chart_schema', 'group_by', 'filters',
     ];
 
     /**
@@ -67,8 +65,6 @@ class DashboardCard extends Model
     /**
      * Relación con Dashboard (muchos a uno).
      * Una tarjeta pertenece a un dashboard.
-     *
-     * @return BelongsTo
      */
     public function dashboard(): BelongsTo
     {
@@ -78,8 +74,6 @@ class DashboardCard extends Model
     /**
      * Relación con Kpi (muchos a uno).
      * Una tarjeta muestra un KPI específico.
-     *
-     * @return BelongsTo
      */
     public function kpi(): BelongsTo
     {
@@ -93,7 +87,7 @@ class DashboardCard extends Model
      */
     public function hasChartConfiguration(): bool
     {
-        return !empty($this->chart_type) && !empty($this->group_by);
+        return ! empty($this->chart_type) && ! empty($this->group_by);
     }
 
     /**
@@ -123,7 +117,7 @@ class DashboardCard extends Model
      */
     public function hasFilters(): bool
     {
-        return !empty($this->filters);
+        return ! empty($this->filters);
     }
 
     /**
@@ -154,13 +148,12 @@ class DashboardCard extends Model
     public function hasValidChartType(): bool
     {
         $validTypes = ['bar', 'pie', 'line', 'area', 'scatter'];
+
         return in_array($this->chart_type, $validTypes);
     }
 
     /**
      * Obtiene el esquema del gráfico con valores por defecto.
-     *
-     * @return array
      */
     public function getChartSchema(): array
     {
@@ -174,13 +167,11 @@ class DashboardCard extends Model
      */
     public function hasChartSchema(): bool
     {
-        return !empty($this->chart_schema);
+        return ! empty($this->chart_schema);
     }
 
     /**
      * Obtiene el título de la tarjeta o el nombre del KPI como fallback.
-     *
-     * @return string
      */
     public function getDisplayTitle(): string
     {
@@ -189,8 +180,6 @@ class DashboardCard extends Model
 
     /**
      * Obtiene el color de fondo con valor por defecto.
-     *
-     * @return string
      */
     public function getBackgroundColor(): string
     {
@@ -199,8 +188,6 @@ class DashboardCard extends Model
 
     /**
      * Obtiene el color del texto con valor por defecto.
-     *
-     * @return string
      */
     public function getTextColor(): string
     {

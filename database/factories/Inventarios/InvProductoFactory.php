@@ -16,15 +16,15 @@ class InvProductoFactory extends Factory
     public function definition(): array
     {
         return [
-            'codigo'            => strtoupper($this->faker->unique()->bothify('PROD-####')),
-            'nombre'            => $this->faker->words(3, true),
-            'descripcion'       => $this->faker->optional()->sentence(),
-            'tipo'              => 'simple',
-            'imagen'            => null,
-            'categoria_id'      => InvCategoria::factory(),
-            'unidad_medida_id'  => InvUnidadMedida::factory(),
+            'codigo' => strtoupper($this->faker->unique()->bothify('PROD-####')),
+            'nombre' => $this->faker->words(3, true),
+            'descripcion' => $this->faker->optional()->sentence(),
+            'tipo' => 'simple',
+            'imagen' => null,
+            'categoria_id' => InvCategoria::factory(),
+            'unidad_medida_id' => InvUnidadMedida::factory(),
             'producto_padre_id' => null,
-            'status'            => 1,
+            'status' => 1,
         ];
     }
 

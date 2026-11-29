@@ -10,7 +10,6 @@ use App\Models\Academico\TipoAplazamiento;
 use App\Models\Configuracion\Sede;
 use App\Models\Financiero\Cartera\Cartera;
 use App\Models\User;
-use Carbon\Carbon;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Spatie\Permission\Models\Permission;
 use Spatie\Permission\Models\Role;
@@ -21,8 +20,11 @@ class AplazamientoCicloTest extends TestCase
     use RefreshDatabase;
 
     private User $usuario;
+
     private User $superusuario;
+
     private TipoAplazamiento $tipo;
+
     private Ciclo $ciclo;
 
     protected function setUp(): void
@@ -33,7 +35,7 @@ class AplazamientoCicloTest extends TestCase
 
         Permission::create(['name' => 'aca_aplazamientos',        'descripcion' => 'ver aplazamientos']);
         Permission::create(['name' => 'aca_aplazamientoCrear',    'descripcion' => 'crear aplazamiento']);
-        Permission::create(['name' => 'aca_aplazamientoInactivar','descripcion' => 'revertir aplazamiento']);
+        Permission::create(['name' => 'aca_aplazamientoInactivar', 'descripcion' => 'revertir aplazamiento']);
 
         $this->usuario = User::factory()->create();
         $this->usuario->givePermissionTo(['aca_aplazamientos', 'aca_aplazamientoCrear', 'aca_aplazamientoInactivar']);
@@ -46,10 +48,10 @@ class AplazamientoCicloTest extends TestCase
 
         // Ciclo por iniciar, sin fecha_fin_automatica para simplicidad
         $this->ciclo = Ciclo::factory()->create([
-            'fecha_inicio'        => now()->addDays(10)->format('Y-m-d'),
-            'fecha_fin'           => now()->addDays(90)->format('Y-m-d'),
+            'fecha_inicio' => now()->addDays(10)->format('Y-m-d'),
+            'fecha_fin' => now()->addDays(90)->format('Y-m-d'),
             'fecha_fin_automatica' => false,
-            'status'              => 1,
+            'status' => 1,
         ]);
     }
 
@@ -64,7 +66,7 @@ class AplazamientoCicloTest extends TestCase
 
         $response = $this->actingAs($this->usuario)
             ->postJson(route('ciclos.aplazar', $this->ciclo), [
-                'tipo_aplazamiento_id'   => $this->tipo->id,
+                'tipo_aplazamiento_id' => $this->tipo->id,
                 'fecha_reinicio_probable' => $fechaReinicio,
             ]);
 
@@ -78,11 +80,11 @@ class AplazamientoCicloTest extends TestCase
     public function aplazar_tambien_mueve_fecha_fin_cuando_es_manual(): void
     {
         $fechaFinOriginal = $this->ciclo->fecha_fin->copy();
-        $fechaReinicio    = now()->addDays(25)->format('Y-m-d'); // 15 días después del inicio
+        $fechaReinicio = now()->addDays(25)->format('Y-m-d'); // 15 días después del inicio
 
         $this->actingAs($this->usuario)
             ->postJson(route('ciclos.aplazar', $this->ciclo), [
-                'tipo_aplazamiento_id'   => $this->tipo->id,
+                'tipo_aplazamiento_id' => $this->tipo->id,
                 'fecha_reinicio_probable' => $fechaReinicio,
             ]);
 
@@ -102,15 +104,15 @@ class AplazamientoCicloTest extends TestCase
 
         $this->actingAs($this->usuario)
             ->postJson(route('ciclos.aplazar', $this->ciclo), [
-                'tipo_aplazamiento_id'   => $this->tipo->id,
+                'tipo_aplazamiento_id' => $this->tipo->id,
                 'fecha_reinicio_probable' => $fechaReinicio,
             ]);
 
         $this->assertDatabaseHas('aplazamientos', [
-            'ciclo_id'               => $this->ciclo->id,
-            'tipo_aplazamiento_id'   => $this->tipo->id,
+            'ciclo_id' => $this->ciclo->id,
+            'tipo_aplazamiento_id' => $this->tipo->id,
             'fecha_reinicio_probable' => $fechaReinicio,
-            'estado'                 => 0, // Pendiente
+            'estado' => 0, // Pendiente
         ]);
     }
 
@@ -118,28 +120,28 @@ class AplazamientoCicloTest extends TestCase
     public function aplazar_mueve_clases_programadas_y_deja_dictadas_intactas(): void
     {
         $claseProgramada = AsistenciaClaseProgramada::factory()->create([
-            'ciclo_id'    => $this->ciclo->id,
-            'grupo_id'    => \App\Models\Academico\Grupo::factory()->create()->id,
+            'ciclo_id' => $this->ciclo->id,
+            'grupo_id' => \App\Models\Academico\Grupo::factory()->create()->id,
             'fecha_clase' => now()->addDays(20)->format('Y-m-d'),
-            'estado'      => 'programada',
+            'estado' => 'programada',
             'creado_por_id' => $this->usuario->id,
         ]);
 
         $claseDictada = AsistenciaClaseProgramada::factory()->create([
-            'ciclo_id'    => $this->ciclo->id,
-            'grupo_id'    => \App\Models\Academico\Grupo::factory()->create()->id,
+            'ciclo_id' => $this->ciclo->id,
+            'grupo_id' => \App\Models\Academico\Grupo::factory()->create()->id,
             'fecha_clase' => now()->addDays(20)->format('Y-m-d'),
-            'estado'      => 'dictada',
+            'estado' => 'dictada',
             'creado_por_id' => $this->usuario->id,
         ]);
 
         $fechaProgramadaOriginal = $claseProgramada->fecha_clase->copy();
-        $fechaDictadaOriginal    = $claseDictada->fecha_clase->copy();
+        $fechaDictadaOriginal = $claseDictada->fecha_clase->copy();
 
         // Aplazar 15 días (inicio + 10 → reinicio + 25 = +15 días)
         $this->actingAs($this->usuario)
             ->postJson(route('ciclos.aplazar', $this->ciclo), [
-                'tipo_aplazamiento_id'   => $this->tipo->id,
+                'tipo_aplazamiento_id' => $this->tipo->id,
                 'fecha_reinicio_probable' => now()->addDays(25)->format('Y-m-d'),
             ]);
 
@@ -168,9 +170,9 @@ class AplazamientoCicloTest extends TestCase
 
         $this->actingAs($this->usuario)
             ->postJson(route('ciclos.aplazar', $this->ciclo), [
-                'tipo_aplazamiento_id'   => $this->tipo->id,
+                'tipo_aplazamiento_id' => $this->tipo->id,
                 'fecha_reinicio_probable' => now()->addDays(25)->format('Y-m-d'),
-                'mover_cartera'           => true,
+                'mover_cartera' => true,
             ]);
 
         $cartera->refresh();
@@ -193,9 +195,9 @@ class AplazamientoCicloTest extends TestCase
 
         $this->actingAs($this->usuario)
             ->postJson(route('ciclos.aplazar', $this->ciclo), [
-                'tipo_aplazamiento_id'   => $this->tipo->id,
+                'tipo_aplazamiento_id' => $this->tipo->id,
                 'fecha_reinicio_probable' => now()->addDays(25)->format('Y-m-d'),
-                'mover_cartera'           => true,
+                'mover_cartera' => true,
             ]);
 
         $cartera->refresh();
@@ -210,9 +212,9 @@ class AplazamientoCicloTest extends TestCase
 
         $this->actingAs($this->usuario)
             ->postJson(route('ciclos.aplazar', $this->ciclo), [
-                'tipo_aplazamiento_id'   => $this->tipo->id,
+                'tipo_aplazamiento_id' => $this->tipo->id,
                 'fecha_reinicio_probable' => now()->addDays(25)->format('Y-m-d'),
-                'mover_cartera'           => false,
+                'mover_cartera' => false,
             ]);
 
         $cartera->refresh();
@@ -224,12 +226,12 @@ class AplazamientoCicloTest extends TestCase
     {
         $cicloSinFecha = Ciclo::factory()->create([
             'fecha_inicio' => null,
-            'status'       => 1,
+            'status' => 1,
         ]);
 
         $response = $this->actingAs($this->usuario)
             ->postJson(route('ciclos.aplazar', $cicloSinFecha), [
-                'tipo_aplazamiento_id'   => $this->tipo->id,
+                'tipo_aplazamiento_id' => $this->tipo->id,
                 'fecha_reinicio_probable' => now()->addDays(10)->format('Y-m-d'),
             ]);
 
@@ -243,14 +245,14 @@ class AplazamientoCicloTest extends TestCase
         // Primer aplazamiento
         $this->actingAs($this->usuario)
             ->postJson(route('ciclos.aplazar', $this->ciclo), [
-                'tipo_aplazamiento_id'   => $this->tipo->id,
+                'tipo_aplazamiento_id' => $this->tipo->id,
                 'fecha_reinicio_probable' => now()->addDays(25)->format('Y-m-d'),
             ]);
 
         // Segundo intento sobre el mismo ciclo
         $response = $this->actingAs($this->usuario)
             ->postJson(route('ciclos.aplazar', $this->ciclo), [
-                'tipo_aplazamiento_id'   => $this->tipo->id,
+                'tipo_aplazamiento_id' => $this->tipo->id,
                 'fecha_reinicio_probable' => now()->addDays(40)->format('Y-m-d'),
             ]);
 
@@ -263,7 +265,7 @@ class AplazamientoCicloTest extends TestCase
     {
         $response = $this->actingAs($this->usuario)
             ->postJson(route('ciclos.aplazar', $this->ciclo), [
-                'tipo_aplazamiento_id'   => $this->tipo->id,
+                'tipo_aplazamiento_id' => $this->tipo->id,
                 'fecha_reinicio_probable' => now()->addDays(5)->format('Y-m-d'), // antes del inicio
             ]);
 
@@ -353,7 +355,7 @@ class AplazamientoCicloTest extends TestCase
     public function ampliar_mueve_fechas_del_ciclo(): void
     {
         $aplazamiento = $this->crearAplazamientoPendiente(diasReinicio: 25);
-        $nuevaFecha   = now()->addDays(40)->format('Y-m-d');
+        $nuevaFecha = now()->addDays(40)->format('Y-m-d');
 
         $this->actingAs($this->usuario)
             ->postJson(route('aplazamientos.ampliar', $aplazamiento), [
@@ -386,7 +388,7 @@ class AplazamientoCicloTest extends TestCase
     /** @test */
     public function interrumpir_ajusta_fechas_hacia_atras(): void
     {
-        $aplazamiento   = $this->crearAplazamientoPendiente(diasReinicio: 25);
+        $aplazamiento = $this->crearAplazamientoPendiente(diasReinicio: 25);
         $fechaFinActual = $this->ciclo->refresh()->fecha_fin->copy();
 
         // Ciclo reinicia en +20 días (5 días antes de la fecha probable +25)
@@ -451,7 +453,7 @@ class AplazamientoCicloTest extends TestCase
     public function revertir_restaura_fecha_inicio_original(): void
     {
         $fechaInicioOriginal = $this->ciclo->fecha_inicio->copy();
-        $aplazamiento        = $this->crearAplazamientoPendiente(diasReinicio: 25);
+        $aplazamiento = $this->crearAplazamientoPendiente(diasReinicio: 25);
 
         $response = $this->actingAs($this->superusuario)
             ->postJson(route('aplazamientos.revertir', $aplazamiento));
@@ -470,7 +472,7 @@ class AplazamientoCicloTest extends TestCase
     public function revertir_restaura_cartera_con_nota(): void
     {
         [$matricula, $cartera] = $this->crearMatriculaConCartera();
-        $fechaVencOriginal     = $cartera->fecha_vencimiento->copy();
+        $fechaVencOriginal = $cartera->fecha_vencimiento->copy();
 
         // Aplazar con cartera
         $aplazamiento = $this->crearAplazamientoPendiente(diasReinicio: 25, moverCartera: true);
@@ -525,7 +527,7 @@ class AplazamientoCicloTest extends TestCase
 
         $this->actingAs($sinPermiso)
             ->postJson(route('ciclos.aplazar', $this->ciclo), [
-                'tipo_aplazamiento_id'   => $this->tipo->id,
+                'tipo_aplazamiento_id' => $this->tipo->id,
                 'fecha_reinicio_probable' => now()->addDays(25)->format('Y-m-d'),
             ])
             ->assertForbidden();
@@ -542,9 +544,9 @@ class AplazamientoCicloTest extends TestCase
     {
         $this->actingAs($this->usuario)
             ->postJson(route('ciclos.aplazar', $this->ciclo), [
-                'tipo_aplazamiento_id'   => $this->tipo->id,
+                'tipo_aplazamiento_id' => $this->tipo->id,
                 'fecha_reinicio_probable' => now()->addDays($diasReinicio)->format('Y-m-d'),
-                'mover_cartera'           => $moverCartera,
+                'mover_cartera' => $moverCartera,
             ]);
 
         return Aplazamiento::where('ciclo_id', $this->ciclo->id)->latest()->first();
@@ -555,26 +557,26 @@ class AplazamientoCicloTest extends TestCase
      *
      * @return array{0: Matricula, 1: Cartera}
      */
-    private function crearMatriculaConCartera(int $status = null): array
+    private function crearMatriculaConCartera(?int $status = null): array
     {
-        $status     = $status ?? Cartera::getStatusKey('Activa');
+        $status = $status ?? Cartera::getStatusKey('Activa');
         $estudiante = User::factory()->create();
-        $sede       = Sede::factory()->create();
+        $sede = Sede::factory()->create();
 
         $matricula = Matricula::factory()->create([
-            'ciclo_id'           => $this->ciclo->id,
-            'estudiante_id'      => $estudiante->id,
-            'sede_id'            => $sede->id,
-            'status'             => 0, // Inactiva para no disparar contadores
+            'ciclo_id' => $this->ciclo->id,
+            'estudiante_id' => $estudiante->id,
+            'sede_id' => $sede->id,
+            'status' => 0, // Inactiva para no disparar contadores
         ]);
 
         $cartera = Cartera::factory()->create([
-            'matricula_id'      => $matricula->id,
-            'sede_id'           => $sede->id,
-            'estudiante_id'     => $estudiante->id,
+            'matricula_id' => $matricula->id,
+            'sede_id' => $sede->id,
+            'estudiante_id' => $estudiante->id,
             'fecha_vencimiento' => now()->addDays(60)->format('Y-m-d'),
-            'status'            => $status,
-            'observaciones'     => null,
+            'status' => $status,
+            'observaciones' => null,
         ]);
 
         return [$matricula, $cartera];

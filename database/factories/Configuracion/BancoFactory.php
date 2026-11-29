@@ -15,7 +15,7 @@ class BancoFactory extends Factory
     public function definition(): array
     {
         return [
-            'nombre' => fake()->unique()->company() . ' Bank',
+            'nombre' => fake()->unique()->company().' Bank',
             'codigo' => fake()->optional()->numerify('###-#####'),
             'status' => 1,
         ];

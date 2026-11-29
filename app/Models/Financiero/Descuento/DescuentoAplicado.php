@@ -34,7 +34,6 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
  * @property string|null $observaciones Observaciones adicionales
  * @property \Carbon\Carbon $created_at Fecha de creación
  * @property \Carbon\Carbon $updated_at Fecha de última actualización
- *
  * @property-read \App\Models\Financiero\Descuento\Descuento $descuento Descuento que se aplicó
  * @property-read \App\Models\Financiero\Lp\LpProducto|null $producto Producto relacionado
  * @property-read \App\Models\Financiero\Lp\LpListaPrecio|null $listaPrecio Lista de precios relacionada
@@ -42,7 +41,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
  */
 class DescuentoAplicado extends Model
 {
-    use HasFactory, HasFilterScopes, HasGenericScopes, HasSortingScopes, HasRelationScopes;
+    use HasFactory, HasFilterScopes, HasGenericScopes, HasRelationScopes, HasSortingScopes;
 
     /**
      * Nombre de la tabla asociada al modelo.
@@ -74,8 +73,6 @@ class DescuentoAplicado extends Model
     /**
      * Relación con Descuento (muchos a uno).
      * Un registro de descuento aplicado pertenece a un descuento.
-     *
-     * @return BelongsTo
      */
     public function descuento(): BelongsTo
     {
@@ -85,8 +82,6 @@ class DescuentoAplicado extends Model
     /**
      * Relación con LpProducto (muchos a uno).
      * Un registro de descuento aplicado puede estar relacionado con un producto.
-     *
-     * @return BelongsTo
      */
     public function producto(): BelongsTo
     {
@@ -96,8 +91,6 @@ class DescuentoAplicado extends Model
     /**
      * Relación con LpListaPrecio (muchos a uno).
      * Un registro de descuento aplicado puede estar relacionado con una lista de precios.
-     *
-     * @return BelongsTo
      */
     public function listaPrecio(): BelongsTo
     {
@@ -107,8 +100,6 @@ class DescuentoAplicado extends Model
     /**
      * Relación con Sede (muchos a uno).
      * Un registro de descuento aplicado puede estar relacionado con una sede.
-     *
-     * @return BelongsTo
      */
     public function sede(): BelongsTo
     {
@@ -133,7 +124,7 @@ class DescuentoAplicado extends Model
             'lista_precio_id',
             'sede_id',
             'created_at',
-            'updated_at'
+            'updated_at',
         ];
     }
 
@@ -150,7 +141,7 @@ class DescuentoAplicado extends Model
             'listaPrecio',
             'sede',
             'producto.tipoProducto',
-            'descuento.listasPrecios'
+            'descuento.listasPrecios',
         ];
     }
 
@@ -184,4 +175,3 @@ class DescuentoAplicado extends Model
         return \Database\Factories\Financiero\Descuento\DescuentoAplicadoFactory::new();
     }
 }
-

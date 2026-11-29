@@ -38,8 +38,8 @@ trait HasCarteraStatus
      * Devuelve el entero correspondiente a un nombre de estado.
      * Úsalo en lugar de hardcodear un integer: Cartera::getStatusKey('Activa').
      *
-     * @param  string   $nombre  Nombre del estado (sensible a mayúsculas)
-     * @return int|null          null si el nombre no existe en el mapa
+     * @param  string  $nombre  Nombre del estado (sensible a mayúsculas)
+     * @return int|null null si el nombre no existe en el mapa
      */
     public static function getStatusKey(string $nombre): ?int
     {
@@ -50,9 +50,6 @@ trait HasCarteraStatus
 
     /**
      * Devuelve la etiqueta legible del estado dado.
-     *
-     * @param  int|null $status
-     * @return string
      */
     public static function getStatusText(?int $status): string
     {
@@ -92,7 +89,7 @@ trait HasCarteraStatus
 
         return [
             'status.integer' => 'El estado debe ser un número entero.',
-            'status.in'      => 'El estado debe ser uno de los valores válidos: '.implode(', ', $lista).'.',
+            'status.in' => 'El estado debe ser uno de los valores válidos: '.implode(', ', $lista).'.',
         ];
     }
 
@@ -133,7 +130,7 @@ trait HasCarteraStatus
     /**
      * Cuotas con saldo pendiente (Activas o Abonadas).
      *
-     * @param \Illuminate\Database\Eloquent\Builder $query
+     * @param  \Illuminate\Database\Eloquent\Builder  $query
      */
     public function scopePendientes($query)
     {
@@ -148,7 +145,7 @@ trait HasCarteraStatus
      * (Activas, Abonadas y Cerradas). Las anuladas y las reestructuradas en un acuerdo no suman,
      * porque su valor ya no se espera cobrar (las del acuerdo se reemplazan por cuotas nuevas).
      *
-     * @param \Illuminate\Database\Eloquent\Builder $query
+     * @param  \Illuminate\Database\Eloquent\Builder  $query
      */
     public function scopeVigentes($query)
     {
@@ -159,7 +156,7 @@ trait HasCarteraStatus
      * Ordena primero lo que se debe (Activas y Abonadas), luego lo ya pagado (Cerradas) y al final
      * lo que no se cobra (Anuladas y En Acuerdo); dentro de cada grupo, por número de cuota.
      *
-     * @param \Illuminate\Database\Eloquent\Builder $query
+     * @param  \Illuminate\Database\Eloquent\Builder  $query
      */
     public function scopeOrdenadoPorCobro($query)
     {
@@ -184,8 +181,8 @@ trait HasCarteraStatus
     /**
      * Cuotas vencidas con saldo pendiente.
      *
-     * @param \Illuminate\Database\Eloquent\Builder $query
-     * @param \Carbon\Carbon|string|null            $fecha  referencia (default: hoy)
+     * @param  \Illuminate\Database\Eloquent\Builder  $query
+     * @param  \Carbon\Carbon|string|null  $fecha  referencia (default: hoy)
      */
     public function scopeVencidas($query, $fecha = null)
     {
@@ -197,8 +194,8 @@ trait HasCarteraStatus
     /**
      * Cuotas próximas a vencer (pendientes, fecha_vencimiento >= hoy).
      *
-     * @param \Illuminate\Database\Eloquent\Builder $query
-     * @param \Carbon\Carbon|string|null            $fecha  referencia (default: hoy)
+     * @param  \Illuminate\Database\Eloquent\Builder  $query
+     * @param  \Carbon\Carbon|string|null  $fecha  referencia (default: hoy)
      */
     public function scopeProximas($query, $fecha = null)
     {

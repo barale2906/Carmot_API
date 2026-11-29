@@ -27,13 +27,21 @@ class RegistroAcademicoPermisosTest extends TestCase
     use RefreshDatabase;
 
     private User $profesor;
+
     private User $otroProfesor;
+
     private User $coordinador;
+
     private User $estudiante;
+
     private User $ajeno;
+
     private Grupo $grupo;
+
     private AsistenciaClaseProgramada $clase;
+
     private EsquemaCalificacion $esquema;
+
     private TipoNotaEsquema $tipoNota;
 
     protected function setUp(): void
@@ -49,18 +57,18 @@ class RegistroAcademicoPermisosTest extends TestCase
         Role::create(['name' => 'coordinador'])->givePermissionTo($permisos);
 
         $sede = Sede::factory()->create();
-        $this->profesor     = $this->usuarioConRol(User::ROL_PROFESOR);
+        $this->profesor = $this->usuarioConRol(User::ROL_PROFESOR);
         $this->otroProfesor = $this->usuarioConRol(User::ROL_PROFESOR);
-        $this->coordinador  = $this->usuarioConRol('coordinador');
+        $this->coordinador = $this->usuarioConRol('coordinador');
         $this->coordinador->sedes()->attach($sede->id);
 
-        $modulo      = Modulo::factory()->create();
+        $modulo = Modulo::factory()->create();
         $this->grupo = Grupo::factory()->create(['sede_id' => $sede->id, 'modulo_id' => $modulo->id, 'profesor_id' => $this->profesor->id]);
-        $ciclo       = Ciclo::factory()->create(['sede_id' => $sede->id]);
+        $ciclo = Ciclo::factory()->create(['sede_id' => $sede->id]);
         $ciclo->grupos()->attach($this->grupo->id, ['orden' => 1]);
 
         $this->estudiante = User::factory()->create();
-        $this->ajeno      = User::factory()->create();
+        $this->ajeno = User::factory()->create();
         Matricula::factory()->create(['estudiante_id' => $this->estudiante->id, 'ciclo_id' => $ciclo->id, 'curso_id' => $ciclo->curso_id, 'sede_id' => $sede->id, 'status' => 1]);
         // Matrícula vigente pero en otro ciclo (sin este grupo)
         Matricula::factory()->create(['estudiante_id' => $this->ajeno->id, 'ciclo_id' => Ciclo::factory()->create()->id, 'status' => 1]);
@@ -69,7 +77,7 @@ class RegistroAcademicoPermisosTest extends TestCase
             'grupo_id' => $this->grupo->id, 'ciclo_id' => $ciclo->id, 'fecha_clase' => today(), 'estado' => 'programada',
         ]);
 
-        $this->esquema  = EsquemaCalificacion::factory()->create(['modulo_id' => $modulo->id, 'grupo_id' => $this->grupo->id, 'profesor_id' => $this->profesor->id]);
+        $this->esquema = EsquemaCalificacion::factory()->create(['modulo_id' => $modulo->id, 'grupo_id' => $this->grupo->id, 'profesor_id' => $this->profesor->id]);
         $this->tipoNota = TipoNotaEsquema::factory()->create(['esquema_calificacion_id' => $this->esquema->id, 'peso' => 100]);
     }
 
@@ -162,7 +170,7 @@ class RegistroAcademicoPermisosTest extends TestCase
     public function otro_profesor_no_programa_ni_modifica_clases_de_un_grupo_ajeno(): void
     {
         $generar = ['grupo_id' => $this->grupo->id, 'ciclo_id' => $this->clase->ciclo_id];
-        $nueva   = $generar + ['fecha_clase' => today()->addDay()->toDateString(), 'hora_inicio' => '08:00:00', 'hora_fin' => '10:00:00', 'duracion_horas' => 2];
+        $nueva = $generar + ['fecha_clase' => today()->addDay()->toDateString(), 'hora_inicio' => '08:00:00', 'hora_fin' => '10:00:00', 'duracion_horas' => 2];
 
         $this->actingAs($this->otroProfesor)->postJson(route('asistencia-clases-programadas.generar-automaticas'), $generar)
             ->assertForbidden();

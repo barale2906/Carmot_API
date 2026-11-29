@@ -20,25 +20,24 @@ class KpiCalculationService
     /**
      * Calcula el valor de un KPI basado en su configuración.
      *
-     * @param Kpi $kpi
-     * @param array $options [
-     *   'start_date' => 'Y-m-d',
-     *   'end_date' => 'Y-m-d',
-     *   'period_type' => 'daily|weekly|monthly|quarterly|yearly',
-     *   'date_field' => 'created_at',
-     *   'filters' => [campo => valor],
-     *   'group_by' => 'campo_para_agrupar',
-     *   'group_limit' => int,
-     *   'chart_schema' => array, // Opcional: esquema del gráfico para sobrescribir
-     *   'ignore_stored_schema' => bool // Si está presente, ignora el chart_schema guardado del KPI
-     *                                   // y genera el chart con los datos nuevos.
-     *                                   // Si NO está presente, usa el chart_schema guardado (por defecto).
-     * ]
+     * @param  array  $options  [
+     *                          'start_date' => 'Y-m-d',
+     *                          'end_date' => 'Y-m-d',
+     *                          'period_type' => 'daily|weekly|monthly|quarterly|yearly',
+     *                          'date_field' => 'created_at',
+     *                          'filters' => [campo => valor],
+     *                          'group_by' => 'campo_para_agrupar',
+     *                          'group_limit' => int,
+     *                          'chart_schema' => array, // Opcional: esquema del gráfico para sobrescribir
+     *                          'ignore_stored_schema' => bool // Si está presente, ignora el chart_schema guardado del KPI
+     *                          // y genera el chart con los datos nuevos.
+     *                          // Si NO está presente, usa el chart_schema guardado (por defecto).
+     *                          ]
      * @return array<string, mixed>
      */
     public function compute(Kpi $kpi, array $options = []): array
     {
-        if (!$kpi->isFullyConfigured()) {
+        if (! $kpi->isFullyConfigured()) {
             throw new \InvalidArgumentException('El KPI no está completamente configurado.');
         }
 
@@ -46,7 +45,7 @@ class KpiCalculationService
         $dateField = $options['date_field'] ?? $kpi->getDateField();
         $filters = $options['filters'] ?? [];
         $groupBy = $options['group_by'] ?? null;
-        $groupLimit = (int)($options['group_limit'] ?? 0);
+        $groupLimit = (int) ($options['group_limit'] ?? 0);
 
         $numerator = $this->aggregate(
             $kpi->getNumeratorModelClass(),
@@ -63,7 +62,7 @@ class KpiCalculationService
 
         // Determinar si hay denominador configurado; si no, usar 1 como base
         // Consideramos solo la presencia de denominator_model, ya que operation tiene default 'count'
-        $hasDenominator = !empty($kpi->denominator_model);
+        $hasDenominator = ! empty($kpi->denominator_model);
 
         if ($hasDenominator) {
             $denominator = $this->aggregate(
@@ -91,7 +90,7 @@ class KpiCalculationService
             }
         }
 
-        $factor = (float)($kpi->calculation_factor ?? 1);
+        $factor = (float) ($kpi->calculation_factor ?? 1);
 
         // Determinar si debe ignorar el chart_schema guardado
         // Si viene el flag ignore_stored_schema (cualquier valor), NO usar el chart guardado
@@ -102,15 +101,15 @@ class KpiCalculationService
 
         // Si el flag está presente, NO usar el chart guardado (activar edición)
         // Si el flag NO está presente, usar el chart guardado
-        $shouldUseStoredSchema = !$ignoreStoredSchema;
+        $shouldUseStoredSchema = ! $ignoreStoredSchema;
 
         // Si hay group_by, construir series por grupo
         if (is_array($numerator) && is_array($denominator)) {
             $series = [];
             $keys = array_unique(array_merge(array_keys($numerator), array_keys($denominator)));
             foreach ($keys as $key) {
-                $n = (float)($numerator[$key] ?? 0.0);
-                $d = (float)($denominator[$key] ?? 0.0);
+                $n = (float) ($numerator[$key] ?? 0.0);
+                $d = (float) ($denominator[$key] ?? 0.0);
                 $v = $d !== 0.0 ? ($n / $d) * $factor : 0.0;
                 $series[] = [
                     'group' => $key,
@@ -134,14 +133,14 @@ class KpiCalculationService
         }
 
         // Numerador agrupado y denominador escalar
-        if (is_array($numerator) && !is_array($denominator)) {
+        if (is_array($numerator) && ! is_array($denominator)) {
             $series = [];
-            $d = (float)$denominator;
+            $d = (float) $denominator;
             foreach ($numerator as $key => $numVal) {
-                $n = (float)$numVal;
+                $n = (float) $numVal;
                 $v = $d !== 0.0 ? ($n / $d) * $factor : 0.0;
                 $series[] = [
-                    'group' => (string)$key,
+                    'group' => (string) $key,
                     'numerator' => $n,
                     'denominator' => $d,
                     'value' => $v,
@@ -162,8 +161,8 @@ class KpiCalculationService
         }
 
         // Agregación simple (escalares)
-        $n = (float)$numerator;
-        $d = (float)$denominator;
+        $n = (float) $numerator;
+        $d = (float) $denominator;
         $value = $d !== 0.0 ? ($n / $d) * $factor : 0.0;
 
         $chart = $this->buildChartFromValue($kpi, $value, $shouldUseStoredSchema);
@@ -184,21 +183,21 @@ class KpiCalculationService
     /**
      * Ejecuta una agregación sobre un modelo/clase.
      *
-     * @param string|null $modelClass Clase del modelo Eloquent
-     * @param array<int, int> $excludedStatus Estados que no cuentan si no se filtra por `status` (config/kpis.php)
-     * @param string $operation Operación de agregación (count|sum|avg|max|min)
-     * @param string|null $field Campo al que aplicar la operación
-     * @param string $dateField Campo de fecha para filtrado temporal
-     * @param Carbon $start Fecha inicio
-     * @param Carbon $end Fecha fin
-     * @param array<string, mixed> $filters Filtros de igualdad
-     * @param string|null $groupBy Campo para agrupar resultados
-     * @param int $groupLimit Límite de grupos
+     * @param  string|null  $modelClass  Clase del modelo Eloquent
+     * @param  array<int, int>  $excludedStatus  Estados que no cuentan si no se filtra por `status` (config/kpis.php)
+     * @param  string  $operation  Operación de agregación (count|sum|avg|max|min)
+     * @param  string|null  $field  Campo al que aplicar la operación
+     * @param  string  $dateField  Campo de fecha para filtrado temporal
+     * @param  Carbon  $start  Fecha inicio
+     * @param  Carbon  $end  Fecha fin
+     * @param  array<string, mixed>  $filters  Filtros de igualdad
+     * @param  string|null  $groupBy  Campo para agrupar resultados
+     * @param  int  $groupLimit  Límite de grupos
      * @return float|array<string, float>
      */
     private function aggregate(?string $modelClass, array $excludedStatus, string $operation, ?string $field, string $dateField, Carbon $start, Carbon $end, array $filters, ?string $groupBy = null, int $groupLimit = 0): float|array
     {
-        if (!$modelClass || !class_exists($modelClass)) {
+        if (! $modelClass || ! class_exists($modelClass)) {
             return 0.0;
         }
 
@@ -227,10 +226,10 @@ class KpiCalculationService
         if ($groupBy) {
             $aggExpr = match ($operation) {
                 'count' => ($field ? "COUNT($field)" : 'COUNT(*)'),
-                'sum'   => "SUM($field)",
-                'avg'   => "AVG($field)",
-                'max'   => "MAX($field)",
-                'min'   => "MIN($field)",
+                'sum' => "SUM($field)",
+                'avg' => "AVG($field)",
+                'max' => "MAX($field)",
+                'min' => "MIN($field)",
                 default => null,
             };
 
@@ -247,7 +246,7 @@ class KpiCalculationService
 
             $result = [];
             foreach ($rows as $row) {
-                $result[(string)$row->{$groupBy}] = (float)$row->agg_value;
+                $result[(string) $row->{$groupBy}] = (float) $row->agg_value;
             }
 
             return $result;
@@ -255,17 +254,19 @@ class KpiCalculationService
 
         switch ($operation) {
             case 'count':
-                return (float)$query->count($field ?: '*');
+                return (float) $query->count($field ?: '*');
             case 'sum':
-                return (float)$query->sum($field);
+                return (float) $query->sum($field);
             case 'avg':
-                return (float)$query->avg($field);
+                return (float) $query->avg($field);
             case 'max':
                 $res = $query->max($field);
-                return is_null($res) ? 0.0 : (float)$res;
+
+                return is_null($res) ? 0.0 : (float) $res;
             case 'min':
                 $res = $query->min($field);
-                return is_null($res) ? 0.0 : (float)$res;
+
+                return is_null($res) ? 0.0 : (float) $res;
             default:
                 return 0.0;
         }
@@ -274,27 +275,28 @@ class KpiCalculationService
     /**
      * Resuelve el rango de fechas con prioridad: options > KPI default.
      *
-     * @param Kpi $kpi
-     * @param array<string, mixed> $options
+     * @param  array<string, mixed>  $options
      * @return array{0: Carbon, 1: Carbon}
      */
     private function resolveRange(Kpi $kpi, array $options): array
     {
-        if (!empty($options['start_date']) && !empty($options['end_date'])) {
+        if (! empty($options['start_date']) && ! empty($options['end_date'])) {
             return [
                 Carbon::parse($options['start_date'])->startOfDay(),
                 Carbon::parse($options['end_date'])->endOfDay(),
             ];
         }
 
-        if (!empty($options['period_type'])) {
+        if (! empty($options['period_type'])) {
             $tmp = clone $kpi;
             $tmp->period_type = $options['period_type'];
             $range = $tmp->getDefaultTimeRange();
+
             return [$range['start'], $range['end']];
         }
 
         $range = $kpi->getDefaultTimeRange();
+
         return [$range['start'], $range['end']];
     }
 
@@ -302,11 +304,11 @@ class KpiCalculationService
      * Construye estructura básica de opciones de ECharts a partir de series agrupadas.
      * Retorna null si no hay información suficiente de gráfico.
      *
-     * @param Kpi $kpi Modelo del KPI
-     * @param array<int, array{group: string, numerator: float, denominator: float, value: float}> $series Series de datos agrupados
-     * @param bool $shouldUseStoredSchema Si debe usar el schema guardado del KPI.
-     *   - true: Usa el chart_schema guardado del KPI (comportamiento por defecto)
-     *   - false: Genera el chart solo con los datos nuevos, sin aplicar el chart_schema guardado
+     * @param  Kpi  $kpi  Modelo del KPI
+     * @param  array<int, array{group: string, numerator: float, denominator: float, value: float}>  $series  Series de datos agrupados
+     * @param  bool  $shouldUseStoredSchema  Si debe usar el schema guardado del KPI.
+     *                                       - true: Usa el chart_schema guardado del KPI (comportamiento por defecto)
+     *                                       - false: Genera el chart solo con los datos nuevos, sin aplicar el chart_schema guardado
      * @return array<string, mixed>|null Opciones de ECharts o null si no hay chart_type
      */
     private function buildChartFromSeries(Kpi $kpi, array $series, bool $shouldUseStoredSchema = true): ?array
@@ -315,8 +317,8 @@ class KpiCalculationService
             return null;
         }
 
-        $categories = array_map(fn ($item) => (string)$item['group'], $series);
-        $data = array_map(fn ($item) => (float)$item['value'], $series);
+        $categories = array_map(fn ($item) => (string) $item['group'], $series);
+        $data = array_map(fn ($item) => (float) $item['value'], $series);
 
         $base = [
             'tooltip' => ['trigger' => 'axis'],
@@ -338,7 +340,7 @@ class KpiCalculationService
 
         // Si hay parámetros dinámicos, NO usar el chart_schema guardado
         // Retornar solo el chart base con los datos nuevos
-        if (!$shouldUseStoredSchema) {
+        if (! $shouldUseStoredSchema) {
             return $base;
         }
 
@@ -348,7 +350,7 @@ class KpiCalculationService
         }
 
         $schema = $kpi->getChartSchema();
-        if (!is_array($schema) || empty($schema)) {
+        if (! is_array($schema) || empty($schema)) {
             return $base;
         }
 
@@ -391,11 +393,11 @@ class KpiCalculationService
      * Construye un gráfico básico cuando el KPI no está agrupado (valor único),
      * utilizando el chart_type del KPI y mezclándolo con chart_schema si existe.
      *
-     * @param Kpi $kpi Modelo del KPI
-     * @param float $value Valor único calculado del KPI
-     * @param bool $shouldUseStoredSchema Si debe usar el schema guardado del KPI.
-     *   - true: Usa el chart_schema guardado del KPI (comportamiento por defecto)
-     *   - false: Genera el chart solo con el valor nuevo, sin aplicar el chart_schema guardado
+     * @param  Kpi  $kpi  Modelo del KPI
+     * @param  float  $value  Valor único calculado del KPI
+     * @param  bool  $shouldUseStoredSchema  Si debe usar el schema guardado del KPI.
+     *                                       - true: Usa el chart_schema guardado del KPI (comportamiento por defecto)
+     *                                       - false: Genera el chart solo con el valor nuevo, sin aplicar el chart_schema guardado
      * @return array<string, mixed>|null Opciones de ECharts o null si no hay chart_type
      */
     private function buildChartFromValue(Kpi $kpi, float $value, bool $shouldUseStoredSchema = true): ?array
@@ -430,7 +432,7 @@ class KpiCalculationService
                     'data' => [$value],
                 ];
                 if ($type === 'area') {
-                    $series['areaStyle'] = new \stdClass();
+                    $series['areaStyle'] = new \stdClass;
                 }
                 $base = [
                     'tooltip' => ['trigger' => 'axis'],
@@ -441,7 +443,7 @@ class KpiCalculationService
                     'yAxis' => [
                         'type' => 'value',
                     ],
-                    'series' => [ $series ],
+                    'series' => [$series],
                     'legend' => ['data' => [$kpi->name]],
                     'title' => ['text' => $kpi->name],
                 ];
@@ -470,7 +472,7 @@ class KpiCalculationService
 
         // Si hay parámetros dinámicos, NO usar el chart_schema guardado
         // Retornar solo el chart base con el valor nuevo
-        if (!$shouldUseStoredSchema) {
+        if (! $shouldUseStoredSchema) {
             return $base;
         }
 
@@ -480,7 +482,7 @@ class KpiCalculationService
         }
 
         $schema = $kpi->getChartSchema();
-        if (!is_array($schema) || empty($schema)) {
+        if (! is_array($schema) || empty($schema)) {
             return $base;
         }
 
@@ -505,5 +507,3 @@ class KpiCalculationService
         return $merged;
     }
 }
-
-

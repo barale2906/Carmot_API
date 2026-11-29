@@ -52,9 +52,7 @@ class CalendarioGrupoService
     /** Iteraciones de la bisección del factor (precisión ≈ 0,0001). */
     private const ITERACIONES_FACTOR = 14;
 
-    public function __construct(private readonly CalendarioLaboralService $calendarioLaboral)
-    {
-    }
+    public function __construct(private readonly CalendarioLaboralService $calendarioLaboral) {}
 
     /**
      * Retorna las fechas activas o futuras más próximas de un grupo en cualquier ciclo.
@@ -63,8 +61,6 @@ class CalendarioGrupoService
      * Opcionalmente excluye el ciclo que se está construyendo para evitar
      * que el registro recién creado se use como referencia de sí mismo.
      *
-     * @param int      $grupoId
-     * @param int|null $excluirCicloId
      * @return array{ciclo_id:int,fecha_inicio:string,fecha_fin:string,horas_planeadas:float|null}|null
      */
     public function fechasActivasGrupo(int $grupoId, ?int $excluirCicloId = null): ?array
@@ -77,7 +73,7 @@ class CalendarioGrupoService
             ->whereNotNull('fecha_inicio_grupo')
             ->where(function ($q) use ($hoy) {
                 $q->whereNull('fecha_fin_grupo')
-                  ->orWhere('fecha_fin_grupo', '>=', $hoy);
+                    ->orWhere('fecha_fin_grupo', '>=', $hoy);
             })
             ->orderBy('fecha_inicio_grupo')
             ->select(['ciclo_id', 'fecha_inicio_grupo', 'fecha_fin_grupo', 'horas_planeadas']);
@@ -96,9 +92,6 @@ class CalendarioGrupoService
      * advertencia_ajuste.
      *
      * Devuelve la fecha_fin más tardía de los grupos (= fecha fin real del ciclo).
-     *
-     * @param Ciclo $ciclo
-     * @return Carbon|null
      */
     public function calcularYAsignarFechas(Ciclo $ciclo): ?Carbon
     {
@@ -118,14 +111,14 @@ class CalendarioGrupoService
         foreach ($plan['grupos'] as $grupoId => $fechas) {
             $ciclo->grupos()->updateExistingPivot($grupoId, [
                 'fecha_inicio_grupo' => $fechas['fecha_inicio']->format('Y-m-d'),
-                'fecha_fin_grupo'    => $fechas['fecha_fin']->format('Y-m-d'),
-                'ciclo_origen_id'    => $fechas['ciclo_origen_id'],
-                'horas_planeadas'    => $fechas['horas_planeadas'],
+                'fecha_fin_grupo' => $fechas['fecha_fin']->format('Y-m-d'),
+                'ciclo_origen_id' => $fechas['ciclo_origen_id'],
+                'horas_planeadas' => $fechas['horas_planeadas'],
             ]);
         }
 
-        $ciclo->fecha_fin_teorica  = $plan['fecha_fin_teorica'];
-        $ciclo->factor_ajuste      = $plan['factor_ajuste'];
+        $ciclo->fecha_fin_teorica = $plan['fecha_fin_teorica'];
+        $ciclo->factor_ajuste = $plan['factor_ajuste'];
         $ciclo->advertencia_ajuste = $plan['advertencia'];
 
         return $plan['fecha_fin'];
@@ -136,7 +129,6 @@ class CalendarioGrupoService
      * resultado del ajuste y, si la fecha fin es automática, fecha_fin y
      * duracion_dias. En modo fijo la fecha_fin del usuario se conserva.
      *
-     * @param Ciclo $ciclo
      * @return Carbon|null fecha fin real calculada (última sesión del ciclo)
      */
     public function recalcularCiclo(Ciclo $ciclo): ?Carbon
@@ -144,7 +136,7 @@ class CalendarioGrupoService
         $fechaFin = $this->calcularYAsignarFechas($ciclo);
 
         if ($fechaFin && $ciclo->fecha_fin_automatica) {
-            $ciclo->fecha_fin     = $fechaFin;
+            $ciclo->fecha_fin = $fechaFin;
             $ciclo->duracion_dias = (int) $ciclo->fecha_inicio->diffInDays($fechaFin);
         }
 
@@ -169,11 +161,9 @@ class CalendarioGrupoService
      *
      * Con $sedeId solo se listan los grupos de esa sede (el ciclo solo admite grupos de su sede).
      *
-     * @param int         $cursoId
-     * @param string      $fechaInicio Fecha de inicio propuesta (Y-m-d).
-     * @param string|null $fechaFin    Fecha fin fija propuesta (Y-m-d) o null.
-     * @param int|null    $sedeId      Sede del ciclo; null = todas.
-     * @return array
+     * @param  string  $fechaInicio  Fecha de inicio propuesta (Y-m-d).
+     * @param  string|null  $fechaFin  Fecha fin fija propuesta (Y-m-d) o null.
+     * @param  int|null  $sedeId  Sede del ciclo; null = todas.
      */
     public function previsualizarCurso(int $cursoId, string $fechaInicio, ?string $fechaFin = null, ?int $sedeId = null): array
     {
@@ -183,15 +173,15 @@ class CalendarioGrupoService
             'modulosOrdenados.grupos.modulo',
         ])->findOrFail($cursoId);
 
-        $cursor0     = Carbon::parse($fechaInicio);
-        $noLab       = $this->noLaborablesMemo($cursor0);
-        $existentes  = $curso->modulosOrdenados->flatMap->grupos
+        $cursor0 = Carbon::parse($fechaInicio);
+        $noLab = $this->noLaborablesMemo($cursor0);
+        $existentes = $curso->modulosOrdenados->flatMap->grupos
             ->mapWithKeys(fn ($grupo) => [$grupo->id => $this->fechasActivasGrupo($grupo->id)])
             ->all();
-        $simular     = fn (float $factor) => $this->simularPreview($curso, $cursor0, $factor, $noLab, $existentes);
-        $teorico  = $simular(1.0);
-        $factor   = null;
-        $preview  = $teorico;
+        $simular = fn (float $factor) => $this->simularPreview($curso, $cursor0, $factor, $noLab, $existentes);
+        $teorico = $simular(1.0);
+        $factor = null;
+        $preview = $teorico;
         $advertencia = null;
 
         if ($fechaFin) {
@@ -202,18 +192,18 @@ class CalendarioGrupoService
         }
 
         return [
-            'curso_id'               => $curso->id,
-            'curso_nombre'           => $curso->nombre,
-            'fecha_inicio'           => $fechaInicio,
-            'fecha_fin'              => $fechaFin,
-            'fecha_fin_teorica'      => $teorico['fin']?->format('Y-m-d'),
-            'factor_ajuste'          => $factor,
-            'porcentaje_horas'       => $factor !== null ? round($factor * 100, 2) : null,
+            'curso_id' => $curso->id,
+            'curso_nombre' => $curso->nombre,
+            'fecha_inicio' => $fechaInicio,
+            'fecha_fin' => $fechaFin,
+            'fecha_fin_teorica' => $teorico['fin']?->format('Y-m-d'),
+            'factor_ajuste' => $factor,
+            'porcentaje_horas' => $factor !== null ? round($factor * 100, 2) : null,
             'horas_semana_sugeridas' => $factor !== null && $factor < 1
                 ? $this->horasSemanaSugeridas($teorico['secuencia'], $factor)
                 : null,
-            'advertencia'            => $advertencia,
-            'modulos'                => $preview['resultado'],
+            'advertencia' => $advertencia,
+            'modulos' => $preview['resultado'],
         ];
     }
 
@@ -225,16 +215,15 @@ class CalendarioGrupoService
      * Arma el plan de fechas del ciclo: tramos compartidos (fijos) y grupos
      * libres en secuencia, ajustados por el factor en modo fecha fin fija.
      *
-     * @param Ciclo                  $ciclo
-     * @param Collection<int, Grupo> $grupos Ordenados, con modulo y horarios
+     * @param  Collection<int, Grupo>  $grupos  Ordenados, con modulo y horarios
      * @return array{grupos: array<int, array>, fecha_fin: Carbon|null, fecha_fin_teorica: Carbon|null, factor_ajuste: float|null, advertencia: string|null}
      */
     private function planificar(Ciclo $ciclo, Collection $grupos): array
     {
-        $cursor0     = Carbon::parse($ciclo->fecha_inicio);
-        $noLab       = $this->noLaborablesMemo($cursor0);
+        $cursor0 = Carbon::parse($ciclo->fecha_inicio);
+        $noLab = $this->noLaborablesMemo($cursor0);
         $compartidos = [];
-        $libres      = [];
+        $libres = [];
 
         foreach ($grupos as $grupo) {
             $existentes = $this->fechasDeOrigen($grupo->pivot->ciclo_origen_id, $grupo->id)
@@ -242,9 +231,9 @@ class CalendarioGrupoService
 
             if ($existentes) {
                 $compartidos[$grupo->id] = [
-                    'grupo'           => $grupo,
-                    'fecha_inicio'    => Carbon::parse($existentes['fecha_inicio']),
-                    'fecha_fin'       => Carbon::parse($existentes['fecha_fin']),
+                    'grupo' => $grupo,
+                    'fecha_inicio' => Carbon::parse($existentes['fecha_inicio']),
+                    'fecha_fin' => Carbon::parse($existentes['fecha_fin']),
                     'ciclo_origen_id' => $existentes['ciclo_id'],
                     'horas_planeadas' => $existentes['horas_planeadas'] ?? (float) ($grupo->modulo->duracion ?? 0),
                 ];
@@ -253,33 +242,33 @@ class CalendarioGrupoService
             }
         }
 
-        $pasos     = $this->secuenciaCiclica($grupos, $compartidos);
-        $simular   = fn (float $factor) => $this->simularLibres($pasos, $cursor0, $factor, $noLab);
-        $teorico   = $simular(1.0);
-        $factor    = null;
+        $pasos = $this->secuenciaCiclica($grupos, $compartidos);
+        $simular = fn (float $factor) => $this->simularLibres($pasos, $cursor0, $factor, $noLab);
+        $teorico = $simular(1.0);
+        $factor = null;
         $resultado = $teorico;
         $advertencia = null;
 
         $finCompartidos = collect($compartidos)->max(fn ($c) => $c['fecha_fin']);
-        $finTeorica     = $this->maxFecha($teorico['fin'], $finCompartidos);
+        $finTeorica = $this->maxFecha($teorico['fin'], $finCompartidos);
 
         if (! $ciclo->fecha_fin_automatica && $ciclo->fecha_fin) {
             $limite = Carbon::parse($ciclo->fecha_fin);
             [$factor, $ajustado] = $this->buscarFactor($simular, $teorico, $limite);
-            $resultado   = $ajustado ?? $teorico;
+            $resultado = $ajustado ?? $teorico;
             $advertencia = $this->advertencia($factor, $limite, $teorico['fin'], $teorico['secuencia'], $compartidos);
         }
 
         $cruces = $this->cruces($ciclo, $resultado['resultado'], $compartidos, $libres);
         if ($cruces) {
-            $advertencia = trim(($advertencia ?? '') . ' ' . implode(' ', $cruces));
+            $advertencia = trim(($advertencia ?? '').' '.implode(' ', $cruces));
         }
 
         $plan = [];
         foreach ($resultado['resultado'] as $grupoId => $rango) {
             $plan[$grupoId] = [
-                'fecha_inicio'    => $rango['fecha_inicio'],
-                'fecha_fin'       => $rango['fecha_fin'],
+                'fecha_inicio' => $rango['fecha_inicio'],
+                'fecha_fin' => $rango['fecha_fin'],
                 'ciclo_origen_id' => null,
                 'horas_planeadas' => $rango['horas_planeadas'],
             ];
@@ -289,11 +278,11 @@ class CalendarioGrupoService
         }
 
         return [
-            'grupos'            => $plan,
-            'fecha_fin'         => $this->maxFecha($resultado['fin'], $finCompartidos),
+            'grupos' => $plan,
+            'fecha_fin' => $this->maxFecha($resultado['fin'], $finCompartidos),
             'fecha_fin_teorica' => $finTeorica,
-            'factor_ajuste'     => $factor,
-            'advertencia'       => $advertencia,
+            'factor_ajuste' => $factor,
+            'advertencia' => $advertencia,
         ];
     }
 
@@ -303,19 +292,20 @@ class CalendarioGrupoService
      * duración × factor horas desde el cursor; el siguiente arranca el día después
      * de su última sesión. Los grupos sin horarios o sin duración se omiten.
      *
-     * @param array<int, array{grupo: Grupo, compartido: array|null}> $pasos Ver secuenciaCiclica()
+     * @param  array<int, array{grupo: Grupo, compartido: array|null}>  $pasos  Ver secuenciaCiclica()
      * @return array{resultado: array<int, array>, fin: Carbon|null, secuencia: array<int, Grupo>}
      */
     private function simularLibres(array $pasos, Carbon $cursor0, float $factor, \Closure $noLab): array
     {
-        $cursor    = $cursor0->copy();
+        $cursor = $cursor0->copy();
         $resultado = [];
         $secuencia = [];
-        $fin       = null;
+        $fin = null;
 
         foreach ($pasos as ['grupo' => $grupo, 'compartido' => $compartido]) {
             if ($compartido) {
                 $cursor = $this->maxFecha($cursor, $compartido['fecha_fin']->copy()->addDay());
+
                 continue;
             }
 
@@ -329,9 +319,9 @@ class CalendarioGrupoService
             }
 
             $resultado[$grupo->id] = $rango + ['horas_planeadas' => round($horas, 2)];
-            $secuencia[]           = $grupo;
-            $cursor                = $rango['fecha_fin']->copy()->addDay();
-            $fin                   = $rango['fecha_fin'];
+            $secuencia[] = $grupo;
+            $cursor = $rango['fecha_fin']->copy()->addDay();
+            $fin = $rango['fecha_fin'];
         }
 
         return ['resultado' => $resultado, 'fin' => $fin, 'secuencia' => $secuencia];
@@ -345,53 +335,54 @@ class CalendarioGrupoService
      * cuándo avanza el cursor y esos grupos forman la secuencia usada para el ajuste.
      * Los módulos se devuelven en su orden canónico.
      *
-     * @param array<int, array|null> $existentesPorGrupo Fechas activas de cada grupo (precalculadas)
+     * @param  array<int, array|null>  $existentesPorGrupo  Fechas activas de cada grupo (precalculadas)
      * @return array{resultado: array<int, array>, fin: Carbon|null, secuencia: array<int, Grupo>}
      */
     private function simularPreview(Curso $curso, Carbon $cursor0, float $factor, \Closure $noLab, array $existentesPorGrupo): array
     {
-        $cursor    = $cursor0->copy();
-        $modulos   = [];
+        $cursor = $cursor0->copy();
+        $modulos = [];
         $secuencia = [];
-        $fin       = null;
+        $fin = null;
 
         $modulosCurso = $curso->modulosOrdenados->values();
         $inicioExistente = $modulosCurso->map(fn ($modulo) => $modulo->grupos
             ->map(fn ($g) => $existentesPorGrupo[$g->id]['fecha_inicio'] ?? null)
             ->filter()->min());
         $rotacion = $inicioExistente->filter()->sort()->keys()->first() ?? 0;
-        $indices  = $modulosCurso->keys()->all();
-        $orden    = array_merge(array_slice($indices, $rotacion), array_slice($indices, 0, $rotacion));
+        $indices = $modulosCurso->keys()->all();
+        $orden = array_merge(array_slice($indices, $rotacion), array_slice($indices, 0, $rotacion));
 
         foreach ($orden as $indice) {
-            $modulo         = $modulosCurso[$indice];
-            $gruposModulo   = [];
+            $modulo = $modulosCurso[$indice];
+            $gruposModulo = [];
             $primerSinFecha = null;
-            $finExistente   = null;
-            $duracion       = (float) ($modulo->duracion ?? 0);
+            $finExistente = null;
+            $duracion = (float) ($modulo->duracion ?? 0);
 
             foreach ($modulo->grupos as $grupo) {
                 $horasSemana = (int) $grupo->horarios->sum('duracion_horas');
-                $semanas     = ($horasSemana > 0 && $duracion > 0) ? (int) ceil($duracion / $horasSemana) : 0;
-                $existentes  = $existentesPorGrupo[$grupo->id] ?? null;
+                $semanas = ($horasSemana > 0 && $duracion > 0) ? (int) ceil($duracion / $horasSemana) : 0;
+                $existentes = $existentesPorGrupo[$grupo->id] ?? null;
 
                 if ($existentes) {
                     if ($existentes['fecha_inicio'] === $inicioExistente[$indice]) {
                         $finExistente = Carbon::parse($existentes['fecha_fin']);
                     }
                     $gruposModulo[] = [
-                        'grupo_id'            => $grupo->id,
-                        'grupo_nombre'        => $grupo->nombre,
-                        'con_fechas'          => true,
-                        'fecha_inicio'        => $existentes['fecha_inicio'],
-                        'fecha_fin'           => $existentes['fecha_fin'],
+                        'grupo_id' => $grupo->id,
+                        'grupo_nombre' => $grupo->nombre,
+                        'con_fechas' => true,
+                        'fecha_inicio' => $existentes['fecha_inicio'],
+                        'fecha_fin' => $existentes['fecha_fin'],
                         'ciclo_referencia_id' => $existentes['ciclo_id'],
-                        'horas_semana'        => $horasSemana,
-                        'semanas_estimadas'   => $semanas,
-                        'sesiones'            => null,
-                        'horas_planeadas'     => $existentes['horas_planeadas'] ?? $duracion,
-                        'dias_omitidos'       => [],
+                        'horas_semana' => $horasSemana,
+                        'semanas_estimadas' => $semanas,
+                        'sesiones' => null,
+                        'horas_planeadas' => $existentes['horas_planeadas'] ?? $duracion,
+                        'dias_omitidos' => [],
                     ];
+
                     continue;
                 }
 
@@ -401,23 +392,23 @@ class CalendarioGrupoService
                     : null;
 
                 $gruposModulo[] = [
-                    'grupo_id'            => $grupo->id,
-                    'grupo_nombre'        => $grupo->nombre,
-                    'con_fechas'          => false,
-                    'fecha_inicio'        => ($rango['fecha_inicio'] ?? $cursor)->format('Y-m-d'),
-                    'fecha_fin'           => $rango ? $rango['fecha_fin']->format('Y-m-d') : null,
+                    'grupo_id' => $grupo->id,
+                    'grupo_nombre' => $grupo->nombre,
+                    'con_fechas' => false,
+                    'fecha_inicio' => ($rango['fecha_inicio'] ?? $cursor)->format('Y-m-d'),
+                    'fecha_fin' => $rango ? $rango['fecha_fin']->format('Y-m-d') : null,
                     'ciclo_referencia_id' => null,
-                    'horas_semana'        => $horasSemana,
-                    'semanas_estimadas'   => $semanas,
-                    'sesiones'            => $rango['sesiones'] ?? null,
-                    'horas_planeadas'     => $rango ? round($horas, 2) : null,
-                    'dias_omitidos'       => $rango['dias_omitidos'] ?? [],
+                    'horas_semana' => $horasSemana,
+                    'semanas_estimadas' => $semanas,
+                    'sesiones' => $rango['sesiones'] ?? null,
+                    'horas_planeadas' => $rango ? round($horas, 2) : null,
+                    'dias_omitidos' => $rango['dias_omitidos'] ?? [],
                 ];
 
                 // El primer grupo sin slot determina cuándo avanza el cursor
                 if ($primerSinFecha === null && $rango) {
                     $primerSinFecha = $rango['fecha_fin'];
-                    $secuencia[]    = $grupo;
+                    $secuencia[] = $grupo;
                 }
             }
 
@@ -426,15 +417,15 @@ class CalendarioGrupoService
                 $cursor = $this->maxFecha($cursor, $finExistente->copy()->addDay());
             } elseif ($primerSinFecha) {
                 $cursor = $primerSinFecha->copy()->addDay();
-                $fin    = $primerSinFecha;
+                $fin = $primerSinFecha;
             }
 
             $modulos[$indice] = [
-                'modulo_id'     => $modulo->id,
+                'modulo_id' => $modulo->id,
                 'modulo_nombre' => $modulo->nombre,
-                'orden'         => $modulo->pivot->orden,
-                'duracion'      => $modulo->duracion,
-                'grupos'        => $gruposModulo,
+                'orden' => $modulo->pivot->orden,
+                'duracion' => $modulo->duracion,
+                'grupos' => $gruposModulo,
             ];
         }
 
@@ -448,9 +439,8 @@ class CalendarioGrupoService
      * la simulación termina en o antes de $limite. Las horas se simulan sin
      * redondear para que el factor reportado sea coherente con las fechas.
      *
-     * @param \Closure $simular  fn (float $factor): array{resultado, fin, secuencia}
-     * @param array    $teorico  Simulación con factor 1
-     * @param Carbon   $limite
+     * @param  \Closure  $simular  fn (float $factor): array{resultado, fin, secuencia}
+     * @param  array  $teorico  Simulación con factor 1
      * @return array{0: float|null, 1: array|null} [factor, simulación ajustada]; [null, null] si no cabe
      */
     private function buscarFactor(\Closure $simular, array $teorico, Carbon $limite): array
@@ -459,17 +449,17 @@ class CalendarioGrupoService
             return [1.0, $teorico];
         }
 
-        $bajo  = 0.0;
-        $alto  = 1.0;
+        $bajo = 0.0;
+        $alto = 1.0;
         $mejor = null;
 
         for ($i = 0; $i < self::ITERACIONES_FACTOR; $i++) {
             $medio = ($bajo + $alto) / 2;
-            $fin   = $simular($medio)['fin'];
+            $fin = $simular($medio)['fin'];
 
             if ($fin !== null && $fin->lte($limite)) {
                 $mejor = $medio;
-                $bajo  = $medio;
+                $bajo = $medio;
             } else {
                 $alto = $medio;
             }
@@ -497,12 +487,10 @@ class CalendarioGrupoService
     /**
      * Construye la advertencia del ajuste en modo fecha fin fija, o null si no hay nada que advertir.
      *
-     * @param float|null        $factor
-     * @param Carbon            $limite     Fecha fin fijada
-     * @param Carbon|null       $finTeorica Fin de la secuencia con el 100 % de las horas
-     * @param array<int, Grupo> $secuencia  Grupos que se ajustan
-     * @param array             $compartidos Tramos fijos de grupos compartidos
-     * @return string|null
+     * @param  Carbon  $limite  Fecha fin fijada
+     * @param  Carbon|null  $finTeorica  Fin de la secuencia con el 100 % de las horas
+     * @param  array<int, Grupo>  $secuencia  Grupos que se ajustan
+     * @param  array  $compartidos  Tramos fijos de grupos compartidos
      */
     private function advertencia(?float $factor, Carbon $limite, ?Carbon $finTeorica, array $secuencia, array $compartidos): ?string
     {
@@ -511,13 +499,13 @@ class CalendarioGrupoService
 
         if ($factor === null) {
             $mensajes[] = "La fecha fin fijada ({$fechaLimite}) no alcanza para dictar al menos una sesión por módulo. "
-                . 'Los grupos se programaron con el 100 % de las horas y terminan el ' . $finTeorica?->format('d/m/Y') . '.';
+                .'Los grupos se programaron con el 100 % de las horas y terminan el '.$finTeorica?->format('d/m/Y').'.';
         } elseif ($factor < config('academico.factor_ajuste_minimo')) {
-            $total     = collect($secuencia)->sum(fn ($g) => (float) ($g->modulo->duracion ?? 0));
+            $total = collect($secuencia)->sum(fn ($g) => (float) ($g->modulo->duracion ?? 0));
             $planeadas = round($total * $factor, 1);
             $mensajes[] = sprintf(
                 'Con la fecha fin fijada (%s) se dictará el %s %% de las horas (%s de %s h), por debajo del mínimo de %s %%. '
-                . 'Para dictar el 100 %% se necesitan aprox. %s h/semana o terminar el %s.',
+                .'Para dictar el 100 %% se necesitan aprox. %s h/semana o terminar el %s.',
                 $fechaLimite,
                 $this->numero($factor * 100),
                 $this->numero($planeadas),
@@ -531,7 +519,7 @@ class CalendarioGrupoService
         foreach ($compartidos as $compartido) {
             if ($compartido['fecha_fin']->gt($limite)) {
                 $mensajes[] = "El grupo '{$compartido['grupo']->nombre}' comparte fechas con el ciclo #{$compartido['ciclo_origen_id']} "
-                    . 'y termina el ' . $compartido['fecha_fin']->format('d/m/Y') . ', después de la fecha fin fijada.';
+                    .'y termina el '.$compartido['fecha_fin']->format('d/m/Y').', después de la fecha fin fijada.';
             }
         }
 
@@ -543,21 +531,19 @@ class CalendarioGrupoService
      * en el tiempo que ocupa la secuencia ajustada:
      * h* = Σ duración / (F × Σ (duración_i / horas_semana_i)).
      *
-     * @param array<int, Grupo> $secuencia
-     * @param float             $factor
-     * @return float|null
+     * @param  array<int, Grupo>  $secuencia
      */
     private function horasSemanaSugeridas(array $secuencia, float $factor): ?float
     {
-        $total   = 0.0;
+        $total = 0.0;
         $semanas = 0.0;
 
         foreach ($secuencia as $grupo) {
-            $duracion    = (float) ($grupo->modulo->duracion ?? 0);
+            $duracion = (float) ($grupo->modulo->duracion ?? 0);
             $horasSemana = (float) $grupo->horarios->sum('duracion_horas');
 
             if ($horasSemana > 0) {
-                $total   += $duracion;
+                $total += $duracion;
                 $semanas += $duracion / $horasSemana;
             }
         }
@@ -574,8 +560,8 @@ class CalendarioGrupoService
      * la secuencia arranca en el que empieza primero (el módulo que está corriendo
      * cuando inicia el ciclo) y los grupos anteriores pasan al final.
      *
-     * @param Collection<int, Grupo> $grupos      Ordenados por ciclo_grupo.orden
-     * @param array<int, array>      $compartidos Tramos fijos por grupo_id
+     * @param  Collection<int, Grupo>  $grupos  Ordenados por ciclo_grupo.orden
+     * @param  array<int, array>  $compartidos  Tramos fijos por grupo_id
      * @return array<int, array{grupo: Grupo, compartido: array|null}>
      */
     private function secuenciaCiclica(Collection $grupos, array $compartidos): array
@@ -584,8 +570,8 @@ class CalendarioGrupoService
 
         if ($compartidos) {
             $primero = collect($compartidos)->sortBy(fn ($c) => $c['fecha_inicio']->timestamp)->keys()->first();
-            $pos     = collect($lista)->search(fn (Grupo $g) => $g->id === $primero);
-            $lista   = array_merge(array_slice($lista, $pos), array_slice($lista, 0, $pos));
+            $pos = collect($lista)->search(fn (Grupo $g) => $g->id === $primero);
+            $lista = array_merge(array_slice($lista, $pos), array_slice($lista, 0, $pos));
         }
 
         return array_map(fn (Grupo $g) => ['grupo' => $g, 'compartido' => $compartidos[$g->id] ?? null], $lista);
@@ -595,16 +581,15 @@ class CalendarioGrupoService
      * Mensajes de cruce de los grupos libres programados: con un tramo compartido
      * del mismo ciclo o con el mismo grupo dictándose en otro ciclo en esas fechas.
      *
-     * @param Ciclo              $ciclo
-     * @param array<int, array>  $resultado   Rangos de los grupos libres por grupo_id
-     * @param array<int, array>  $compartidos Tramos fijos por grupo_id
-     * @param array<int, Grupo>  $libres
+     * @param  array<int, array>  $resultado  Rangos de los grupos libres por grupo_id
+     * @param  array<int, array>  $compartidos  Tramos fijos por grupo_id
+     * @param  array<int, Grupo>  $libres
      * @return array<int, string>
      */
     private function cruces(Ciclo $ciclo, array $resultado, array $compartidos, array $libres): array
     {
         $mensajes = [];
-        $nombres  = collect($libres)->mapWithKeys(fn (Grupo $g) => [$g->id => $g->nombre]);
+        $nombres = collect($libres)->mapWithKeys(fn (Grupo $g) => [$g->id => $g->nombre]);
 
         foreach ($resultado as $grupoId => $rango) {
             $nombre = $nombres[$grupoId] ?? "#{$grupoId}";
@@ -612,7 +597,7 @@ class CalendarioGrupoService
             foreach ($compartidos as $compartido) {
                 if ($rango['fecha_inicio']->lte($compartido['fecha_fin']) && $rango['fecha_fin']->gte($compartido['fecha_inicio'])) {
                     $mensajes[] = "El módulo del grupo '{$nombre}' se cruza con el del grupo '{$compartido['grupo']->nombre}' "
-                        . '(' . $compartido['fecha_inicio']->format('d/m/Y') . ' – ' . $compartido['fecha_fin']->format('d/m/Y') . ').';
+                        .'('.$compartido['fecha_inicio']->format('d/m/Y').' – '.$compartido['fecha_fin']->format('d/m/Y').').';
                 }
             }
 
@@ -629,8 +614,8 @@ class CalendarioGrupoService
 
             if ($otro) {
                 $mensajes[] = "El grupo '{$nombre}' ya se dicta en el ciclo {$otro->nombre} del "
-                    . Carbon::parse($otro->fecha_inicio_grupo)->format('d/m/Y') . ' al '
-                    . Carbon::parse($otro->fecha_fin_grupo)->format('d/m/Y') . ': las fechas se cruzan.';
+                    .Carbon::parse($otro->fecha_inicio_grupo)->format('d/m/Y').' al '
+                    .Carbon::parse($otro->fecha_fin_grupo)->format('d/m/Y').': las fechas se cruzan.';
             }
         }
 
@@ -642,14 +627,12 @@ class CalendarioGrupoService
      * original, activa o futura, que no termina antes del inicio del ciclo y
      * pertenece a un ciclo que inicia antes o el mismo día.
      *
-     * @param Ciclo $ciclo
-     * @param int   $grupoId
      * @return array{ciclo_id:int,fecha_inicio:string,fecha_fin:string,horas_planeadas:float|null}|null
      */
     private function ejecucionCompartible(Ciclo $ciclo, int $grupoId): ?array
     {
         $inicio = Carbon::parse($ciclo->fecha_inicio)->toDateString();
-        $desde  = max(now()->toDateString(), $inicio);
+        $desde = max(now()->toDateString(), $inicio);
 
         return $this->filaAFechas(DB::table('ciclo_grupo')
             ->join('ciclos', 'ciclos.id', '=', 'ciclo_grupo.ciclo_id')
@@ -659,7 +642,7 @@ class CalendarioGrupoService
             ->whereNotNull('ciclo_grupo.fecha_inicio_grupo')
             ->where(function ($q) use ($desde) {
                 $q->whereNull('ciclo_grupo.fecha_fin_grupo')
-                  ->orWhere('ciclo_grupo.fecha_fin_grupo', '>=', $desde);
+                    ->orWhere('ciclo_grupo.fecha_fin_grupo', '>=', $desde);
             })
             ->where('ciclos.fecha_inicio', '<=', $inicio)
             ->orderBy('ciclo_grupo.fecha_inicio_grupo')
@@ -673,8 +656,6 @@ class CalendarioGrupoService
      * Fechas del grupo en el ciclo origen del que este ciclo las copió.
      * Null si no hay origen o si el origen ya no tiene el grupo con fechas.
      *
-     * @param int|null $cicloOrigenId
-     * @param int      $grupoId
      * @return array{ciclo_id:int,fecha_inicio:string,fecha_fin:string,horas_planeadas:float|null}|null
      */
     private function fechasDeOrigen(?int $cicloOrigenId, int $grupoId): ?array
@@ -697,9 +678,9 @@ class CalendarioGrupoService
     private function filaAFechas(?object $fila): ?array
     {
         return $fila ? [
-            'ciclo_id'        => $fila->ciclo_id,
-            'fecha_inicio'    => $fila->fecha_inicio_grupo,
-            'fecha_fin'       => $fila->fecha_fin_grupo,
+            'ciclo_id' => $fila->ciclo_id,
+            'fecha_inicio' => $fila->fecha_inicio_grupo,
+            'fecha_fin' => $fila->fecha_fin_grupo,
             'horas_planeadas' => $fila->horas_planeadas !== null ? (float) $fila->horas_planeadas : null,
         ] : null;
     }

@@ -6,7 +6,6 @@ use App\Models\Academico\Ciclo;
 use App\Models\Academico\Curso;
 use App\Models\Academico\Matricula;
 use App\Models\User;
-use Illuminate\Database\Console\Seeds\WithoutModelEvents;
 use Illuminate\Database\Seeder;
 
 class MatriculaSeeder extends Seeder
@@ -22,16 +21,19 @@ class MatriculaSeeder extends Seeder
         // Verificar que existan los datos necesarios
         if (Curso::count() === 0) {
             $this->command->warn('No hay cursos disponibles. Por favor ejecuta CursoSeeder primero.');
+
             return;
         }
 
         if (Ciclo::count() === 0) {
             $this->command->warn('No hay ciclos disponibles. Por favor ejecuta CicloSeeder primero.');
+
             return;
         }
 
         if (User::count() === 0) {
             $this->command->warn('No hay usuarios disponibles. Por favor ejecuta UserSeeder primero.');
+
             return;
         }
 

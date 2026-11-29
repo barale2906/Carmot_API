@@ -26,10 +26,10 @@ class InvRecepcionService
     /**
      * Registra la recepción de ítems de una orden de compra.
      *
-     * @param InvOrdenCompra $orden
-     * @param array $itemsRecibidos  [{orden_item_id: int, cantidad_recibida: int}]
-     * @param int   $responsableId   ID del usuario que recibe
-     * @return InvDocumentoMovimiento  Documento de entrada generado
+     * @param  array  $itemsRecibidos  [{orden_item_id: int, cantidad_recibida: int}]
+     * @param  int  $responsableId  ID del usuario que recibe
+     * @return InvDocumentoMovimiento Documento de entrada generado
+     *
      * @throws \RuntimeException Si la orden no está en estado recibible o alguna cantidad es inválida.
      */
     public static function recibirItems(
@@ -37,7 +37,7 @@ class InvRecepcionService
         array $itemsRecibidos,
         int $responsableId
     ): InvDocumentoMovimiento {
-        if (!$orden->esRecibible()) {
+        if (! $orden->esRecibible()) {
             throw new \RuntimeException(
                 "La orden no puede recibirse en su estado actual ({$orden->status})."
             );
@@ -46,12 +46,12 @@ class InvRecepcionService
         return DB::transaction(function () use ($orden, $itemsRecibidos, $responsableId) {
             $documento = InvDocumentoMovimiento::create([
                 'numero_documento' => InvDocumentoMovimiento::generarNumero('entrada'),
-                'tipo_documento'   => InvDocumentoMovimiento::TIPO_ENTRADA,
-                'almacen_id'       => $orden->almacen_id,
-                'proveedor_id'     => $orden->proveedor_id,
-                'motivo'           => "Recepción OC #{$orden->id}",
-                'status'           => InvDocumentoMovimiento::STATUS_CONFIRMADO,
-                'user_id'          => $responsableId,
+                'tipo_documento' => InvDocumentoMovimiento::TIPO_ENTRADA,
+                'almacen_id' => $orden->almacen_id,
+                'proveedor_id' => $orden->proveedor_id,
+                'motivo' => "Recepción OC #{$orden->id}",
+                'status' => InvDocumentoMovimiento::STATUS_CONFIRMADO,
+                'user_id' => $responsableId,
             ]);
 
             $itemsIndexados = collect($itemsRecibidos)->keyBy('orden_item_id');
@@ -61,7 +61,7 @@ class InvRecepcionService
             foreach ($orden->items as $item) {
                 $recepcion = $itemsIndexados->get($item->id);
 
-                if (!$recepcion || (int) $recepcion['cantidad_recibida'] <= 0) {
+                if (! $recepcion || (int) $recepcion['cantidad_recibida'] <= 0) {
                     continue;
                 }
 
@@ -75,23 +75,23 @@ class InvRecepcionService
                 }
 
                 // Actualizar precio de costo si se proporciona
-                if (!empty($recepcion['precio_costo_unitario'])) {
+                if (! empty($recepcion['precio_costo_unitario'])) {
                     $item->update([
                         'precio_costo_unitario' => $recepcion['precio_costo_unitario'],
-                        'subtotal'              => $recepcion['precio_costo_unitario'] * $item->cantidad_solicitada,
+                        'subtotal' => $recepcion['precio_costo_unitario'] * $item->cantidad_solicitada,
                     ]);
                 }
 
                 // Registrar movimiento
                 InvMovimiento::create([
-                    'documento_id'    => $documento->id,
-                    'almacen_id'      => $orden->almacen_id,
-                    'producto_id'     => $item->producto_id,
+                    'documento_id' => $documento->id,
+                    'almacen_id' => $orden->almacen_id,
+                    'producto_id' => $item->producto_id,
                     'tipo_movimiento' => 'entrada',
-                    'cantidad'        => $cantidadRecibir,
+                    'cantidad' => $cantidadRecibir,
                     'referencia_type' => InvOrdenCompraItem::class,
-                    'referencia_id'   => $item->id,
-                    'user_id'         => $responsableId,
+                    'referencia_id' => $item->id,
+                    'user_id' => $responsableId,
                 ]);
 
                 // Incrementar stock (revisa también las necesidades de compra que cubre)

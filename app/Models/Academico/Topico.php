@@ -13,7 +13,7 @@ use Illuminate\Database\Eloquent\SoftDeletes;
 
 class Topico extends Model
 {
-    use HasFactory, SoftDeletes, HasFilterScopes, HasSortingScopes, HasRelationScopes, HasActiveStatus;
+    use HasActiveStatus, HasFactory, HasFilterScopes, HasRelationScopes, HasSortingScopes, SoftDeletes;
 
     protected $guarded = ['id', 'created_at', 'updated_at'];
 
@@ -25,7 +25,7 @@ class Topico extends Model
     public function modulos(): BelongsToMany
     {
         return $this->belongsToMany(Modulo::class, 'topico_modulo')
-                    ->withTimestamps();
+            ->withTimestamps();
     }
 
     /**
@@ -34,7 +34,7 @@ class Topico extends Model
     public function temas(): BelongsToMany
     {
         return $this->belongsToMany(Tema::class, 'tema_topico')
-                    ->withTimestamps();
+            ->withTimestamps();
     }
 
     /**
@@ -43,8 +43,8 @@ class Topico extends Model
     public function scopeSearch($query, $search)
     {
         return $query->where(function ($q) use ($search) {
-            $q->where('nombre', 'like', '%' . $search . '%')
-              ->orWhere('descripcion', 'like', '%' . $search . '%');
+            $q->where('nombre', 'like', '%'.$search.'%')
+                ->orWhere('descripcion', 'like', '%'.$search.'%');
         });
     }
 
@@ -79,7 +79,7 @@ class Topico extends Model
             'duracion',
             'status',
             'created_at',
-            'updated_at'
+            'updated_at',
         ];
     }
 
@@ -90,7 +90,7 @@ class Topico extends Model
     {
         return [
             'modulos',
-            'temas'
+            'temas',
         ];
     }
 
@@ -113,7 +113,7 @@ class Topico extends Model
     /**
      * Calcula la duración del tópico sumando las duraciones de los temas asociados.
      *
-     * @param array|null $temaIds IDs de los temas a considerar. Si es null, usa los temas actualmente asociados.
+     * @param  array|null  $temaIds  IDs de los temas a considerar. Si es null, usa los temas actualmente asociados.
      * @return float Duración total en horas
      */
     public function calcularDuracionDesdeTemas(?array $temaIds = null): float
@@ -133,12 +133,13 @@ class Topico extends Model
     /**
      * Actualiza la duración del tópico basándose en los temas asociados.
      *
-     * @param array|null $temaIds IDs de los temas a considerar. Si es null, usa los temas actualmente asociados.
+     * @param  array|null  $temaIds  IDs de los temas a considerar. Si es null, usa los temas actualmente asociados.
      * @return bool True si se actualizó correctamente
      */
     public function actualizarDuracionDesdeTemas(?array $temaIds = null): bool
     {
         $duracionCalculada = $this->calcularDuracionDesdeTemas($temaIds);
+
         return $this->update(['duracion' => $duracionCalculada]);
     }
 }

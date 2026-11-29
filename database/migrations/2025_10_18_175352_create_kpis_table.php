@@ -20,7 +20,6 @@ return new class extends Migration
             $table->string('unit')->nullable()->comment('Unidad de medida (ej. "USD", "%").');
             $table->boolean('is_active')->default(true)->comment('Habilita/deshabilita el KPI.');
 
-
             $table->integer('numerator_model')->nullable()->comment('ID del modelo para el numerador (referencia a config/kpis.php)');
             $table->string('numerator_field')->nullable()->comment('Campo del numerador');
             $table->string('numerator_operation')->default('count')->comment('Operación del numerador (count, sum, avg, max, min)');

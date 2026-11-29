@@ -17,8 +17,11 @@ class GrupoVigentesTest extends TestCase
     use RefreshDatabase;
 
     private User $profesor;
+
     private Grupo $grupo;
+
     private Grupo $grupoOtroProfesor;
+
     private Grupo $grupoSinCicloVigente;
 
     protected function setUp(): void
@@ -39,8 +42,8 @@ class GrupoVigentesTest extends TestCase
             'status' => 1, 'fecha_inicio' => now()->subYear()->toDateString(), 'fecha_fin' => now()->subMonth()->toDateString(),
         ]);
 
-        $this->grupo                = Grupo::factory()->create(['profesor_id' => $this->profesor->id, 'sede_id' => \App\Models\Configuracion\Sede::factory()->create()->id]);
-        $this->grupoOtroProfesor    = Grupo::factory()->create(['profesor_id' => User::factory()->create()->id, 'sede_id' => \App\Models\Configuracion\Sede::factory()->create()->id]);
+        $this->grupo = Grupo::factory()->create(['profesor_id' => $this->profesor->id, 'sede_id' => \App\Models\Configuracion\Sede::factory()->create()->id]);
+        $this->grupoOtroProfesor = Grupo::factory()->create(['profesor_id' => User::factory()->create()->id, 'sede_id' => \App\Models\Configuracion\Sede::factory()->create()->id]);
         $this->grupoSinCicloVigente = Grupo::factory()->create(['profesor_id' => $this->profesor->id]);
 
         $vigente->grupos()->attach($this->grupo->id, ['orden' => 1]);

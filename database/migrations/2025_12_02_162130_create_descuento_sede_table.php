@@ -11,8 +11,6 @@ return new class extends Migration
      *
      * Crea la tabla descuento_sede que establece la relación
      * muchos a muchos entre descuentos y sedes.
-     *
-     * @return void
      */
     public function up(): void
     {
@@ -26,14 +24,14 @@ return new class extends Migration
 
             // Foreign keys
             $table->foreign('descuento_id')
-                  ->references('id')
-                  ->on('descuentos')
-                  ->onDelete('cascade');
+                ->references('id')
+                ->on('descuentos')
+                ->onDelete('cascade');
 
             $table->foreign('sede_id')
-                  ->references('id')
-                  ->on('sedes')
-                  ->onDelete('cascade');
+                ->references('id')
+                ->on('sedes')
+                ->onDelete('cascade');
 
             // Unique constraint para evitar duplicados
             $table->unique(['descuento_id', 'sede_id'], 'idx_descuento_sede');
@@ -48,12 +46,9 @@ return new class extends Migration
      * Revierte las migraciones.
      *
      * Elimina la tabla descuento_sede si existe.
-     *
-     * @return void
      */
     public function down(): void
     {
         Schema::dropIfExists('descuento_sede');
     }
 };
-

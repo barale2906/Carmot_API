@@ -22,7 +22,7 @@ class SedeFactory extends Factory
         $ciudadesColombia = ['Tunja', 'Duitama', 'Ipiales'];
 
         return [
-            'nombre' => $this->faker->company() . ' - Sede',
+            'nombre' => $this->faker->company().' - Sede',
             'direccion' => $this->faker->streetAddress(),
             'telefono' => $this->faker->phoneNumber(),
             'email' => $this->faker->unique()->safeEmail(),
@@ -52,7 +52,7 @@ class SedeFactory extends Factory
     /**
      * Crear horarios de funcionamiento para la sede
      *
-     * @param \App\Models\Configuracion\Sede $sede
+     * @param  \App\Models\Configuracion\Sede  $sede
      * @return void
      */
     private function createHorariosForSede($sede)

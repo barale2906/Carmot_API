@@ -20,7 +20,9 @@ class InvProductoTest extends TestCase
     use RefreshDatabase;
 
     private User $usuario;
+
     private InvCategoria $categoria;
+
     private InvUnidadMedida $unidad;
 
     protected function setUp(): void
@@ -43,7 +45,7 @@ class InvProductoTest extends TestCase
         ]);
 
         $this->categoria = InvCategoria::factory()->activa()->create();
-        $this->unidad    = InvUnidadMedida::factory()->activa()->create();
+        $this->unidad = InvUnidadMedida::factory()->activa()->create();
     }
 
     // ─── index ────────────────────────────────────────────────────────────────
@@ -52,7 +54,7 @@ class InvProductoTest extends TestCase
     public function index_retorna_lista_paginada_de_productos(): void
     {
         InvProducto::factory()->count(3)->create([
-            'categoria_id'    => $this->categoria->id,
+            'categoria_id' => $this->categoria->id,
             'unidad_medida_id' => $this->unidad->id,
         ]);
 
@@ -83,12 +85,12 @@ class InvProductoTest extends TestCase
     public function index_filtra_variantes_por_producto_padre(): void
     {
         $camisas = InvProducto::factory()->grupo()->create(['nombre' => 'Camisas']);
-        $botas   = InvProducto::factory()->grupo()->create(['nombre' => 'Botas']);
+        $botas = InvProducto::factory()->grupo()->create(['nombre' => 'Botas']);
 
         $simple = fn (?int $padreId) => InvProducto::factory()->create([
             'producto_padre_id' => $padreId,
-            'categoria_id'      => $this->categoria->id,
-            'unidad_medida_id'  => $this->unidad->id,
+            'categoria_id' => $this->categoria->id,
+            'unidad_medida_id' => $this->unidad->id,
         ]);
 
         $camisaM = $simple($camisas->id);
@@ -98,7 +100,7 @@ class InvProductoTest extends TestCase
 
         $response = $this->actingAs($this->usuario)
             ->getJson(route('inv-productos.index', [
-                'tipo'              => 'simple',
+                'tipo' => 'simple',
                 'producto_padre_id' => $camisas->id,
             ]))
             ->assertOk()
@@ -113,7 +115,7 @@ class InvProductoTest extends TestCase
     {
         $grupo = InvProducto::factory()->grupo()->create();
         InvProducto::factory()->create([
-            'categoria_id'     => $this->categoria->id,
+            'categoria_id' => $this->categoria->id,
             'unidad_medida_id' => $this->unidad->id,
         ]);
 
@@ -151,12 +153,12 @@ class InvProductoTest extends TestCase
     {
         $this->actingAs($this->usuario)
             ->postJson(route('inv-productos.store'), [
-                'codigo'           => 'CAM-001',
-                'nombre'           => 'Camisa Escolar',
-                'tipo'             => 'simple',
-                'categoria_id'     => $this->categoria->id,
+                'codigo' => 'CAM-001',
+                'nombre' => 'Camisa Escolar',
+                'tipo' => 'simple',
+                'categoria_id' => $this->categoria->id,
                 'unidad_medida_id' => $this->unidad->id,
-                'status'           => 1,
+                'status' => 1,
             ])
             ->assertCreated()
             ->assertJsonPath('data.codigo', 'CAM-001')
@@ -174,7 +176,7 @@ class InvProductoTest extends TestCase
             ->postJson(route('inv-productos.store'), [
                 'codigo' => 'CAM-001',
                 'nombre' => 'Otro Producto',
-                'tipo'   => 'simple',
+                'tipo' => 'simple',
             ])
             ->assertUnprocessable()
             ->assertJsonValidationErrors(['codigo']);
@@ -190,7 +192,7 @@ class InvProductoTest extends TestCase
             ->postJson(route('inv-productos.store'), [
                 'codigo' => 'KIT_OVE',
                 'nombre' => 'Kit overol',
-                'tipo'   => 'kit',
+                'tipo' => 'kit',
             ])
             ->assertUnprocessable()
             ->assertJsonValidationErrors(['codigo'])
@@ -203,7 +205,7 @@ class InvProductoTest extends TestCase
         $eliminado = InvProducto::factory()->create(['codigo' => 'CAM-OLD']);
         $eliminado->delete();
         $producto = InvProducto::factory()->create([
-            'categoria_id'     => $this->categoria->id,
+            'categoria_id' => $this->categoria->id,
             'unidad_medida_id' => $this->unidad->id,
         ]);
 
@@ -211,7 +213,7 @@ class InvProductoTest extends TestCase
             ->putJson(route('inv-productos.update', $producto), [
                 'codigo' => 'CAM-OLD',
                 'nombre' => $producto->nombre,
-                'tipo'   => 'simple',
+                'tipo' => 'simple',
             ])
             ->assertUnprocessable()
             ->assertJsonValidationErrors(['codigo']);
@@ -224,7 +226,7 @@ class InvProductoTest extends TestCase
             ->postJson(route('inv-productos.store'), [
                 'codigo' => 'TEST-001',
                 'nombre' => 'Test',
-                'tipo'   => 'invalido',
+                'tipo' => 'invalido',
             ])
             ->assertUnprocessable()
             ->assertJsonValidationErrors(['tipo']);
@@ -247,8 +249,8 @@ class InvProductoTest extends TestCase
     public function show_retorna_producto_con_relaciones(): void
     {
         $producto = InvProducto::factory()->create([
-            'nombre'          => 'Camisa',
-            'categoria_id'    => $this->categoria->id,
+            'nombre' => 'Camisa',
+            'categoria_id' => $this->categoria->id,
             'unidad_medida_id' => $this->unidad->id,
         ]);
 
@@ -278,7 +280,7 @@ class InvProductoTest extends TestCase
             ->putJson(route('inv-productos.update', $producto), [
                 'codigo' => $producto->codigo,
                 'nombre' => 'Actualizado',
-                'tipo'   => 'simple',
+                'tipo' => 'simple',
                 'status' => 1,
             ])
             ->assertOk()
@@ -330,8 +332,8 @@ class InvProductoTest extends TestCase
     public function force_delete_retorna_422_si_el_producto_tiene_registros_asociados(): void
     {
         $grupo = InvProducto::factory()->grupo()->create();
-        $kit   = InvProducto::factory()->kit()->create([
-            'categoria_id'     => $this->categoria->id,
+        $kit = InvProducto::factory()->kit()->create([
+            'categoria_id' => $this->categoria->id,
             'unidad_medida_id' => $this->unidad->id,
         ]);
         InvKitComponente::create(['kit_id' => $kit->id, 'grupo_producto_id' => $grupo->id, 'cantidad' => 1, 'orden' => 1]);
@@ -347,7 +349,7 @@ class InvProductoTest extends TestCase
     /** @test */
     public function trashed_retorna_solo_eliminados(): void
     {
-        $activo    = InvProducto::factory()->create();
+        $activo = InvProducto::factory()->create();
         $eliminado = InvProducto::factory()->create();
         $eliminado->delete();
 
@@ -398,8 +400,8 @@ class InvProductoTest extends TestCase
     public function importar_inserta_productos_desde_csv_valido(): void
     {
         $csv = "codigo,nombre,tipo,categoria,unidad_medida,descripcion,status\n"
-             . "CAM-001,Camisa Escolar,simple,{$this->categoria->nombre},{$this->unidad->nombre},Camisa blanca,1\n"
-             . "PAN-001,Pantalon,simple,,,,1";
+             ."CAM-001,Camisa Escolar,simple,{$this->categoria->nombre},{$this->unidad->nombre},Camisa blanca,1\n"
+             .'PAN-001,Pantalon,simple,,,,1';
 
         $archivo = UploadedFile::fake()->createWithContent('catalogo.csv', $csv);
 
@@ -577,7 +579,7 @@ class InvProductoTest extends TestCase
     /** @test */
     public function buscar_no_retorna_productos_eliminados(): void
     {
-        $activo   = InvProducto::factory()->create(['nombre' => 'Camisa Activa',   'status' => 1]);
+        $activo = InvProducto::factory()->create(['nombre' => 'Camisa Activa',   'status' => 1]);
         $eliminado = InvProducto::factory()->create(['nombre' => 'Camisa Eliminada', 'status' => 1]);
         $eliminado->delete();
 

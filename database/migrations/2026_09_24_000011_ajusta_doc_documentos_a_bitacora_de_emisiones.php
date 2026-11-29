@@ -20,8 +20,6 @@ return new class extends Migration
      * corresponde a la matrícula y no a cada impresión.
      *
      * Las columnas de los archivos subidos al repositorio se conservan intactas.
-     *
-     * @return void
      */
     public function up(): void
     {
@@ -48,8 +46,6 @@ return new class extends Migration
 
     /**
      * Revierte las migraciones.
-     *
-     * @return void
      */
     public function down(): void
     {

@@ -34,15 +34,15 @@ class MatriculaSaludTest extends TestCase
     private function payload(array $overrides = []): array
     {
         return array_merge([
-            'sede_id'            => Sede::factory()->create()->id,
-            'curso_id'           => Curso::factory()->create()->id,
-            'ciclo_id'           => Ciclo::factory()->create()->id,
-            'estudiante_id'      => User::factory()->create()->id,
+            'sede_id' => Sede::factory()->create()->id,
+            'curso_id' => Curso::factory()->create()->id,
+            'ciclo_id' => Ciclo::factory()->create()->id,
+            'estudiante_id' => User::factory()->create()->id,
             'matriculado_por_id' => $this->usuario->id,
-            'comercial_id'       => $this->usuario->id,
-            'fecha_matricula'    => now()->format('Y-m-d'),
-            'fecha_inicio'       => now()->addDay()->format('Y-m-d'),
-            'monto'              => 500000,
+            'comercial_id' => $this->usuario->id,
+            'fecha_matricula' => now()->format('Y-m-d'),
+            'fecha_inicio' => now()->addDay()->format('Y-m-d'),
+            'monto' => 500000,
         ], $overrides);
     }
 
@@ -55,10 +55,10 @@ class MatriculaSaludTest extends TestCase
     public function guarda_el_tipo_de_discapacidad_y_la_enfermedad(): void
     {
         $this->crear([
-            'discapacidad'           => true,
-            'tipo_discapacidad'      => 'ceguera',
+            'discapacidad' => true,
+            'tipo_discapacidad' => 'ceguera',
             'enfermedad_prioritaria' => true,
-            'enfermedad_detalle'     => 'Diabetes tipo 2',
+            'enfermedad_detalle' => 'Diabetes tipo 2',
         ])->assertCreated()
             ->assertJsonPath('data.tipo_discapacidad', 'ceguera')
             ->assertJsonPath('data.tipo_discapacidad_texto', 'Ceguera')
@@ -93,10 +93,10 @@ class MatriculaSaludTest extends TestCase
     public function limpia_el_detalle_cuando_la_condicion_se_desmarca(): void
     {
         $id = $this->crear([
-            'discapacidad'           => true,
-            'tipo_discapacidad'      => 'sordera_profunda',
+            'discapacidad' => true,
+            'tipo_discapacidad' => 'sordera_profunda',
             'enfermedad_prioritaria' => true,
-            'enfermedad_detalle'     => 'Asma',
+            'enfermedad_detalle' => 'Asma',
         ])->assertCreated()->json('data.id');
 
         $this->actingAs($this->usuario)

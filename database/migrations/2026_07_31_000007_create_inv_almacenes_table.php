@@ -9,8 +9,6 @@ return new class extends Migration
     /**
      * Crea las tablas inv_almacenes (bodegas por sede) e inv_almacen_usuario
      * (pivot para controlar qué cajeros tienen acceso a cada almacén).
-     *
-     * @return void
      */
     public function up(): void
     {
@@ -48,8 +46,6 @@ return new class extends Migration
 
     /**
      * Elimina las tablas inv_almacen_usuario e inv_almacenes.
-     *
-     * @return void
      */
     public function down(): void
     {

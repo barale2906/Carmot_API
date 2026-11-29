@@ -11,8 +11,6 @@ return new class extends Migration
      *
      * Crea la tabla lp_lista_precio_poblacion que establece la relación
      * muchos a muchos entre listas de precios y poblaciones (ciudades).
-     *
-     * @return void
      */
     public function up(): void
     {
@@ -26,14 +24,14 @@ return new class extends Migration
 
             // Foreign keys
             $table->foreign('lista_precio_id')
-                  ->references('id')
-                  ->on('lp_listas_precios')
-                  ->onDelete('cascade');
+                ->references('id')
+                ->on('lp_listas_precios')
+                ->onDelete('cascade');
 
             $table->foreign('poblacion_id')
-                  ->references('id')
-                  ->on('poblacions')
-                  ->onDelete('cascade');
+                ->references('id')
+                ->on('poblacions')
+                ->onDelete('cascade');
 
             // Unique constraint para evitar duplicados
             $table->unique(['lista_precio_id', 'poblacion_id'], 'uk_lista_poblacion');
@@ -48,8 +46,6 @@ return new class extends Migration
      * Revierte las migraciones.
      *
      * Elimina la tabla lp_lista_precio_poblacion si existe.
-     *
-     * @return void
      */
     public function down(): void
     {

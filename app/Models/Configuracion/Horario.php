@@ -30,13 +30,12 @@ use Illuminate\Database\Eloquent\SoftDeletes;
  * @property \Carbon\Carbon $created_at Fecha de creación del registro
  * @property \Carbon\Carbon $updated_at Fecha de última actualización del registro
  * @property \Carbon\Carbon|null $deleted_at Fecha de eliminación (soft delete)
- *
  * @property-read \App\Models\Configuracion\Sede $sede Sede a la que pertenece el horario
  * @property-read \App\Models\Configuracion\Area $area Área asociada al horario
  */
 class Horario extends Model
 {
-    use HasFactory, SoftDeletes, HasActiveStatus, HasHorarioFilterScopes, HasSortingScopes, HasRelationScopes;
+    use HasActiveStatus, HasFactory, HasHorarioFilterScopes, HasRelationScopes, HasSortingScopes, SoftDeletes;
 
     /**
      * Mapeo de Carbon::dayOfWeek (0 = domingo) al valor del enum `dia`.
@@ -69,8 +68,6 @@ class Horario extends Model
     /**
      * Relación con Sede (muchos a uno).
      * Un horario pertenece a una sede.
-     *
-     * @return BelongsTo
      */
     public function sede(): BelongsTo
     {
@@ -80,8 +77,6 @@ class Horario extends Model
     /**
      * Relación con Area (muchos a uno).
      * Un horario pertenece a un área.
-     *
-     * @return BelongsTo
      */
     public function area(): BelongsTo
     {
@@ -91,50 +86,42 @@ class Horario extends Model
     /**
      * Obtiene las relaciones permitidas para este modelo.
      * Sobrescribe el método del trait HasRelationScopes.
-     *
-     * @return array
      */
     protected function getAllowedRelations(): array
     {
         return [
             'sede',
-            'area'
+            'area',
         ];
     }
 
     /**
      * Obtiene las relaciones por defecto a cargar.
      * Sobrescribe el método del trait HasRelationScopes.
-     *
-     * @return array
      */
     protected function getDefaultRelations(): array
     {
         return [
             'sede',
-            'area'
+            'area',
         ];
     }
 
     /**
      * Obtiene las relaciones que pueden ser contadas.
      * Sobrescribe el método del trait HasRelationScopes.
-     *
-     * @return array
      */
     protected function getCountableRelations(): array
     {
         return [
             'sede',
-            'area'
+            'area',
         ];
     }
 
     /**
      * Obtiene los campos permitidos para ordenamiento.
      * Sobrescribe el método del trait HasSortingScopes.
-     *
-     * @return array
      */
     protected function getAllowedSortFields(): array
     {
@@ -149,7 +136,7 @@ class Horario extends Model
             'hora',
             'status',
             'created_at',
-            'updated_at'
+            'updated_at',
         ];
     }
 }

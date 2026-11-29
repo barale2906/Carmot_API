@@ -31,50 +31,51 @@ class InvVentaService
     /**
      * Crea un pedido nuevo con el primer abono (o pago total).
      *
-     * @param array $datos {
-     *   estudiante_id: int,
-     *   sede_id: int,
-     *   almacen_id: int,
-     *   cajero_id: int,
-     *   items: [{producto_id, cantidad, descuento_id?, entregar?: bool, entrega_completa?: bool}],
-     *   monto_abono: float,
-     *   medios_pago: [{medio_pago, valor, referencia?, cuenta_bancaria_id?}],
-     *   observaciones?: string,
-     *   entrega_inmediata?: bool,
-     *   variantes_kit?: [{item_index?: int, pedido_item_id?: int, componentes: [{kit_componente_id, producto_entregado_id}]}]
-     * }
+     * @param  array  $datos  {
+     *                        estudiante_id: int,
+     *                        sede_id: int,
+     *                        almacen_id: int,
+     *                        cajero_id: int,
+     *                        items: [{producto_id, cantidad, descuento_id?, entregar?: bool, entrega_completa?: bool}],
+     *                        monto_abono: float,
+     *                        medios_pago: [{medio_pago, valor, referencia?, cuenta_bancaria_id?}],
+     *                        observaciones?: string,
+     *                        entrega_inmediata?: bool,
+     *                        variantes_kit?: [{item_index?: int, pedido_item_id?: int, componentes: [{kit_componente_id, producto_entregado_id}]}]
+     *                        }
      * @return array{pedido: InvPedido, recibo: ReciboPago}
+     *
      * @throws \RuntimeException Si no hay precio vigente para algún producto o el abono supera el total.
      */
     public static function crearPedido(array $datos): array
     {
         return DB::transaction(function () use ($datos) {
-            $sede       = Sede::findOrFail($datos['sede_id']);
+            $sede = Sede::findOrFail($datos['sede_id']);
             $poblacionId = $sede->poblacion_id;
 
             // Calcular valor total resolviendo precios
             $itemsConPrecio = [];
-            $valorTotal     = 0;
+            $valorTotal = 0;
 
             foreach ($datos['items'] as $item) {
                 $precio = InvPrecioProducto::precioVigente($item['producto_id'], $poblacionId);
 
-                if (!$precio) {
+                if (! $precio) {
                     throw new \RuntimeException(
                         "No hay precio vigente para el producto ID {$item['producto_id']} en la sede seleccionada."
                     );
                 }
 
-                $precioLista      = (float) $precio->precio;
+                $precioLista = (float) $precio->precio;
                 $descuentoUnitario = 0.0;
-                $precioFinal      = $precioLista;
+                $precioFinal = $precioLista;
 
-                if (!empty($item['descuento_id'])) {
+                if (! empty($item['descuento_id'])) {
                     $descuento = Descuento::find($item['descuento_id']);
 
                     if ($descuento && $descuento->estaVigente()) {
                         $descuentoUnitario = $descuento->calcularDescuento($precioLista);
-                        $precioFinal       = max(0, $precioLista - $descuentoUnitario);
+                        $precioFinal = max(0, $precioLista - $descuentoUnitario);
                     }
                 }
 
@@ -82,13 +83,13 @@ class InvVentaService
                 $valorTotal += $subtotal;
 
                 $itemsConPrecio[] = [
-                    'producto_id'        => $item['producto_id'],
-                    'cantidad'           => $item['cantidad'],
-                    'entrega_completa'   => (bool) ($item['entrega_completa'] ?? false),
-                    'precio_lista'       => $precioLista,
+                    'producto_id' => $item['producto_id'],
+                    'cantidad' => $item['cantidad'],
+                    'entrega_completa' => (bool) ($item['entrega_completa'] ?? false),
+                    'precio_lista' => $precioLista,
                     'descuento_unitario' => $descuentoUnitario,
-                    'precio_unitario'    => $precioFinal,
-                    'subtotal'           => $subtotal,
+                    'precio_unitario' => $precioFinal,
+                    'subtotal' => $subtotal,
                 ];
             }
 
@@ -96,7 +97,7 @@ class InvVentaService
                 ->sum(fn ($i) => $i['descuento_unitario'] * $i['cantidad']);
 
             $montoAbono = (float) $datos['monto_abono'];
-            $saldo      = round($valorTotal - $montoAbono, 2);
+            $saldo = round($valorTotal - $montoAbono, 2);
 
             // Los sobrecargos van al recibo, no al pedido: el abono nunca supera el valor de los productos.
             if ($saldo < 0) {
@@ -108,20 +109,20 @@ class InvVentaService
             // Una transferencia por aprobar todavía no es pago: el pedido nace sin abono.
             if (static::esTransferencia($datos['medios_pago'])) {
                 $montoAbono = 0.0;
-                $saldo      = round($valorTotal, 2);
+                $saldo = round($valorTotal, 2);
             }
 
             // Crear el pedido
             $pedido = InvPedido::create([
-                'estudiante_id'   => $datos['estudiante_id'],
-                'sede_id'         => $datos['sede_id'],
-                'almacen_id'      => $datos['almacen_id'],
-                'cajero_id'       => $datos['cajero_id'],
-                'valor_total'     => $valorTotal,
+                'estudiante_id' => $datos['estudiante_id'],
+                'sede_id' => $datos['sede_id'],
+                'almacen_id' => $datos['almacen_id'],
+                'cajero_id' => $datos['cajero_id'],
+                'valor_total' => $valorTotal,
                 'abono_acumulado' => $montoAbono,
-                'saldo'           => $saldo,
-                'status'          => $saldo <= 0 ? InvPedido::STATUS_PAGADO : InvPedido::STATUS_ACTIVO,
-                'observaciones'   => $datos['observaciones'] ?? null,
+                'saldo' => $saldo,
+                'status' => $saldo <= 0 ? InvPedido::STATUS_PAGADO : InvPedido::STATUS_ACTIVO,
+                'observaciones' => $datos['observaciones'] ?? null,
             ]);
 
             // Crear los ítems conservando el orden del request para poder resolver
@@ -158,10 +159,10 @@ class InvVentaService
             }
 
             return [
-                'pedido'            => $pedido->load(['items.producto', 'almacen', 'sede'])->cargarAbonoPendienteAprobacion(),
-                'recibo'            => $reciboResult['recibo'],
+                'pedido' => $pedido->load(['items.producto', 'almacen', 'sede'])->cargarAbonoPendienteAprobacion(),
+                'recibo' => $reciboResult['recibo'],
                 'mediosPagoCreados' => $reciboResult['mediosPagoCreados'],
-                'esTransferencia'   => $reciboResult['esTransferencia'],
+                'esTransferencia' => $reciboResult['esTransferencia'],
             ];
         });
     }
@@ -174,8 +175,7 @@ class InvVentaService
      * producto dentro del arreglo `items`. Se acepta también `pedido_item_id` para
      * el flujo de abono, donde los ítems ya existen.
      *
-     * @param array           $variantesKit
-     * @param array<int, int> $idsPorIndice  indice del request => inv_pedido_items.id
+     * @param  array<int, int>  $idsPorIndice  indice del request => inv_pedido_items.id
      * @return array<int, array<string, mixed>>
      */
     private static function resolverVariantes(array $variantesKit, array $idsPorIndice): array
@@ -191,7 +191,7 @@ class InvVentaService
 
                 return [
                     'pedido_item_id' => $pedidoItemId,
-                    'componentes'    => $variante['componentes'] ?? [],
+                    'componentes' => $variante['componentes'] ?? [],
                 ];
             })
             ->filter()
@@ -205,9 +205,9 @@ class InvVentaService
      * Cada ítem puede traer `entregar: false` para venderse sin descargar inventario
      * (el estudiante lo retira después). Si ningún ítem lo indica, se despachan todos.
      *
-     * @param array           $items         Ítems tal como llegaron en el request
-     * @param array<int, int> $idsPorIndice  indice del request => inv_pedido_items.id
-     * @return array<int, int>|null  IDs a despachar, o null para despachar todos
+     * @param  array  $items  Ítems tal como llegaron en el request
+     * @param  array<int, int>  $idsPorIndice  indice del request => inv_pedido_items.id
+     * @return array<int, int>|null IDs a despachar, o null para despachar todos
      */
     private static function resolverItemsAEntregar(array $items, array $idsPorIndice): ?array
     {
@@ -231,16 +231,16 @@ class InvVentaService
     /**
      * Registra un abono a un pedido activo.
      *
-     * @param InvPedido $pedido
-     * @param array $datos {
-     *   cajero_id: int,
-     *   monto_abono: float,
-     *   medios_pago: [{medio_pago, valor, referencia?, cuenta_bancaria_id?}],
-     *   entrega_inmediata?: bool,
-     *   items_a_entregar?: int[],
-     *   variantes_kit?: array
-     * }
+     * @param  array  $datos  {
+     *                        cajero_id: int,
+     *                        monto_abono: float,
+     *                        medios_pago: [{medio_pago, valor, referencia?, cuenta_bancaria_id?}],
+     *                        entrega_inmediata?: bool,
+     *                        items_a_entregar?: int[],
+     *                        variantes_kit?: array
+     *                        }
      * @return array{pedido: InvPedido, recibo: ReciboPago}
+     *
      * @throws \RuntimeException Si el abono supera el saldo descontando las transferencias por aprobar.
      */
     public static function abonarPedido(InvPedido $pedido, array $datos): array
@@ -251,7 +251,7 @@ class InvVentaService
             }
 
             $montoAbono = (float) $datos['monto_abono'];
-            $pendiente  = $pedido->montoPendienteAprobacion();
+            $pendiente = $pedido->montoPendienteAprobacion();
             $disponible = round((float) $pedido->saldo - $pendiente, 2);
 
             if ($montoAbono > $disponible) {
@@ -266,21 +266,21 @@ class InvVentaService
                 $reciboResult = static::crearRecibo($pedido, $montoAbono, $datos);
 
                 return [
-                    'pedido'            => $pedido->load(['items.producto', 'almacen', 'sede'])->cargarAbonoPendienteAprobacion(),
-                    'recibo'            => $reciboResult['recibo'],
+                    'pedido' => $pedido->load(['items.producto', 'almacen', 'sede'])->cargarAbonoPendienteAprobacion(),
+                    'recibo' => $reciboResult['recibo'],
                     'mediosPagoCreados' => $reciboResult['mediosPagoCreados'],
-                    'esTransferencia'   => true,
+                    'esTransferencia' => true,
                 ];
             }
 
             $nuevaAcumulado = round((float) $pedido->abono_acumulado + $montoAbono, 2);
-            $nuevoSaldo     = round((float) $pedido->valor_total - $nuevaAcumulado, 2);
-            $nuevoStatus    = $nuevoSaldo <= 0 ? InvPedido::STATUS_PAGADO : InvPedido::STATUS_ACTIVO;
+            $nuevoSaldo = round((float) $pedido->valor_total - $nuevaAcumulado, 2);
+            $nuevoStatus = $nuevoSaldo <= 0 ? InvPedido::STATUS_PAGADO : InvPedido::STATUS_ACTIVO;
 
             $pedido->update([
                 'abono_acumulado' => $nuevaAcumulado,
-                'saldo'           => $nuevoSaldo,
-                'status'          => $nuevoStatus,
+                'saldo' => $nuevoSaldo,
+                'status' => $nuevoStatus,
             ]);
 
             $reciboResult = static::crearRecibo($pedido, $montoAbono, $datos);
@@ -301,10 +301,10 @@ class InvVentaService
             }
 
             return [
-                'pedido'            => $pedido->load(['items.producto', 'almacen', 'sede'])->cargarAbonoPendienteAprobacion(),
-                'recibo'            => $reciboResult['recibo'],
+                'pedido' => $pedido->load(['items.producto', 'almacen', 'sede'])->cargarAbonoPendienteAprobacion(),
+                'recibo' => $reciboResult['recibo'],
                 'mediosPagoCreados' => $reciboResult['mediosPagoCreados'],
-                'esTransferencia'   => $reciboResult['esTransferencia'],
+                'esTransferencia' => $reciboResult['esTransferencia'],
             ];
         });
     }
@@ -319,9 +319,8 @@ class InvVentaService
      *
      * Debe ejecutarse dentro de la misma transacción que aprueba el recibo.
      *
-     * @param ReciboPago $recibo
-     * @param int        $usuarioId  Validador que aprueba
-     * @return void
+     * @param  int  $usuarioId  Validador que aprueba
+     *
      * @throws \RuntimeException Si el pedido ya no está activo o el abono supera su saldo.
      */
     public static function confirmarTransferencia(ReciboPago $recibo, int $usuarioId): void
@@ -330,7 +329,7 @@ class InvVentaService
 
         foreach ($recibo->pedidoLinks as $link) {
             $pedido = $link->pedido;
-            $monto  = (float) $link->monto_abonado;
+            $monto = (float) $link->monto_abonado;
 
             if ($pedido->status !== InvPedido::STATUS_ACTIVO) {
                 throw new \RuntimeException(
@@ -345,12 +344,12 @@ class InvVentaService
             }
 
             $nuevoAcumulado = round((float) $pedido->abono_acumulado + $monto, 2);
-            $nuevoSaldo     = round((float) $pedido->valor_total - $nuevoAcumulado, 2);
+            $nuevoSaldo = round((float) $pedido->valor_total - $nuevoAcumulado, 2);
 
             $pedido->update([
                 'abono_acumulado' => $nuevoAcumulado,
-                'saldo'           => $nuevoSaldo,
-                'status'          => $nuevoSaldo <= 0 ? InvPedido::STATUS_PAGADO : InvPedido::STATUS_ACTIVO,
+                'saldo' => $nuevoSaldo,
+                'status' => $nuevoSaldo <= 0 ? InvPedido::STATUS_PAGADO : InvPedido::STATUS_ACTIVO,
             ]);
 
             if ($pedido->status === InvPedido::STATUS_PAGADO) {
@@ -369,8 +368,6 @@ class InvVentaService
      *
      * Debe ejecutarse dentro de la misma transacción que anula el recibo.
      *
-     * @param ReciboPago $recibo
-     * @return void
      * @throws \RuntimeException Si algún pedido vinculado no está activo.
      */
     public static function revertirAbono(ReciboPago $recibo): void
@@ -394,16 +391,13 @@ class InvVentaService
 
             $pedido->update([
                 'abono_acumulado' => $nuevoAcumulado,
-                'saldo'           => round((float) $pedido->valor_total - $nuevoAcumulado, 2),
+                'saldo' => round((float) $pedido->valor_total - $nuevoAcumulado, 2),
             ]);
         }
     }
 
     /**
      * Indica si los medios de pago incluyen transferencia (el recibo queda por aprobar).
-     *
-     * @param array $mediosPago
-     * @return bool
      */
     public static function esTransferencia(array $mediosPago): bool
     {
@@ -414,9 +408,6 @@ class InvVentaService
      * Crea el ReciboPago y sus medios de pago, y lo vincula al pedido.
      * Detecta si el pago es por transferencia y ajusta el status a PENDIENTE_APROBACION.
      *
-     * @param InvPedido $pedido
-     * @param float     $monto
-     * @param array     $datos
      * @return array{recibo: ReciboPago, mediosPagoCreados: ReciboPagoMedioPago[], esTransferencia: bool}
      */
     public static function crearRecibo(InvPedido $pedido, float $monto, array $datos): array
@@ -433,18 +424,18 @@ class InvVentaService
         $bancoNombre = $datosCuenta['banco'] ?? null;
 
         $recibo = ReciboPago::create([
-            'origen'            => ReciboPago::ORIGEN_INVENTARIOS,
-            'sede_id'           => $pedido->sede_id,
-            'estudiante_id'     => $pedido->estudiante_id,
-            'cajero_id'         => $datos['cajero_id'],
-            'turno_caja_id'     => LdTurnoCaja::paraFacturar((int) $datos['cajero_id'], $datos['turno_caja_id'] ?? null)?->id,
-            'fecha_recibo'      => now()->toDateString(),
+            'origen' => ReciboPago::ORIGEN_INVENTARIOS,
+            'sede_id' => $pedido->sede_id,
+            'estudiante_id' => $pedido->estudiante_id,
+            'cajero_id' => $datos['cajero_id'],
+            'turno_caja_id' => LdTurnoCaja::paraFacturar((int) $datos['cajero_id'], $datos['turno_caja_id'] ?? null)?->id,
+            'fecha_recibo' => now()->toDateString(),
             'fecha_transaccion' => now(),
-            'valor_total'       => $monto,
-            'descuento_total'   => $descuentoTotal,
-            'sobrecargo_total'  => 0,
-            'banco'             => $esTransferencia ? $bancoNombre : null,
-            'status'            => $esTransferencia
+            'valor_total' => $monto,
+            'descuento_total' => $descuentoTotal,
+            'sobrecargo_total' => 0,
+            'banco' => $esTransferencia ? $bancoNombre : null,
+            'status' => $esTransferencia
                 ? ReciboPago::STATUS_PENDIENTE_APROBACION
                 : ReciboPago::STATUS_CREADO,
         ]);
@@ -452,22 +443,22 @@ class InvVentaService
         $mediosPagoCreados = [];
         foreach ($datos['medios_pago'] as $mp) {
             $mediosPagoCreados[] = ReciboPagoMedioPago::create(array_merge([
-                'recibo_pago_id'      => $recibo->id,
-                'medio_pago'          => $mp['medio_pago'],
-                'valor'               => $mp['valor'],
-                'referencia'          => $mp['referencia'] ?? null,
-                'banco_id'            => $mp['banco_id'] ?? null,
-                'banco'               => $mp['banco'] ?? null,
-                'tipo_tarjeta'        => $mp['tipo_tarjeta'] ?? null,
-                'numero_transaccion'  => $mp['numero_transaccion'] ?? null,
+                'recibo_pago_id' => $recibo->id,
+                'medio_pago' => $mp['medio_pago'],
+                'valor' => $mp['valor'],
+                'referencia' => $mp['referencia'] ?? null,
+                'banco_id' => $mp['banco_id'] ?? null,
+                'banco' => $mp['banco'] ?? null,
+                'tipo_tarjeta' => $mp['tipo_tarjeta'] ?? null,
+                'numero_transaccion' => $mp['numero_transaccion'] ?? null,
                 'fecha_transferencia' => $mp['fecha_transferencia'] ?? null,
             ], $mp['medio_pago'] === 'transferencia' ? $datosCuenta : []));
         }
 
         ReciboPagoInvPedido::create([
             'recibo_pago_id' => $recibo->id,
-            'pedido_id'      => $pedido->id,
-            'monto_abonado'  => $monto,
+            'pedido_id' => $pedido->id,
+            'monto_abonado' => $monto,
         ]);
 
         return ['recibo' => $recibo, 'mediosPagoCreados' => $mediosPagoCreados, 'esTransferencia' => $esTransferencia];

@@ -19,9 +19,9 @@ class InvCategoriaFactory extends Factory
         ];
 
         return [
-            'nombre'      => $this->faker->unique()->randomElement($categorias) . ' ' . $this->faker->word(),
+            'nombre' => $this->faker->unique()->randomElement($categorias).' '.$this->faker->word(),
             'descripcion' => $this->faker->optional()->sentence(),
-            'status'      => $this->faker->randomElement([0, 1]),
+            'status' => $this->faker->randomElement([0, 1]),
         ];
     }
 

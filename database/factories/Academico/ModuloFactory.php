@@ -18,9 +18,9 @@ class ModuloFactory extends Factory
     public function definition(): array
     {
         return [
-            'nombre'    => fake()->words(2, true), // Mejor para nombres de módulos
-            'duracion'  => fake()->randomElement([10, 15, 20, 25, 30]),
-            'status'    => fake()->randomElement([0, 1]),
+            'nombre' => fake()->words(2, true), // Mejor para nombres de módulos
+            'duracion' => fake()->randomElement([10, 15, 20, 25, 30]),
+            'status' => fake()->randomElement([0, 1]),
         ];
     }
 
@@ -42,7 +42,7 @@ class ModuloFactory extends Factory
     public function withCursos(array $cursoIds = [])
     {
         return $this->afterCreating(function ($modulo) use ($cursoIds) {
-            if (!empty($cursoIds)) {
+            if (! empty($cursoIds)) {
                 $modulo->cursos()->attach($cursoIds);
             }
         });

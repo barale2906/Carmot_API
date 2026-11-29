@@ -11,15 +11,15 @@ trait HasActivoFilterScopes
     {
         return $query->where(function ($q) use ($search) {
             $q->when(ctype_digit($search), fn ($q) => $q->orWhere('id', (int) $search))
-              ->orWhere('nombre', 'like', '%' . $search . '%')
-              ->orWhere('serial', 'like', '%' . $search . '%');
+                ->orWhere('nombre', 'like', '%'.$search.'%')
+                ->orWhere('serial', 'like', '%'.$search.'%');
         });
     }
 
     /**
      * Activos de las sedes indicadas (las que el usuario puede ver).
      *
-     * @param array<int> $sedeIds
+     * @param  array<int>  $sedeIds
      */
     public function scopeDeSedes($query, array $sedeIds)
     {

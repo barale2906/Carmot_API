@@ -44,7 +44,7 @@ class RouteServiceProvider extends ServiceProvider
                 }
 
                 // Prefijo basado en el nombre del archivo (sin extensión)
-                $prefix = 'api/' . pathinfo($filename, PATHINFO_FILENAME);
+                $prefix = 'api/'.pathinfo($filename, PATHINFO_FILENAME);
 
                 Route::middleware('api')
                     ->prefix($prefix)

@@ -12,8 +12,6 @@ return new class extends Migration
      *
      * Nota: grupo_producto_id apunta a un producto de tipo 'grupo' o 'simple'.
      * La variante concreta se selecciona al momento de la entrega.
-     *
-     * @return void
      */
     public function up(): void
     {
@@ -47,8 +45,6 @@ return new class extends Migration
 
     /**
      * Elimina la tabla inv_kit_componentes.
-     *
-     * @return void
      */
     public function down(): void
     {

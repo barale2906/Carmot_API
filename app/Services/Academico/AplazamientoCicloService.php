@@ -27,8 +27,7 @@ class AplazamientoCicloService
     public function __construct(
         private readonly CalendarioGrupoService $calendarioGrupo,
         private readonly RecalculoCalendarioService $recalculo,
-    ) {
-    }
+    ) {}
 
     // -------------------------------------------------------------------------
     // aplicar
@@ -39,19 +38,17 @@ class AplazamientoCicloService
      * Mueve: fecha_inicio del ciclo, fechas de grupos (pivot), clases programadas (realineadas)
      * y opcionalmente la cartera. Registra el aplazamiento.
      *
-     * @param Ciclo $ciclo
-     * @param array $datos  Keys: tipo_aplazamiento_id, fecha_reinicio_probable, fecha_aplazamiento?, mover_cartera?, observaciones?
-     * @return Aplazamiento
+     * @param  array  $datos  Keys: tipo_aplazamiento_id, fecha_reinicio_probable, fecha_aplazamiento?, mover_cartera?, observaciones?
      */
     public function aplicar(Ciclo $ciclo, array $datos): Aplazamiento
     {
-        $fechaInicioOriginal   = $ciclo->fecha_inicio->copy();
+        $fechaInicioOriginal = $ciclo->fecha_inicio->copy();
         $fechaReInicioProbable = Carbon::parse($datos['fecha_reinicio_probable']);
-        $dias                  = (int) $fechaInicioOriginal->diffInDays($fechaReInicioProbable);
+        $dias = (int) $fechaInicioOriginal->diffInDays($fechaReInicioProbable);
 
         // 1. Mover fecha_inicio (y fecha_fin si es manual)
         $ciclo->fecha_inicio = $fechaReInicioProbable;
-        if (!$ciclo->fecha_fin_automatica && $ciclo->fecha_fin) {
+        if (! $ciclo->fecha_fin_automatica && $ciclo->fecha_fin) {
             $ciclo->fecha_fin = $ciclo->fecha_fin->copy()->addDays($dias);
         }
         $ciclo->saveQuietly();
@@ -70,19 +67,19 @@ class AplazamientoCicloService
         }
 
         return Aplazamiento::create([
-            'ciclo_id'               => $ciclo->id,
-            'tipo_aplazamiento_id'   => $datos['tipo_aplazamiento_id'],
-            'user_id'                => Auth::id(),
-            'aplazamiento_padre_id'  => null,
-            'fecha_aplazamiento'     => $datos['fecha_aplazamiento'] ?? now()->toDateString(),
-            'fecha_inicio_original'  => $fechaInicioOriginal,
+            'ciclo_id' => $ciclo->id,
+            'tipo_aplazamiento_id' => $datos['tipo_aplazamiento_id'],
+            'user_id' => Auth::id(),
+            'aplazamiento_padre_id' => null,
+            'fecha_aplazamiento' => $datos['fecha_aplazamiento'] ?? now()->toDateString(),
+            'fecha_inicio_original' => $fechaInicioOriginal,
             'fecha_reinicio_probable' => $fechaReInicioProbable,
-            'dias_aplazamiento'      => $dias,
-            'mover_cartera'          => $datos['mover_cartera'] ?? false,
-            'clases_movidas'         => $clasesMovidas,
-            'carteras_movidas'       => $carterasMov,
-            'observaciones'          => $datos['observaciones'] ?? null,
-            'estado'                 => Aplazamiento::getEstadoKey('Pendiente'),
+            'dias_aplazamiento' => $dias,
+            'mover_cartera' => $datos['mover_cartera'] ?? false,
+            'clases_movidas' => $clasesMovidas,
+            'carteras_movidas' => $carterasMov,
+            'observaciones' => $datos['observaciones'] ?? null,
+            'estado' => Aplazamiento::getEstadoKey('Pendiente'),
         ]);
     }
 
@@ -94,17 +91,15 @@ class AplazamientoCicloService
      * Confirma que el ciclo reinició en la fecha probable.
      * No mueve fechas; solo cierra el aplazamiento.
      *
-     * @param Aplazamiento $aplazamiento
-     * @param array        $datos  Keys: fecha_reinicio_real?, observaciones?
-     * @return Aplazamiento
+     * @param  array  $datos  Keys: fecha_reinicio_real?, observaciones?
      */
     public function confirmar(Aplazamiento $aplazamiento, array $datos): Aplazamiento
     {
         $aplazamiento->update([
-            'estado'             => Aplazamiento::getEstadoKey('Confirmado'),
+            'estado' => Aplazamiento::getEstadoKey('Confirmado'),
             'fecha_reinicio_real' => $datos['fecha_reinicio_real'] ?? $aplazamiento->fecha_reinicio_probable->toDateString(),
-            'dias_reales'        => $aplazamiento->dias_aplazamiento,
-            'observaciones'      => $this->appendObs($aplazamiento->observaciones, $datos['observaciones'] ?? null),
+            'dias_reales' => $aplazamiento->dias_aplazamiento,
+            'observaciones' => $this->appendObs($aplazamiento->observaciones, $datos['observaciones'] ?? null),
         ]);
 
         return $aplazamiento->fresh();
@@ -118,20 +113,19 @@ class AplazamientoCicloService
      * Amplía el aplazamiento a una fecha posterior.
      * Marca el padre como Ampliado y crea un aplazamiento hijo.
      *
-     * @param Aplazamiento $aplazamiento
-     * @param array        $datos  Keys: fecha_reinicio_probable, tipo_aplazamiento_id?, mover_cartera?, observaciones?
-     * @return Aplazamiento  el aplazamiento hijo recién creado
+     * @param  array  $datos  Keys: fecha_reinicio_probable, tipo_aplazamiento_id?, mover_cartera?, observaciones?
+     * @return Aplazamiento el aplazamiento hijo recién creado
      */
     public function ampliar(Aplazamiento $aplazamiento, array $datos): Aplazamiento
     {
-        $ciclo                = $aplazamiento->ciclo;
-        $fechaBaseActual      = $ciclo->fecha_inicio->copy(); // ya está en fecha_reinicio_probable del padre
-        $nuevaFechaReinicio   = Carbon::parse($datos['fecha_reinicio_probable']);
-        $diasAdicionales      = (int) $fechaBaseActual->diffInDays($nuevaFechaReinicio);
+        $ciclo = $aplazamiento->ciclo;
+        $fechaBaseActual = $ciclo->fecha_inicio->copy(); // ya está en fecha_reinicio_probable del padre
+        $nuevaFechaReinicio = Carbon::parse($datos['fecha_reinicio_probable']);
+        $diasAdicionales = (int) $fechaBaseActual->diffInDays($nuevaFechaReinicio);
 
         // Mover el ciclo y recalcular
         $ciclo->fecha_inicio = $nuevaFechaReinicio;
-        if (!$ciclo->fecha_fin_automatica && $ciclo->fecha_fin) {
+        if (! $ciclo->fecha_fin_automatica && $ciclo->fecha_fin) {
             $ciclo->fecha_fin = $ciclo->fecha_fin->copy()->addDays($diasAdicionales);
         }
         $ciclo->saveQuietly();
@@ -150,7 +144,7 @@ class AplazamientoCicloService
 
         // Marcar padre como Ampliado
         $aplazamiento->update([
-            'estado'       => Aplazamiento::getEstadoKey('Ampliado'),
+            'estado' => Aplazamiento::getEstadoKey('Ampliado'),
             'observaciones' => $this->appendObs($aplazamiento->observaciones, $datos['observaciones'] ?? null),
         ]);
 
@@ -158,19 +152,19 @@ class AplazamientoCicloService
         $tipoId = $datos['tipo_aplazamiento_id'] ?? $aplazamiento->tipo_aplazamiento_id;
 
         return Aplazamiento::create([
-            'ciclo_id'               => $ciclo->id,
-            'tipo_aplazamiento_id'   => $tipoId,
-            'user_id'                => Auth::id(),
-            'aplazamiento_padre_id'  => $aplazamiento->id,
-            'fecha_aplazamiento'     => now()->toDateString(),
-            'fecha_inicio_original'  => $fechaBaseActual,
+            'ciclo_id' => $ciclo->id,
+            'tipo_aplazamiento_id' => $tipoId,
+            'user_id' => Auth::id(),
+            'aplazamiento_padre_id' => $aplazamiento->id,
+            'fecha_aplazamiento' => now()->toDateString(),
+            'fecha_inicio_original' => $fechaBaseActual,
             'fecha_reinicio_probable' => $nuevaFechaReinicio,
-            'dias_aplazamiento'      => $diasAdicionales,
-            'mover_cartera'          => $moverCartera,
-            'clases_movidas'         => $clasesMovidas,
-            'carteras_movidas'       => $carterasMov,
-            'observaciones'          => $datos['observaciones'] ?? null,
-            'estado'                 => Aplazamiento::getEstadoKey('Pendiente'),
+            'dias_aplazamiento' => $diasAdicionales,
+            'mover_cartera' => $moverCartera,
+            'clases_movidas' => $clasesMovidas,
+            'carteras_movidas' => $carterasMov,
+            'observaciones' => $datos['observaciones'] ?? null,
+            'estado' => Aplazamiento::getEstadoKey('Pendiente'),
         ]);
     }
 
@@ -182,20 +176,18 @@ class AplazamientoCicloService
      * Cierra el aplazamiento anticipadamente: el ciclo reinició antes de lo previsto.
      * Ajusta fechas hacia atrás por la diferencia entre probable y real.
      *
-     * @param Aplazamiento $aplazamiento
-     * @param array        $datos  Keys: fecha_reinicio_real, observaciones?
-     * @return Aplazamiento
+     * @param  array  $datos  Keys: fecha_reinicio_real, observaciones?
      */
     public function interrumpir(Aplazamiento $aplazamiento, array $datos): Aplazamiento
     {
-        $ciclo              = $aplazamiento->ciclo;
-        $fechaReal          = Carbon::parse($datos['fecha_reinicio_real']);
-        $diasAjuste         = (int) $fechaReal->diffInDays($aplazamiento->fecha_reinicio_probable); // días a restar
-        $diasReales         = (int) $aplazamiento->fecha_inicio_original->diffInDays($fechaReal);
+        $ciclo = $aplazamiento->ciclo;
+        $fechaReal = Carbon::parse($datos['fecha_reinicio_real']);
+        $diasAjuste = (int) $fechaReal->diffInDays($aplazamiento->fecha_reinicio_probable); // días a restar
+        $diasReales = (int) $aplazamiento->fecha_inicio_original->diffInDays($fechaReal);
 
         // Mover ciclo hacia atrás
         $ciclo->fecha_inicio = $fechaReal;
-        if (!$ciclo->fecha_fin_automatica && $ciclo->fecha_fin) {
+        if (! $ciclo->fecha_fin_automatica && $ciclo->fecha_fin) {
             $ciclo->fecha_fin = $ciclo->fecha_fin->copy()->subDays($diasAjuste);
         }
         $ciclo->saveQuietly();
@@ -212,12 +204,12 @@ class AplazamientoCicloService
         }
 
         $aplazamiento->update([
-            'estado'             => Aplazamiento::getEstadoKey('Interrumpido'),
+            'estado' => Aplazamiento::getEstadoKey('Interrumpido'),
             'fecha_reinicio_real' => $fechaReal,
-            'dias_reales'        => $diasReales,
-            'clases_movidas'     => $aplazamiento->clases_movidas + abs($clasesMovidas),
-            'carteras_movidas'   => $aplazamiento->carteras_movidas + abs($carterasMov),
-            'observaciones'      => $this->appendObs($aplazamiento->observaciones, $datos['observaciones'] ?? null),
+            'dias_reales' => $diasReales,
+            'clases_movidas' => $aplazamiento->clases_movidas + abs($clasesMovidas),
+            'carteras_movidas' => $aplazamiento->carteras_movidas + abs($carterasMov),
+            'observaciones' => $this->appendObs($aplazamiento->observaciones, $datos['observaciones'] ?? null),
         ]);
 
         return $aplazamiento->fresh();
@@ -230,18 +222,16 @@ class AplazamientoCicloService
     /**
      * Deshace completamente el aplazamiento: restaura todas las fechas al origen.
      *
-     * @param Aplazamiento $aplazamiento
-     * @param array        $datos  Keys: observaciones?
-     * @return Aplazamiento
+     * @param  array  $datos  Keys: observaciones?
      */
     public function revertir(Aplazamiento $aplazamiento, array $datos = []): Aplazamiento
     {
         $ciclo = $aplazamiento->ciclo;
-        $dias  = $aplazamiento->dias_aplazamiento;
+        $dias = $aplazamiento->dias_aplazamiento;
 
         // Restaurar fecha_inicio
         $ciclo->fecha_inicio = $aplazamiento->fecha_inicio_original->copy();
-        if (!$ciclo->fecha_fin_automatica && $ciclo->fecha_fin) {
+        if (! $ciclo->fecha_fin_automatica && $ciclo->fecha_fin) {
             $ciclo->fecha_fin = $ciclo->fecha_fin->copy()->subDays($dias);
         }
         $ciclo->saveQuietly();
@@ -257,10 +247,10 @@ class AplazamientoCicloService
         }
 
         $aplazamiento->update([
-            'estado'             => Aplazamiento::getEstadoKey('Revertido'),
+            'estado' => Aplazamiento::getEstadoKey('Revertido'),
             'fecha_reinicio_real' => null,
-            'dias_reales'        => 0,
-            'observaciones'      => $this->appendObs($aplazamiento->observaciones, $datos['observaciones'] ?? null),
+            'dias_reales' => 0,
+            'observaciones' => $this->appendObs($aplazamiento->observaciones, $datos['observaciones'] ?? null),
         ]);
 
         return $aplazamiento->fresh();
@@ -308,7 +298,7 @@ class AplazamientoCicloService
 
             $cartera->update([
                 'fecha_vencimiento' => $nuevaFecha,
-                'observaciones'     => $this->appendObs($cartera->observaciones, $nota),
+                'observaciones' => $this->appendObs($cartera->observaciones, $nota),
             ]);
         }
 
@@ -320,10 +310,11 @@ class AplazamientoCicloService
      */
     private function appendObs(?string $obs, ?string $nueva): ?string
     {
-        if (!$nueva) {
+        if (! $nueva) {
             return $obs;
         }
-        return $obs ? $obs . "\n---\n" . $nueva : $nueva;
+
+        return $obs ? $obs."\n---\n".$nueva : $nueva;
     }
 
     // ---- Generadores de notas para cartera ----
@@ -331,25 +322,26 @@ class AplazamientoCicloService
     private function notaCarteraAplazamiento(Ciclo $ciclo, array $datos, int $dias): string
     {
         $fechaReinicio = Carbon::parse($datos['fecha_reinicio_probable'])->format('d/m/Y');
+
         return "[Aplazamiento] Ciclo '{$ciclo->nombre}' aplazado {$dias} días. "
-            . "Nueva fecha de reinicio: {$fechaReinicio}.";
+            ."Nueva fecha de reinicio: {$fechaReinicio}.";
     }
 
     private function notaCarteraAmpliar(Ciclo $ciclo, Aplazamiento $padre, int $dias, Carbon $nuevaFecha): string
     {
         return "[Ampliación aplaz. #{$padre->id}] Ciclo '{$ciclo->nombre}' extendido {$dias} días adicionales. "
-            . "Nueva fecha de reinicio: {$nuevaFecha->format('d/m/Y')}.";
+            ."Nueva fecha de reinicio: {$nuevaFecha->format('d/m/Y')}.";
     }
 
     private function notaCarteraInterrumpir(Ciclo $ciclo, Aplazamiento $aplaz, int $diasReales, Carbon $fechaReal): string
     {
         return "[Interrupción aplaz. #{$aplaz->id}] Ciclo '{$ciclo->nombre}' reinició anticipadamente el "
-            . "{$fechaReal->format('d/m/Y')} ({$diasReales} días efectivos de aplazamiento).";
+            ."{$fechaReal->format('d/m/Y')} ({$diasReales} días efectivos de aplazamiento).";
     }
 
     private function notaCarteraRevertir(Ciclo $ciclo, Aplazamiento $aplaz): string
     {
         return "[Reversión aplaz. #{$aplaz->id}] Ciclo '{$ciclo->nombre}' restaurado a su fecha de inicio original "
-            . '(' . $aplaz->fecha_inicio_original->format('d/m/Y') . ').';
+            .'('.$aplaz->fecha_inicio_original->format('d/m/Y').').';
     }
 }

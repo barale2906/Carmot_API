@@ -5,7 +5,8 @@ use Illuminate\Support\Facades\DB;
 
 return new class extends Migration
 {
-    private const ENTREGA_SIMPLE     = 'App\\Models\\Inventarios\\InvEntregaSimple';
+    private const ENTREGA_SIMPLE = 'App\\Models\\Inventarios\\InvEntregaSimple';
+
     private const ENTREGA_COMPONENTE = 'App\\Models\\Inventarios\\InvEntregaKitComponente';
 
     /**
@@ -20,8 +21,6 @@ return new class extends Migration
      *  3. Huérfanas: se cancelan las necesidades de pedidos anulados.
      *
      * Es idempotente: solo toca necesidades en estado pendiente.
-     *
-     * @return void
      */
     public function up(): void
     {
@@ -36,8 +35,6 @@ return new class extends Migration
      * Revierte las migraciones.
      *
      * La depuración de datos no se revierte: las necesidades eliminadas eran errores.
-     *
-     * @return void
      */
     public function down(): void
     {
@@ -47,8 +44,6 @@ return new class extends Migration
     /**
      * Por cada línea de entrega con más de una necesidad pendiente conserva la
      * preferida: la de un producto que no es grupo y, entre ellas, la más reciente.
-     *
-     * @return void
      */
     private function cancelarDuplicadas(): void
     {
@@ -57,7 +52,7 @@ return new class extends Migration
             ->where('n.status', 'pendiente')
             ->select('n.id', 'n.entregable_type', 'n.entregable_id', 'p.tipo')
             ->get()
-            ->groupBy(fn ($n) => $n->entregable_type . ':' . $n->entregable_id)
+            ->groupBy(fn ($n) => $n->entregable_type.':'.$n->entregable_id)
             ->filter(fn ($grupo) => $grupo->count() > 1);
 
         foreach ($pendientes as $grupo) {
@@ -74,13 +69,11 @@ return new class extends Migration
 
     /**
      * Atiende las necesidades pendientes cuya línea de entrega ya se entregó.
-     *
-     * @return void
      */
     private function atenderLineasEntregadas(): void
     {
         $lineas = [
-            self::ENTREGA_SIMPLE     => 'inv_entregas_simple',
+            self::ENTREGA_SIMPLE => 'inv_entregas_simple',
             self::ENTREGA_COMPONENTE => 'inv_entregas_kit_componente',
         ];
 
@@ -95,8 +88,6 @@ return new class extends Migration
 
     /**
      * Cancela las necesidades pendientes de pedidos anulados.
-     *
-     * @return void
      */
     private function cancelarDePedidosAnulados(): void
     {

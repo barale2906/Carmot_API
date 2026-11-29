@@ -24,10 +24,15 @@ class DescuentoMatriculaTest extends TestCase
     use RefreshDatabase;
 
     private User $usuario;
+
     private Sede $sede;
+
     private Curso $curso;
+
     private Ciclo $ciclo;
+
     private Programacion $programacion;
+
     private LpPrecioProducto $lp;
 
     protected function setUp(): void
@@ -42,7 +47,7 @@ class DescuentoMatriculaTest extends TestCase
         $this->usuario = User::factory()->create();
         $this->usuario->givePermissionTo(['aca_matriculaCrear', 'aca_matriculaEditar']);
 
-        $this->sede  = Sede::factory()->create();
+        $this->sede = Sede::factory()->create();
         $this->curso = Curso::factory()->create();
         $this->ciclo = Ciclo::factory()->create(['sede_id' => $this->sede->id, 'curso_id' => $this->curso->id]);
         $this->programacion = Programacion::factory()->create([
@@ -57,9 +62,9 @@ class DescuentoMatriculaTest extends TestCase
     private function descuento(array $attrs = []): Descuento
     {
         return Descuento::factory()->vigente()->promocionMatricula()->create(array_merge([
-            'tipo'                => Descuento::TIPO_PORCENTUAL,
-            'valor'               => 10,
-            'aplicacion'          => Descuento::APLICACION_MATRICULA,
+            'tipo' => Descuento::TIPO_PORCENTUAL,
+            'valor' => 10,
+            'aplicacion' => Descuento::APLICACION_MATRICULA,
             'permite_acumulacion' => false,
         ], $attrs));
     }
@@ -67,10 +72,10 @@ class DescuentoMatriculaTest extends TestCase
     private function contexto(array $overrides = []): array
     {
         return array_merge([
-            'sede_id'               => $this->sede->id,
-            'curso_id'              => $this->curso->id,
-            'ciclo_id'              => $this->ciclo->id,
-            'programacion_id'       => $this->programacion->id,
+            'sede_id' => $this->sede->id,
+            'curso_id' => $this->curso->id,
+            'ciclo_id' => $this->ciclo->id,
+            'programacion_id' => $this->programacion->id,
             'lp_precio_producto_id' => $this->lp->id,
         ], $overrides);
     }
@@ -78,12 +83,12 @@ class DescuentoMatriculaTest extends TestCase
     private function datosMatricula(array $overrides = []): array
     {
         return array_merge($this->contexto(), [
-            'estudiante_id'      => User::factory()->create()->id,
+            'estudiante_id' => User::factory()->create()->id,
             'matriculado_por_id' => $this->usuario->id,
-            'comercial_id'       => $this->usuario->id,
-            'fecha_matricula'    => now()->toDateString(),
-            'fecha_inicio'       => now()->addDay()->toDateString(),
-            'monto'              => 1000000,
+            'comercial_id' => $this->usuario->id,
+            'fecha_matricula' => now()->toDateString(),
+            'fecha_inicio' => now()->addDay()->toDateString(),
+            'monto' => 1000000,
         ], $overrides);
     }
 
@@ -308,7 +313,7 @@ class DescuentoMatriculaTest extends TestCase
         $this->assertDatabaseHas('matricula_descuento', [
             'matricula_id' => $response->json('data.id'),
             'descuento_id' => $aplica->id,
-            'tipo'         => 'porcentual',
+            'tipo' => 'porcentual',
         ]);
     }
 
@@ -386,7 +391,7 @@ class DescuentoMatriculaTest extends TestCase
     public function al_trasladar_de_programacion_el_usuario_elige_si_recalcula_los_descuentos(): void
     {
         $noche = $this->descuento(['jornadas' => [2]]);
-        $dia   = $this->descuento(['jornadas' => [0]]);
+        $dia = $this->descuento(['jornadas' => [0]]);
         $programacionDia = Programacion::factory()->create([
             'sede_id' => $this->sede->id, 'curso_id' => $this->curso->id, 'jornada' => 0, 'status' => 1,
         ]);

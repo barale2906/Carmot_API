@@ -20,7 +20,7 @@ trait HasTipo
     /**
      * Obtiene el texto del tipo basado en el número de tipo.
      *
-     * @param int|null $tipo Número del tipo
+     * @param  int|null  $tipo  Número del tipo
      * @return string Descripción del tipo
      */
     public static function getTipoText(?int $tipo): string
@@ -48,6 +48,7 @@ trait HasTipo
     public static function getTipoValidationRule(): string
     {
         $tipos = array_keys(self::getTipoOptions());
-        return 'in:' . implode(',', $tipos);
+
+        return 'in:'.implode(',', $tipos);
     }
 }

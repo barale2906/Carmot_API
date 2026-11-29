@@ -50,17 +50,15 @@ class LpProductoFactory extends Factory
 
         return [
             'tipo_producto_id' => $tipoProducto->id,
-            'nombre'           => fake()->randomElement($nombres),
-            'codigo'           => fake()->unique()->regexify('[A-Z]{3,5}-[0-9]{3,5}'),
-            'descripcion'      => fake()->optional(0.6)->paragraph(2),
-            'status'           => fake()->randomElement([0, 1]),
+            'nombre' => fake()->randomElement($nombres),
+            'codigo' => fake()->unique()->regexify('[A-Z]{3,5}-[0-9]{3,5}'),
+            'descripcion' => fake()->optional(0.6)->paragraph(2),
+            'status' => fake()->randomElement([0, 1]),
         ];
     }
 
     /**
      * Estado para crear un producto con status activo (status = 1).
-     *
-     * @return static
      */
     public function activo(): static
     {
@@ -69,8 +67,6 @@ class LpProductoFactory extends Factory
 
     /**
      * Estado para crear un producto con status inactivo (status = 0).
-     *
-     * @return static
      */
     public function inactivo(): static
     {
@@ -81,8 +77,6 @@ class LpProductoFactory extends Factory
      * Estado para crear un producto asociado al tipo 'curso'.
      * Si el tipo no existe en la BD, lo crea mediante su propia factory.
      * No vincula automáticamente a ningún Curso; usar LpProductoReferencia para eso.
-     *
-     * @return static
      */
     public function curso(): static
     {
@@ -98,8 +92,6 @@ class LpProductoFactory extends Factory
      * Estado para crear un producto asociado al tipo 'modulo'.
      * Si el tipo no existe en la BD, lo crea mediante su propia factory.
      * No vincula automáticamente a ningún Modulo; usar LpProductoReferencia para eso.
-     *
-     * @return static
      */
     public function modulo(): static
     {
@@ -115,8 +107,6 @@ class LpProductoFactory extends Factory
      * Estado para crear un producto complementario (diploma, certificado, etc.).
      * Los productos complementarios no tienen referencias académicas.
      * Si el tipo no existe en la BD, lo crea mediante su propia factory.
-     *
-     * @return static
      */
     public function complementario(): static
     {

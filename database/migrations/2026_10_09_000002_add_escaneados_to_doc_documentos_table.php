@@ -16,8 +16,6 @@ return new class extends Migration
      * u otro soporte—, a una descripción libre; por eso `tipo_documento_id` pasa
      * a ser opcional. El archivo se guarda en el disco privado del servidor
      * mientras no esté lista la integración con Google Drive.
-     *
-     * @return void
      */
     public function up(): void
     {
@@ -37,8 +35,6 @@ return new class extends Migration
      *
      * Las filas sin tipo solo pueden ser archivos subidos con descripción libre, y
      * no caben en el esquema anterior: se eliminan antes de volver a exigir el tipo.
-     *
-     * @return void
      */
     public function down(): void
     {

@@ -2,8 +2,8 @@
 
 namespace Tests\Feature\Api\Academico;
 
-use App\Models\Academico\Curso;
 use App\Models\Academico\Ciclo;
+use App\Models\Academico\Curso;
 use App\Models\Academico\Matricula;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -32,26 +32,26 @@ class MatriculaPrecargaTest extends TestCase
     public function retorna_datos_personales_de_la_matricula_mas_reciente(): void
     {
         $estudiante = User::factory()->create();
-        $curso      = Curso::factory()->create();
-        $ciclo      = Ciclo::factory()->create();
+        $curso = Curso::factory()->create();
+        $ciclo = Ciclo::factory()->create();
 
         Matricula::factory()
             ->conDatosPersonales()
             ->create([
-                'estudiante_id'  => $estudiante->id,
-                'curso_id'       => $curso->id,
-                'ciclo_id'       => $ciclo->id,
-                'created_at'     => now()->subDays(10),
+                'estudiante_id' => $estudiante->id,
+                'curso_id' => $curso->id,
+                'ciclo_id' => $ciclo->id,
+                'created_at' => now()->subDays(10),
             ]);
 
         $reciente = Matricula::factory()
             ->conDatosPersonales()
             ->create([
-                'estudiante_id'  => $estudiante->id,
-                'curso_id'       => Curso::factory()->create()->id,
-                'ciclo_id'       => $ciclo->id,
-                'celular'        => '3009999999',
-                'created_at'     => now(),
+                'estudiante_id' => $estudiante->id,
+                'curso_id' => Curso::factory()->create()->id,
+                'ciclo_id' => $ciclo->id,
+                'celular' => '3009999999',
+                'created_at' => now(),
             ]);
 
         $response = $this->actingAs($this->usuario)
@@ -152,13 +152,13 @@ class MatriculaPrecargaTest extends TestCase
     /** @test */
     public function incluye_lugar_origen_cuando_esta_registrado(): void
     {
-        $estudiante  = User::factory()->create();
+        $estudiante = User::factory()->create();
         $lugarOrigen = \App\Models\Configuracion\Poblacion::factory()->create();
 
         Matricula::factory()
             ->conDatosPersonales()
             ->create([
-                'estudiante_id'  => $estudiante->id,
+                'estudiante_id' => $estudiante->id,
                 'lugar_origen_id' => $lugarOrigen->id,
             ]);
 

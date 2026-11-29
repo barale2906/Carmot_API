@@ -29,9 +29,6 @@ class CalendarioLaboralService
     /**
      * Días no laborables activos que aplican a la sede (los de la sede + los generales).
      *
-     * @param Carbon   $desde
-     * @param Carbon   $hasta
-     * @param int|null $sedeId
      * @return array<string, string> ['Y-m-d' => nombre]
      */
     public function fechasNoLaborables(Carbon $desde, Carbon $hasta, ?int $sedeId): array
@@ -49,8 +46,6 @@ class CalendarioLaboralService
      * Precarga los días no laborables de una sede para una ventana amplia
      * (2 × TOPE_DIAS desde $desde), suficiente para planear un ciclo completo.
      *
-     * @param Carbon   $desde
-     * @param int|null $sedeId
      * @return array<string, string> ['Y-m-d' => nombre]
      */
     public function cargarNoLaborables(Carbon $desde, ?int $sedeId): array
@@ -66,10 +61,7 @@ class CalendarioLaboralService
      * Devuelve null si el grupo no tiene horarios, si no hay horas por cubrir
      * o si no se alcanza a cubrirlas dentro de TOPE_DIAS.
      *
-     * @param Grupo      $grupo
-     * @param Carbon     $desde
-     * @param float|null $horasObjetivo
-     * @param array<string, string>|null $noLaborables Precargados con cargarNoLaborables(); null = consultar
+     * @param  array<string, string>|null  $noLaborables  Precargados con cargarNoLaborables(); null = consultar
      * @return array{fecha_inicio: Carbon, fecha_fin: Carbon, sesiones: int, horas: float, dias_omitidos: array<int, array{fecha: string, nombre: string}>}|null
      */
     public function calcularRangoGrupo(Grupo $grupo, Carbon $desde, ?float $horasObjetivo = null, ?array $noLaborables = null): ?array
@@ -80,9 +72,9 @@ class CalendarioLaboralService
             return null;
         }
 
-        $fechaInicio  = null;
-        $sesiones     = 0;
-        $acumuladas   = 0.0;
+        $fechaInicio = null;
+        $sesiones = 0;
+        $acumuladas = 0.0;
         $diasOmitidos = [];
 
         $hasta = $desde->copy()->addDays(self::TOPE_DIAS);
@@ -92,6 +84,7 @@ class CalendarioLaboralService
 
             if ($sesion['no_laborable'] !== null) {
                 $diasOmitidos[$fecha] = ['fecha' => $fecha, 'nombre' => $sesion['no_laborable']];
+
                 continue;
             }
 
@@ -101,10 +94,10 @@ class CalendarioLaboralService
 
             if ($acumuladas >= $horasObjetivo) {
                 return [
-                    'fecha_inicio'  => $fechaInicio,
-                    'fecha_fin'     => $sesion['fecha']->copy(),
-                    'sesiones'      => $sesiones,
-                    'horas'         => $acumuladas,
+                    'fecha_inicio' => $fechaInicio,
+                    'fecha_fin' => $sesion['fecha']->copy(),
+                    'sesiones' => $sesiones,
+                    'horas' => $acumuladas,
                     'dias_omitidos' => array_values($diasOmitidos),
                 ];
             }
@@ -119,10 +112,7 @@ class CalendarioLaboralService
      * un día no laborable se entregan con 'no_laborable' = nombre del día,
      * para que el consumidor decida si las omite o las reporta.
      *
-     * @param Grupo  $grupo
-     * @param Carbon $desde
-     * @param Carbon $hasta
-     * @param array<string, string>|null $noLaborables Precargados; null = consultar
+     * @param  array<string, string>|null  $noLaborables  Precargados; null = consultar
      * @return \Generator<int, array{fecha: Carbon, horario: Horario, no_laborable: string|null}>
      */
     public function recorrerSesiones(Grupo $grupo, Carbon $desde, Carbon $hasta, ?array $noLaborables = null): \Generator
@@ -134,7 +124,7 @@ class CalendarioLaboralService
         }
 
         $noLaborables ??= $this->fechasNoLaborables($desde, $hasta, $grupo->sede_id);
-        $fecha          = $desde->copy()->startOfDay();
+        $fecha = $desde->copy()->startOfDay();
 
         while ($fecha->lte($hasta)) {
             $horariosDelDia = $horariosPorDia->get(Horario::DIAS_SEMANA[$fecha->dayOfWeek]);
@@ -153,15 +143,11 @@ class CalendarioLaboralService
 
     /**
      * Primer día laborable para la sede a partir de $fecha (inclusive).
-     *
-     * @param Carbon   $fecha
-     * @param int|null $sedeId
-     * @return Carbon
      */
     public function siguienteDiaLaborable(Carbon $fecha, ?int $sedeId): Carbon
     {
         $noLaborables = $this->fechasNoLaborables($fecha, $fecha->copy()->addDays(self::TOPE_DIAS), $sedeId);
-        $resultado    = $fecha->copy();
+        $resultado = $fecha->copy();
 
         while (isset($noLaborables[$resultado->toDateString()])) {
             $resultado->addDay();

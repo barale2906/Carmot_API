@@ -16,16 +16,14 @@ class AddInventariosVentaPermissionsSeeder extends Seeder
 {
     /**
      * Ejecuta el seeder de permisos.
-     *
-     * @return void
      */
     public function run(): void
     {
         app()[\Spatie\Permission\PermissionRegistrar::class]->forgetCachedPermissions();
 
         $superusuario = Role::firstOrCreate(['name' => 'superusuario', 'guard_name' => 'web']);
-        $cajero       = Role::firstOrCreate(['name' => 'cajero',       'guard_name' => 'web']);
-        $coordinador  = Role::firstOrCreate(['name' => 'coordinador',  'guard_name' => 'web']);
+        $cajero = Role::firstOrCreate(['name' => 'cajero',       'guard_name' => 'web']);
+        $coordinador = Role::firstOrCreate(['name' => 'coordinador',  'guard_name' => 'web']);
 
         // ── Precios de productos ────────────────────────────────────────────────
         Permission::firstOrCreate(['name' => 'inv_precios'],

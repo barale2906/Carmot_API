@@ -38,12 +38,19 @@ class CalendarioLaboralCicloTest extends TestCase
     private const INICIO = '2027-02-01';
 
     private User $usuario;
+
     private Sede $sede;
+
     private Curso $curso;
+
     private Modulo $moduloA;
+
     private Modulo $moduloB;
+
     private Grupo $grupoA;
+
     private Grupo $grupoB;
+
     private ?int $areaId = null;
 
     protected function setUp(): void
@@ -64,7 +71,7 @@ class CalendarioLaboralCicloTest extends TestCase
         $this->usuario = User::factory()->create();
         $this->usuario->givePermissionTo($permisos);
 
-        $this->sede  = Sede::factory()->create();
+        $this->sede = Sede::factory()->create();
         // Programar clases exige la sede del grupo (N18)
         $this->usuario->sedes()->attach($this->sede->id);
         $this->curso = Curso::factory()->create();
@@ -291,7 +298,7 @@ class CalendarioLaboralCicloTest extends TestCase
     /** @test */
     public function inactivar_un_dia_por_update_recalcula_el_ciclo(): void
     {
-        $dia   = $this->crearDia('2027-02-15');
+        $dia = $this->crearDia('2027-02-15');
         $ciclo = $this->crearCicloPorApi();
         $this->assertEquals('2027-04-06', $ciclo->fresh()->fecha_fin->toDateString());
 
@@ -344,7 +351,7 @@ class CalendarioLaboralCicloTest extends TestCase
     public function recalculo_se_propaga_a_los_ciclos_que_comparten_el_grupo(): void
     {
         $origen = $this->crearCicloPorApi([$this->grupoA->id]);
-        $copia  = $this->crearCicloPorApi([$this->grupoA->id], '2027-02-10');
+        $copia = $this->crearCicloPorApi([$this->grupoA->id], '2027-02-10');
 
         // La copia toma el slot del origen y lo registra
         $pivotCopia = $this->pivot($copia, $this->grupoA);
@@ -377,7 +384,7 @@ class CalendarioLaboralCicloTest extends TestCase
             ->assertJsonPath('meta.ciclos_recalculados.0.clases_realineadas', 3); // 15→22, 22→01-mar, 01-mar→08-mar
 
         $fechas = AsistenciaClaseProgramada::where('ciclo_id', $ciclo->id)->orderBy('fecha_clase')->get()
-            ->map(fn ($c) => $c->fecha_clase->toDateString() . ':' . $c->estado)->all();
+            ->map(fn ($c) => $c->fecha_clase->toDateString().':'.$c->estado)->all();
 
         $this->assertEquals([
             '2027-02-01:dictada',
@@ -406,7 +413,7 @@ class CalendarioLaboralCicloTest extends TestCase
         // 10 días (no múltiplo de 7): antes las clases terminaban en jueves
         $this->actingAs($this->usuario)
             ->postJson(route('ciclos.aplazar', $ciclo), [
-                'tipo_aplazamiento_id'    => $tipo->id,
+                'tipo_aplazamiento_id' => $tipo->id,
                 'fecha_reinicio_probable' => '2027-02-11',
             ])
             ->assertCreated();
@@ -430,7 +437,7 @@ class CalendarioLaboralCicloTest extends TestCase
 
         $aplazamientoId = $this->actingAs($this->usuario)
             ->postJson(route('ciclos.aplazar', $ciclo), [
-                'tipo_aplazamiento_id'    => $tipo->id,
+                'tipo_aplazamiento_id' => $tipo->id,
                 'fecha_reinicio_probable' => '2027-02-11',
             ])
             ->assertCreated()
@@ -457,13 +464,13 @@ class CalendarioLaboralCicloTest extends TestCase
     {
         $this->actingAs($this->usuario)
             ->postJson(route('ciclos.store'), [
-                'sede_id'              => $this->sede->id,
-                'curso_id'             => $this->curso->id,
-                'nombre'               => 'Ciclo ' . $fechaInicio,
-                'fecha_inicio'         => $fechaInicio,
+                'sede_id' => $this->sede->id,
+                'curso_id' => $this->curso->id,
+                'nombre' => 'Ciclo '.$fechaInicio,
+                'fecha_inicio' => $fechaInicio,
                 'fecha_fin_automatica' => true,
-                'status'               => 1,
-                'grupos'               => $grupos ?? [$this->grupoA->id, $this->grupoB->id],
+                'status' => 1,
+                'grupos' => $grupos ?? [$this->grupoA->id, $this->grupoB->id],
             ])
             ->assertCreated();
 
@@ -473,9 +480,9 @@ class CalendarioLaboralCicloTest extends TestCase
     private function crearDia(string $fecha, ?int $sedeId = null, array $extra = []): DiaNoLaborable
     {
         return DiaNoLaborable::factory()->create(array_merge([
-            'fecha'   => $fecha,
+            'fecha' => $fecha,
             'sede_id' => $sedeId,
-            'status'  => 1,
+            'status' => 1,
         ], $extra));
     }
 
@@ -498,18 +505,18 @@ class CalendarioLaboralCicloTest extends TestCase
         ]);
 
         DB::table('horarios')->insert([
-            'sede_id'        => $this->sede->id,
-            'area_id'        => $this->areaId,
-            'grupo_id'       => $grupo->id,
-            'grupo_nombre'   => $grupo->nombre,
-            'tipo'           => false,
-            'periodo'        => true,
-            'dia'            => $dia,
-            'hora'           => $hora,
+            'sede_id' => $this->sede->id,
+            'area_id' => $this->areaId,
+            'grupo_id' => $grupo->id,
+            'grupo_nombre' => $grupo->nombre,
+            'tipo' => false,
+            'periodo' => true,
+            'dia' => $dia,
+            'hora' => $hora,
             'duracion_horas' => $duracionHoras,
-            'status'         => 1,
-            'created_at'     => now(),
-            'updated_at'     => now(),
+            'status' => 1,
+            'created_at' => now(),
+            'updated_at' => now(),
         ]);
     }
 }

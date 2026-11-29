@@ -23,7 +23,6 @@ use Illuminate\Database\Eloquent\SoftDeletes;
  * @property \Carbon\Carbon $created_at Fecha de creación
  * @property \Carbon\Carbon $updated_at Fecha de última actualización
  * @property \Carbon\Carbon|null $deleted_at Fecha de eliminación (soft delete)
- *
  * @property-read \App\Models\User $user Usuario propietario del dashboard
  * @property-read \Illuminate\Database\Eloquent\Collection|\App\Models\Dashboard\DashboardCard[] $dashboardCards Tarjetas del dashboard
  */
@@ -44,9 +43,6 @@ class Dashboard extends Model
     /**
      * Indica si el usuario puede modificar el tablero y sus tarjetas: su dueño o un
      * superusuario. Antes cualquier usuario autenticado podía cambiar tableros ajenos.
-     *
-     * @param \App\Models\User $usuario
-     * @return bool
      */
     public function puedeEditar(\App\Models\User $usuario): bool
     {
@@ -65,8 +61,6 @@ class Dashboard extends Model
     /**
      * Relación con User (muchos a uno).
      * Un dashboard pertenece a un usuario.
-     *
-     * @return BelongsTo
      */
     public function user(): BelongsTo
     {
@@ -76,8 +70,6 @@ class Dashboard extends Model
     /**
      * Relación con DashboardCard (uno a muchos).
      * Un dashboard puede tener múltiples tarjetas.
-     *
-     * @return HasMany
      */
     public function dashboardCards(): HasMany
     {

@@ -303,26 +303,26 @@ class LpPrecioProductoTest extends TestCase
     /** @test */
     public function al_crear_con_referencia_guarda_vinculo_en_lp_producto_referencias(): void
     {
-        $lista   = $this->listaPrecio();
+        $lista = $this->listaPrecio();
         $producto = $this->productoFinanciable();
-        $curso   = Curso::factory()->create();
+        $curso = Curso::factory()->create();
 
         $response = $this->actingAs($this->usuario)->postJson(route('precios-producto.store'), [
-            'lista_precio_id'  => $lista->id,
-            'producto_id'      => $producto->id,
-            'precio_contado'   => 5000000,
-            'matricula'        => 150000,
-            'precio_total'     => 4850000,
-            'numero_cuotas'    => 10,
-            'referencia_id'    => $curso->id,
-            'referencia_tipo'  => 'curso',
+            'lista_precio_id' => $lista->id,
+            'producto_id' => $producto->id,
+            'precio_contado' => 5000000,
+            'matricula' => 150000,
+            'precio_total' => 4850000,
+            'numero_cuotas' => 10,
+            'referencia_id' => $curso->id,
+            'referencia_tipo' => 'curso',
         ]);
 
         $response->assertCreated();
 
         $this->assertDatabaseHas('lp_producto_referencias', [
-            'lp_producto_id'  => $producto->id,
-            'referencia_id'   => $curso->id,
+            'lp_producto_id' => $producto->id,
+            'referencia_id' => $curso->id,
             'referencia_tipo' => 'curso',
         ]);
     }
@@ -330,26 +330,26 @@ class LpPrecioProductoTest extends TestCase
     /** @test */
     public function al_crear_con_referencia_duplicada_no_genera_error_ni_duplicado(): void
     {
-        $lista    = $this->listaPrecio();
+        $lista = $this->listaPrecio();
         $producto = $this->productoFinanciable();
-        $curso    = Curso::factory()->create();
+        $curso = Curso::factory()->create();
 
         // Referencia ya existe
         LpProductoReferencia::create([
-            'lp_producto_id'  => $producto->id,
-            'referencia_id'   => $curso->id,
+            'lp_producto_id' => $producto->id,
+            'referencia_id' => $curso->id,
             'referencia_tipo' => 'curso',
         ]);
 
         $response = $this->actingAs($this->usuario)->postJson(route('precios-producto.store'), [
-            'lista_precio_id'  => $lista->id,
-            'producto_id'      => $producto->id,
-            'precio_contado'   => 5000000,
-            'matricula'        => 150000,
-            'precio_total'     => 4850000,
-            'numero_cuotas'    => 10,
-            'referencia_id'    => $curso->id,
-            'referencia_tipo'  => 'curso',
+            'lista_precio_id' => $lista->id,
+            'producto_id' => $producto->id,
+            'precio_contado' => 5000000,
+            'matricula' => 150000,
+            'precio_total' => 4850000,
+            'numero_cuotas' => 10,
+            'referencia_id' => $curso->id,
+            'referencia_tipo' => 'curso',
         ]);
 
         $response->assertCreated();
@@ -364,16 +364,16 @@ class LpPrecioProductoTest extends TestCase
     /** @test */
     public function al_crear_sin_referencia_no_genera_vinculo(): void
     {
-        $lista    = $this->listaPrecio();
+        $lista = $this->listaPrecio();
         $producto = $this->productoFinanciable();
 
         $response = $this->actingAs($this->usuario)->postJson(route('precios-producto.store'), [
             'lista_precio_id' => $lista->id,
-            'producto_id'     => $producto->id,
-            'precio_contado'  => 5000000,
-            'matricula'       => 150000,
-            'precio_total'    => 4850000,
-            'numero_cuotas'   => 10,
+            'producto_id' => $producto->id,
+            'precio_contado' => 5000000,
+            'matricula' => 150000,
+            'precio_total' => 4850000,
+            'numero_cuotas' => 10,
         ]);
 
         $response->assertCreated();
@@ -386,17 +386,17 @@ class LpPrecioProductoTest extends TestCase
     /** @test */
     public function rechaza_referencia_con_curso_inexistente(): void
     {
-        $lista    = $this->listaPrecio();
+        $lista = $this->listaPrecio();
         $producto = $this->productoFinanciable();
 
         $response = $this->actingAs($this->usuario)->postJson(route('precios-producto.store'), [
             'lista_precio_id' => $lista->id,
-            'producto_id'     => $producto->id,
-            'precio_contado'  => 5000000,
-            'matricula'       => 150000,
-            'precio_total'    => 4850000,
-            'numero_cuotas'   => 10,
-            'referencia_id'   => 9999,
+            'producto_id' => $producto->id,
+            'precio_contado' => 5000000,
+            'matricula' => 150000,
+            'precio_total' => 4850000,
+            'numero_cuotas' => 10,
+            'referencia_id' => 9999,
             'referencia_tipo' => 'curso',
         ]);
 

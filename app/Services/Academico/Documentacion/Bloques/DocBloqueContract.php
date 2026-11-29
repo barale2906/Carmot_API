@@ -11,8 +11,6 @@ use Illuminate\Database\Eloquent\Model;
  * documento (sábana de notas, estado de cartera, listado de recibos). El bloque
  * declara qué columnas sabe traer; cuáles de ellas se imprimen y en qué orden lo
  * decide el administrador al diseñar cada versión de la plantilla.
- *
- * @package App\Services\Academico\Documentacion\Bloques
  */
 interface DocBloqueContract
 {
@@ -26,7 +24,7 @@ interface DocBloqueContract
     /**
      * Consulta las filas y el resumen del bloque para una entidad.
      *
-     * @param Model $entidad Entidad origen del documento.
+     * @param  Model  $entidad  Entidad origen del documento.
      * @return array{filas: array<int, array<string, mixed>>, resumen: array{label: string, valores: array<string, mixed>}|null}
      */
     public function datos(Model $entidad): array;

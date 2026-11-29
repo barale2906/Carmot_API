@@ -455,5 +455,4 @@ class LdMovimientoImportacionService
         $hoja->setCellValue('A9', 'Las celdas vacías también son válidas: solo las columnas marcadas como obligatorias en la hoja Instrucciones deben diligenciarse.');
         $hoja->freezePane('B4');
     }
-
 }

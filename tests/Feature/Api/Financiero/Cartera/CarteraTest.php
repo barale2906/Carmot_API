@@ -22,7 +22,9 @@ class CarteraTest extends TestCase
     use RefreshDatabase;
 
     private User $usuario;
+
     private Matricula $matricula;
+
     private Sede $sede;
 
     protected function setUp(): void
@@ -42,7 +44,7 @@ class CarteraTest extends TestCase
 
         // Matrícula con estudiante
         $this->matricula = Matricula::factory()->create([
-            'status'         => 1,
+            'status' => 1,
             'lp_precio_producto_id' => null, // sin LP para no disparar el servicio en setUp
         ]);
     }
@@ -52,8 +54,8 @@ class CarteraTest extends TestCase
     private function crearCartera(array $attrs = []): Cartera
     {
         return Cartera::factory()->create(array_merge([
-            'matricula_id'  => $this->matricula->id,
-            'sede_id'       => $this->sede->id,
+            'matricula_id' => $this->matricula->id,
+            'sede_id' => $this->sede->id,
             'estudiante_id' => $this->matricula->estudiante_id,
         ], $attrs));
     }
@@ -75,7 +77,7 @@ class CarteraTest extends TestCase
                     'matricula_id',
                     'matricula' => ['id', 'curso', 'fecha_matricula'],
                     'estudiante' => ['id', 'nombre'],
-                    'sede'       => ['id', 'nombre'],
+                    'sede' => ['id', 'nombre'],
                     'total_valor',
                     'total_saldo',
                     'total_abono',
@@ -191,8 +193,8 @@ class CarteraTest extends TestCase
 
         $otraMatricula = Matricula::factory()->create(['lp_precio_producto_id' => null]);
         Cartera::factory()->create([
-            'matricula_id'  => $otraMatricula->id,
-            'sede_id'       => $this->sede->id,
+            'matricula_id' => $otraMatricula->id,
+            'sede_id' => $this->sede->id,
             'estudiante_id' => $otraMatricula->estudiante_id,
         ]);
 
@@ -326,17 +328,17 @@ class CarteraTest extends TestCase
     public function cartera_resource_expone_concepto_segun_numero_cuota(): void
     {
         $matricula = Cartera::factory()->create([
-            'matricula_id'  => $this->matricula->id,
-            'sede_id'       => $this->sede->id,
+            'matricula_id' => $this->matricula->id,
+            'sede_id' => $this->sede->id,
             'estudiante_id' => $this->matricula->estudiante_id,
-            'numero_cuota'  => 0,
+            'numero_cuota' => 0,
         ]);
 
         $mensualidad = Cartera::factory()->create([
-            'matricula_id'  => $this->matricula->id,
-            'sede_id'       => $this->sede->id,
+            'matricula_id' => $this->matricula->id,
+            'sede_id' => $this->sede->id,
             'estudiante_id' => $this->matricula->estudiante_id,
-            'numero_cuota'  => 1,
+            'numero_cuota' => 1,
         ]);
 
         $this->actingAs($this->usuario)
@@ -495,7 +497,7 @@ class CarteraTest extends TestCase
             ->assertJsonPath('data.status_text', 'Anulada');
 
         $this->assertDatabaseHas('carteras', [
-            'id'     => $cartera->id,
+            'id' => $cartera->id,
             'status' => Cartera::getStatusKey('Anulada'),
         ]);
     }
@@ -514,7 +516,7 @@ class CarteraTest extends TestCase
     public function rechaza_anulacion_sin_permiso(): void
     {
         $sinPermiso = User::factory()->create();
-        $cartera    = $this->crearCartera();
+        $cartera = $this->crearCartera();
 
         $this->actingAs($sinPermiso)
             ->postJson(route('carteras.anular', $cartera))
@@ -530,10 +532,10 @@ class CarteraTest extends TestCase
 
         $response = $this->actingAs($this->usuario)
             ->postJson(route('carteras.acuerdo-pago'), [
-                'matricula_id'  => $this->matricula->id,
+                'matricula_id' => $this->matricula->id,
                 'monto_inicial' => 50000,
                 'numero_cuotas' => 3,
-                'valor_cuota'   => 100000,
+                'valor_cuota' => 100000,
                 'observaciones' => 'Acuerdo de prueba',
             ]);
 
@@ -543,7 +545,7 @@ class CarteraTest extends TestCase
         // La cartera original debe quedar "En Acuerdo"
         $this->assertDatabaseHas('carteras', [
             'matricula_id' => $this->matricula->id,
-            'status'       => Cartera::getStatusKey('En Acuerdo'),
+            'status' => Cartera::getStatusKey('En Acuerdo'),
         ]);
 
         // Deben existir 1 cartera inicial + 3 cuotas del acuerdo
@@ -566,10 +568,10 @@ class CarteraTest extends TestCase
 
         $this->actingAs($this->usuario)
             ->postJson(route('carteras.acuerdo-pago'), [
-                'matricula_id'  => $this->matricula->id,
+                'matricula_id' => $this->matricula->id,
                 'monto_inicial' => 0,
                 'numero_cuotas' => 3,
-                'valor_cuota'   => 100000,
+                'valor_cuota' => 100000,
             ])
             ->assertCreated();
 
@@ -590,10 +592,10 @@ class CarteraTest extends TestCase
 
         $this->actingAs($this->usuario)
             ->postJson(route('carteras.acuerdo-pago'), [
-                'matricula_id'  => $this->matricula->id,
+                'matricula_id' => $this->matricula->id,
                 'monto_inicial' => 500000,
                 'numero_cuotas' => 8,
-                'valor_cuota'   => 500000,
+                'valor_cuota' => 500000,
             ])
             ->assertUnprocessable()
             ->assertJsonFragment(['El acuerdo suma $4.500.000 y no cubre el saldo pendiente de $4.800.000 (faltan $300.000).']);
@@ -614,7 +616,7 @@ class CarteraTest extends TestCase
     // ─── HasCarteraStatus ─────────────────────────────────────────────────────
 
     /** @test */
-    public function getStatusKey_retorna_el_entero_correcto(): void
+    public function get_status_key_retorna_el_entero_correcto(): void
     {
         $this->assertEquals(0, Cartera::getStatusKey('Activa'));
         $this->assertEquals(1, Cartera::getStatusKey('Abonada'));
@@ -651,9 +653,9 @@ class CarteraTest extends TestCase
     public function revertir_pago_restaura_el_saldo(): void
     {
         $cartera = $this->crearCartera([
-            'valor'  => 100000,
-            'saldo'  => 0,
-            'abono'  => 100000,
+            'valor' => 100000,
+            'saldo' => 0,
+            'abono' => 100000,
             'status' => Cartera::getStatusKey('Cerrada'),
         ]);
 

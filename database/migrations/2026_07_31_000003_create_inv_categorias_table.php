@@ -8,8 +8,6 @@ return new class extends Migration
 {
     /**
      * Crea la tabla inv_categorias para clasificar los productos del inventario.
-     *
-     * @return void
      */
     public function up(): void
     {
@@ -29,8 +27,6 @@ return new class extends Migration
 
     /**
      * Elimina la tabla inv_categorias.
-     *
-     * @return void
      */
     public function down(): void
     {

@@ -37,24 +37,24 @@ class MatriculaReferidoTest extends TestCase
         $curso = Curso::factory()->create();
 
         return array_merge([
-            'sede_id'            => Sede::factory()->create()->id,
-            'curso_id'           => $curso->id,
-            'ciclo_id'           => Ciclo::factory()->create(['curso_id' => $curso->id])->id,
-            'estudiante_id'      => User::factory()->create()->id,
+            'sede_id' => Sede::factory()->create()->id,
+            'curso_id' => $curso->id,
+            'ciclo_id' => Ciclo::factory()->create(['curso_id' => $curso->id])->id,
+            'estudiante_id' => User::factory()->create()->id,
             'matriculado_por_id' => $this->usuario->id,
-            'comercial_id'       => $this->usuario->id,
-            'fecha_matricula'    => now()->format('Y-m-d'),
-            'fecha_inicio'       => now()->addDay()->format('Y-m-d'),
-            'monto'              => 500000,
+            'comercial_id' => $this->usuario->id,
+            'fecha_matricula' => now()->format('Y-m-d'),
+            'fecha_inicio' => now()->addDay()->format('Y-m-d'),
+            'monto' => 500000,
         ], $overrides);
     }
 
     private function crearReferido(): Referido
     {
         return Referido::factory()->create([
-            'curso_id'  => Curso::factory()->create()->id,
+            'curso_id' => Curso::factory()->create()->id,
             'gestor_id' => $this->usuario->id,
-            'status'    => 2,
+            'status' => 2,
         ]);
     }
 

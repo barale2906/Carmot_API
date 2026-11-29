@@ -13,25 +13,25 @@ use Illuminate\Database\Eloquent\SoftDeletes;
 /**
  * Modelo InvCategoria — clasificación de productos del inventario.
  *
- * @property int         $id
- * @property string      $nombre
+ * @property int $id
+ * @property string $nombre
  * @property string|null $descripcion
- * @property int         $status
+ * @property int $status
  */
 class InvCategoria extends Model
 {
-    use HasFactory;
-    use SoftDeletes;
     use HasActiveStatus;
+    use HasFactory;
     use HasInvFilterScopes;
     use HasSortingScopes;
+    use SoftDeletes;
 
     protected $table = 'inv_categorias';
 
     protected $guarded = ['id'];
 
     protected $casts = [
-        'status'     => 'integer',
+        'status' => 'integer',
         'created_at' => 'datetime',
         'updated_at' => 'datetime',
         'deleted_at' => 'datetime',
@@ -39,8 +39,6 @@ class InvCategoria extends Model
 
     /**
      * Productos pertenecientes a esta categoría.
-     *
-     * @return HasMany
      */
     public function productos(): HasMany
     {

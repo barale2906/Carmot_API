@@ -250,7 +250,7 @@ class InvCategoriaTest extends TestCase
     /** @test */
     public function trashed_retorna_solo_eliminadas(): void
     {
-        $activa    = InvCategoria::factory()->create();
+        $activa = InvCategoria::factory()->create();
         $eliminada = InvCategoria::factory()->create();
         $eliminada->delete();
 

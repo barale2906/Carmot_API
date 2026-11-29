@@ -61,10 +61,10 @@ Route::middleware('auth:sanctum')
         Route::apiResource('unidades-medida', InvUnidadMedidaController::class)
             ->parameters(['unidades-medida' => 'unidad_medida'])
             ->names([
-                'index'   => 'unidades.index',
-                'store'   => 'unidades.store',
-                'show'    => 'unidades.show',
-                'update'  => 'unidades.update',
+                'index' => 'unidades.index',
+                'store' => 'unidades.store',
+                'show' => 'unidades.show',
+                'update' => 'unidades.update',
                 'destroy' => 'unidades.destroy',
             ]);
 
@@ -72,13 +72,13 @@ Route::middleware('auth:sanctum')
         // Productos (catálogo)
         // ──────────────────────────────────────────────────────────────────────
         Route::prefix('productos')->group(function () {
-            Route::get('buscar',     [InvProductoController::class, 'buscar'])->name('productos.buscar');
-            Route::get('activos',    [InvProductoController::class, 'activos'])->name('productos.activos');
-            Route::get('trashed',    [InvProductoController::class, 'trashed'])->name('productos.trashed');
-            Route::get('filters',    [InvProductoController::class, 'filters'])->name('productos.filters');
+            Route::get('buscar', [InvProductoController::class, 'buscar'])->name('productos.buscar');
+            Route::get('activos', [InvProductoController::class, 'activos'])->name('productos.activos');
+            Route::get('trashed', [InvProductoController::class, 'trashed'])->name('productos.trashed');
+            Route::get('filters', [InvProductoController::class, 'filters'])->name('productos.filters');
             Route::get('statistics', [InvProductoController::class, 'statistics'])->name('productos.statistics');
-            Route::get('plantilla',  [InvProductoController::class, 'plantilla'])->name('productos.plantilla');
-            Route::post('importar',  [InvProductoController::class, 'importar'])->name('productos.importar');
+            Route::get('plantilla', [InvProductoController::class, 'plantilla'])->name('productos.plantilla');
+            Route::post('importar', [InvProductoController::class, 'importar'])->name('productos.importar');
         });
         Route::post('productos/{id}/restore', [InvProductoController::class, 'restore'])
             ->name('productos.restore');
@@ -89,9 +89,9 @@ Route::middleware('auth:sanctum')
 
         // Kit componentes (recurso anidado bajo productos)
         Route::prefix('productos/{producto}/componentes')->group(function () {
-            Route::get('/',                [InvKitComponenteController::class, 'index'])->name('kit-componentes.index');
-            Route::post('/',               [InvKitComponenteController::class, 'store'])->name('kit-componentes.store');
-            Route::put('/{componente}',    [InvKitComponenteController::class, 'update'])->name('kit-componentes.update');
+            Route::get('/', [InvKitComponenteController::class, 'index'])->name('kit-componentes.index');
+            Route::post('/', [InvKitComponenteController::class, 'store'])->name('kit-componentes.store');
+            Route::put('/{componente}', [InvKitComponenteController::class, 'update'])->name('kit-componentes.update');
             Route::delete('/{componente}', [InvKitComponenteController::class, 'destroy'])->name('kit-componentes.destroy');
         });
 
@@ -130,12 +130,12 @@ Route::middleware('auth:sanctum')
         // Stock
         // ──────────────────────────────────────────────────────────────────────
         Route::prefix('stock')->group(function () {
-            Route::get('filters',    [InvStockController::class, 'filters'])->name('stock.filters');
+            Route::get('filters', [InvStockController::class, 'filters'])->name('stock.filters');
             Route::get('statistics', [InvStockController::class, 'statistics'])->name('stock.statistics');
-            Route::get('plantilla',  [InvStockController::class, 'plantilla'])->name('stock.plantilla');
-            Route::post('importar',  [InvStockController::class, 'importar'])->name('stock.importar');
+            Route::get('plantilla', [InvStockController::class, 'plantilla'])->name('stock.plantilla');
+            Route::post('importar', [InvStockController::class, 'importar'])->name('stock.importar');
         });
-        Route::get('stock',      [InvStockController::class, 'index'])->name('stock.index');
+        Route::get('stock', [InvStockController::class, 'index'])->name('stock.index');
         Route::get('stock/{stock}', [InvStockController::class, 'show'])->name('stock.show');
 
         // ──────────────────────────────────────────────────────────────────────
@@ -154,19 +154,19 @@ Route::middleware('auth:sanctum')
         // Listas de precios de inventario (origen=0)
         // ──────────────────────────────────────────────────────────────────────
         Route::prefix('listas-precios')->group(function () {
-            Route::get('poblaciones',              [InvListaPrecioController::class, 'poblaciones'])->name('listas-precios.poblaciones');
-            Route::post('{listaPrecio}/aprobar',   [InvListaPrecioController::class, 'aprobar'])->name('listas-precios.aprobar');
-            Route::post('{listaPrecio}/activar',   [InvListaPrecioController::class, 'activar'])->name('listas-precios.activar');
+            Route::get('poblaciones', [InvListaPrecioController::class, 'poblaciones'])->name('listas-precios.poblaciones');
+            Route::post('{listaPrecio}/aprobar', [InvListaPrecioController::class, 'aprobar'])->name('listas-precios.aprobar');
+            Route::post('{listaPrecio}/activar', [InvListaPrecioController::class, 'activar'])->name('listas-precios.activar');
             Route::post('{listaPrecio}/inactivar', [InvListaPrecioController::class, 'inactivar'])->name('listas-precios.inactivar');
-            Route::post('{listaPrecio}/clonar',    [InvListaPrecioController::class, 'clonar'])->name('listas-precios.clonar');
+            Route::post('{listaPrecio}/clonar', [InvListaPrecioController::class, 'clonar'])->name('listas-precios.clonar');
         });
         Route::apiResource('listas-precios', InvListaPrecioController::class)
             ->parameters(['listas-precios' => 'listaPrecio'])
             ->names([
-                'index'   => 'listas-precios.index',
-                'store'   => 'listas-precios.store',
-                'show'    => 'listas-precios.show',
-                'update'  => 'listas-precios.update',
+                'index' => 'listas-precios.index',
+                'store' => 'listas-precios.store',
+                'show' => 'listas-precios.show',
+                'update' => 'listas-precios.update',
                 'destroy' => 'listas-precios.destroy',
             ]);
 
@@ -223,8 +223,8 @@ Route::middleware('auth:sanctum')
         // Entregas
         // ──────────────────────────────────────────────────────────────────────
         Route::prefix('entregas')->group(function () {
-            Route::get('pendientes',                  [InvEntregaController::class, 'pendientes'])->name('entregas.pendientes');
-            Route::get('necesidades',                 [InvEntregaController::class, 'necesidades'])->name('entregas.necesidades');
+            Route::get('pendientes', [InvEntregaController::class, 'pendientes'])->name('entregas.pendientes');
+            Route::get('necesidades', [InvEntregaController::class, 'necesidades'])->name('entregas.necesidades');
             Route::post('simple/{entregaId}/completar', [InvEntregaController::class, 'completarSimple'])
                 ->name('entregas.completar-simple');
             Route::post('kit/{entregaKitId}/completar', [InvEntregaController::class, 'completarKit'])
@@ -240,7 +240,7 @@ Route::middleware('auth:sanctum')
             Route::get('pendientes-recepcion', [InvOrdenCompraController::class, 'pendientesRecepcion'])
                 ->name('oc.pendientes-recepcion');
         });
-        Route::post('ordenes-compra/{ordenCompra}/enviar',  [InvOrdenCompraController::class, 'enviar'])
+        Route::post('ordenes-compra/{ordenCompra}/enviar', [InvOrdenCompraController::class, 'enviar'])
             ->name('oc.enviar');
         Route::post('ordenes-compra/{ordenCompra}/recibir', [InvOrdenCompraController::class, 'recibir'])
             ->name('oc.recibir');
@@ -249,10 +249,10 @@ Route::middleware('auth:sanctum')
         Route::apiResource('ordenes-compra', InvOrdenCompraController::class)
             ->parameters(['ordenes-compra' => 'ordenCompra'])
             ->names([
-                'index'   => 'oc.index',
-                'store'   => 'oc.store',
-                'show'    => 'oc.show',
-                'update'  => 'oc.update',
+                'index' => 'oc.index',
+                'store' => 'oc.store',
+                'show' => 'oc.show',
+                'update' => 'oc.update',
                 'destroy' => 'oc.destroy',
             ])
             ->only(['index', 'store', 'show', 'update']);

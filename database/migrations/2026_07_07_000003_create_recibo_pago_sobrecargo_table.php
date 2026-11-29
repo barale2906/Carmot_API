@@ -13,8 +13,6 @@ return new class extends Migration
      * Crea la tabla recibo_pago_sobrecargo que registra en detalle
      * los sobrecargos aplicados a cada recibo de pago, vinculando
      * el sobrecargo al medio de pago específico que lo disparó.
-     *
-     * @return void
      */
     public function up(): void
     {
@@ -56,8 +54,6 @@ return new class extends Migration
 
     /**
      * Revierte las migraciones.
-     *
-     * @return void
      */
     public function down(): void
     {

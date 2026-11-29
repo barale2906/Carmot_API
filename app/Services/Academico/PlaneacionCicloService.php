@@ -20,15 +20,10 @@ use Carbon\Carbon;
  */
 class PlaneacionCicloService
 {
-    public function __construct(private readonly CalendarioLaboralService $calendarioLaboral)
-    {
-    }
+    public function __construct(private readonly CalendarioLaboralService $calendarioLaboral) {}
 
     /**
      * Planeación por grupo → tópico → tema del ciclo.
-     *
-     * @param Ciclo $ciclo
-     * @return array
      */
     public function planeacion(Ciclo $ciclo): array
     {
@@ -43,14 +38,14 @@ class PlaneacionCicloService
 
         return [
             'ciclo' => [
-                'id'                   => $ciclo->id,
-                'nombre'               => $ciclo->nombre,
-                'fecha_inicio'         => $ciclo->fecha_inicio?->format('Y-m-d'),
-                'fecha_fin'            => $ciclo->fecha_fin?->format('Y-m-d'),
-                'fecha_fin_teorica'    => $ciclo->fecha_fin_teorica?->format('Y-m-d'),
+                'id' => $ciclo->id,
+                'nombre' => $ciclo->nombre,
+                'fecha_inicio' => $ciclo->fecha_inicio?->format('Y-m-d'),
+                'fecha_fin' => $ciclo->fecha_fin?->format('Y-m-d'),
+                'fecha_fin_teorica' => $ciclo->fecha_fin_teorica?->format('Y-m-d'),
                 'fecha_fin_automatica' => $ciclo->fecha_fin_automatica,
-                'factor_ajuste'        => $ciclo->factor_ajuste,
-                'advertencia'          => $ciclo->advertencia_ajuste,
+                'factor_ajuste' => $ciclo->factor_ajuste,
+                'advertencia' => $ciclo->advertencia_ajuste,
             ],
             'grupos' => $grupos->map(fn (Grupo $grupo) => $this->planeacionGrupo($grupo))->values()->all(),
         ];
@@ -62,55 +57,55 @@ class PlaneacionCicloService
     private function planeacionGrupo(Grupo $grupo): array
     {
         $duracion = (float) ($grupo->modulo->duracion ?? 0);
-        $horas    = $grupo->pivot->horas_planeadas !== null ? (float) $grupo->pivot->horas_planeadas : $duracion;
-        $factor   = $duracion > 0 ? $horas / $duracion : 1.0;
+        $horas = $grupo->pivot->horas_planeadas !== null ? (float) $grupo->pivot->horas_planeadas : $duracion;
+        $factor = $duracion > 0 ? $horas / $duracion : 1.0;
         $sesiones = $this->sesiones($grupo);
 
         $acumulado = 0.0;
-        $topicos   = [];
+        $topicos = [];
 
         foreach ($grupo->modulo?->topicos ?? [] as $topico) {
             $temas = [];
 
             foreach ($topico->temas as $tema) {
-                $original  = (float) $tema->duracion;
+                $original = (float) $tema->duracion;
                 $ajustadas = round($original * $factor, 2);
 
                 $temas[] = [
-                    'tema_id'          => $tema->id,
-                    'nombre'           => $tema->nombre,
+                    'tema_id' => $tema->id,
+                    'nombre' => $tema->nombre,
                     'horas_originales' => $original,
-                    'horas_ajustadas'  => $ajustadas,
-                    'tiempo_ajustado'  => $this->formatoHoras($ajustadas),
-                    'fecha_inicio'     => $this->fechaEnHora($sesiones, $acumulado, false),
-                    'fecha_fin'        => $this->fechaEnHora($sesiones, $acumulado + $ajustadas, true),
+                    'horas_ajustadas' => $ajustadas,
+                    'tiempo_ajustado' => $this->formatoHoras($ajustadas),
+                    'fecha_inicio' => $this->fechaEnHora($sesiones, $acumulado, false),
+                    'fecha_fin' => $this->fechaEnHora($sesiones, $acumulado + $ajustadas, true),
                 ];
 
                 $acumulado += $ajustadas;
             }
 
             $topicos[] = [
-                'topico_id'        => $topico->id,
-                'nombre'           => $topico->nombre,
+                'topico_id' => $topico->id,
+                'nombre' => $topico->nombre,
                 'horas_originales' => (float) collect($temas)->sum('horas_originales'),
-                'horas_ajustadas'  => round(collect($temas)->sum('horas_ajustadas'), 2),
-                'temas'            => $temas,
+                'horas_ajustadas' => round(collect($temas)->sum('horas_ajustadas'), 2),
+                'temas' => $temas,
             ];
         }
 
         return [
-            'grupo_id'           => $grupo->id,
-            'grupo_nombre'       => $grupo->nombre,
-            'orden'              => $grupo->pivot->orden,
-            'modulo'             => $grupo->modulo ? ['id' => $grupo->modulo->id, 'nombre' => $grupo->modulo->nombre] : null,
+            'grupo_id' => $grupo->id,
+            'grupo_nombre' => $grupo->nombre,
+            'orden' => $grupo->pivot->orden,
+            'modulo' => $grupo->modulo ? ['id' => $grupo->modulo->id, 'nombre' => $grupo->modulo->nombre] : null,
             'fecha_inicio_grupo' => $grupo->pivot->fecha_inicio_grupo,
-            'fecha_fin_grupo'    => $grupo->pivot->fecha_fin_grupo,
-            'ciclo_origen_id'    => $grupo->pivot->ciclo_origen_id,
-            'horas_modulo'       => $duracion,
-            'horas_planeadas'    => $horas,
-            'factor'             => round($factor, 4),
-            'sesiones'           => count($sesiones),
-            'topicos'            => $topicos,
+            'fecha_fin_grupo' => $grupo->pivot->fecha_fin_grupo,
+            'ciclo_origen_id' => $grupo->pivot->ciclo_origen_id,
+            'horas_modulo' => $duracion,
+            'horas_planeadas' => $horas,
+            'factor' => round($factor, 4),
+            'sesiones' => count($sesiones),
+            'topicos' => $topicos,
         ];
     }
 
@@ -125,7 +120,7 @@ class PlaneacionCicloService
             return [];
         }
 
-        $sesiones  = [];
+        $sesiones = [];
         $acumulado = 0.0;
         $recorrido = $this->calendarioLaboral->recorrerSesiones(
             $grupo,
@@ -147,11 +142,6 @@ class PlaneacionCicloService
      * Fecha de la sesión en la que cae una hora acumulada del contenido.
      * Para el inicio de un tema se busca la sesión que contiene la hora
      * siguiente a $horas; para el fin, la sesión que alcanza $horas.
-     *
-     * @param array $sesiones
-     * @param float $horas
-     * @param bool  $esFin
-     * @return string|null
      */
     private function fechaEnHora(array $sesiones, float $horas, bool $esFin): ?string
     {
@@ -177,6 +167,6 @@ class PlaneacionCicloService
             $m = 0;
         }
 
-        return trim(($h > 0 ? "{$h} h " : '') . ($m > 0 || $h === 0 ? "{$m} min" : ''));
+        return trim(($h > 0 ? "{$h} h " : '').($m > 0 || $h === 0 ? "{$m} min" : ''));
     }
 }

@@ -53,7 +53,7 @@ class TipoAplazamientoTest extends TestCase
     {
         $response = $this->actingAs($this->usuario)
             ->postJson(route('tipos-aplazamiento.store'), [
-                'nombre'      => 'Demanda incompleta',
+                'nombre' => 'Demanda incompleta',
                 'descripcion' => 'No hay suficientes inscritos.',
             ]);
 
@@ -112,27 +112,27 @@ class TipoAplazamientoTest extends TestCase
     /** @test */
     public function no_puede_eliminar_con_aplazamientos_asociados(): void
     {
-        $tipo  = TipoAplazamiento::factory()->create();
+        $tipo = TipoAplazamiento::factory()->create();
         $ciclo = \App\Models\Academico\Ciclo::factory()->create([
             'fecha_inicio' => now()->addDays(10)->format('Y-m-d'),
         ]);
 
         // Inserción directa para garantizar visibilidad dentro de la transacción del test
         \Illuminate\Support\Facades\DB::table('aplazamientos')->insert([
-            'ciclo_id'                => $ciclo->id,
-            'tipo_aplazamiento_id'    => $tipo->id,
-            'user_id'                 => $this->usuario->id,
-            'aplazamiento_padre_id'   => null,
-            'fecha_aplazamiento'      => now()->format('Y-m-d'),
-            'fecha_inicio_original'   => now()->addDays(10)->format('Y-m-d'),
-            'fecha_reinicio_probable'  => now()->addDays(20)->format('Y-m-d'),
-            'dias_aplazamiento'       => 10,
-            'mover_cartera'           => 0,
-            'clases_movidas'          => 0,
-            'carteras_movidas'        => 0,
-            'estado'                  => 0,
-            'created_at'              => now(),
-            'updated_at'              => now(),
+            'ciclo_id' => $ciclo->id,
+            'tipo_aplazamiento_id' => $tipo->id,
+            'user_id' => $this->usuario->id,
+            'aplazamiento_padre_id' => null,
+            'fecha_aplazamiento' => now()->format('Y-m-d'),
+            'fecha_inicio_original' => now()->addDays(10)->format('Y-m-d'),
+            'fecha_reinicio_probable' => now()->addDays(20)->format('Y-m-d'),
+            'dias_aplazamiento' => 10,
+            'mover_cartera' => 0,
+            'clases_movidas' => 0,
+            'carteras_movidas' => 0,
+            'estado' => 0,
+            'created_at' => now(),
+            'updated_at' => now(),
         ]);
 
         $response = $this->actingAs($this->usuario)

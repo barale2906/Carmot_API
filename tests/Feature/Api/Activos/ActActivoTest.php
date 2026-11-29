@@ -19,10 +19,15 @@ class ActActivoTest extends TestCase
     use RefreshDatabase;
 
     private User $usuario;
+
     private Sede $sede;
+
     private Sede $otraSede;
+
     private Sede $sedeAjena;
+
     private Area $taller;
+
     private ActCategoria $categoria;
 
     protected function setUp(): void
@@ -35,8 +40,8 @@ class ActActivoTest extends TestCase
             Permission::create(['name' => $permiso, 'descripcion' => $permiso]);
         }
 
-        $this->sede      = Sede::factory()->create();
-        $this->otraSede  = Sede::factory()->create();
+        $this->sede = Sede::factory()->create();
+        $this->otraSede = Sede::factory()->create();
         $this->sedeAjena = Sede::factory()->create();
 
         $this->taller = Area::factory()->create(['nombre' => 'Taller de motos', 'status' => 1]);
@@ -52,12 +57,12 @@ class ActActivoTest extends TestCase
     private function payload(array $overrides = []): array
     {
         return array_merge([
-            'nombre'        => 'Compresor de aire',
-            'categoria_id'  => $this->categoria->id,
-            'sede_id'       => $this->sede->id,
-            'area_id'       => $this->taller->id,
+            'nombre' => 'Compresor de aire',
+            'categoria_id' => $this->categoria->id,
+            'sede_id' => $this->sede->id,
+            'area_id' => $this->taller->id,
             'fecha_ingreso' => now()->subMonth()->toDateString(),
-            'valor'         => 2500000,
+            'valor' => 2500000,
         ], $overrides);
     }
 
@@ -176,7 +181,7 @@ class ActActivoTest extends TestCase
             ->assertJsonCount(2, 'data')
             ->assertJsonPath('data.0.tipo', 'traslado')
             ->assertJsonPath('data.0.estado_traslado', 'pendiente')
-            ->assertJsonPath('data.0.origen', $this->sede->nombre . ' · Taller de motos');
+            ->assertJsonPath('data.0.origen', $this->sede->nombre.' · Taller de motos');
     }
 
     /** @test */

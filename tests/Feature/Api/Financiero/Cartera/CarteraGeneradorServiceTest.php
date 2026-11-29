@@ -55,9 +55,9 @@ class CarteraGeneradorServiceTest extends TestCase
     {
         $matricula = Matricula::factory()->create([
             'lp_precio_producto_id' => null,    // evitar doble disparo
-            'ciclo_id'              => $ciclo->id,
-            'fecha_matricula'       => $fechaMatricula,
-            'status'                => 1,
+            'ciclo_id' => $ciclo->id,
+            'fecha_matricula' => $fechaMatricula,
+            'status' => 1,
         ]);
 
         // Asignar LP y guardar para disparar el hook created del servicio
@@ -75,7 +75,7 @@ class CarteraGeneradorServiceTest extends TestCase
     /** @test */
     public function pago_contado_genera_una_sola_cuota_en_fecha_matricula(): void
     {
-        $lp    = $this->crearLpContado();
+        $lp = $this->crearLpContado();
         $ciclo = Ciclo::factory()->create(['fecha_inicio' => '2026-09-01']);
 
         $carteras = $this->matricularConCiclo($lp, $ciclo, '2026-06-30');
@@ -90,7 +90,7 @@ class CarteraGeneradorServiceTest extends TestCase
     /** @test */
     public function cuota_matricula_usa_fecha_matricula_cuando_ciclo_no_ha_iniciado(): void
     {
-        $lp    = $this->crearLpCuotas(3);
+        $lp = $this->crearLpCuotas(3);
         $ciclo = Ciclo::factory()->create(['fecha_inicio' => '2026-09-01']);
 
         $carteras = $this->matricularConCiclo($lp, $ciclo, '2026-06-30');
@@ -103,7 +103,7 @@ class CarteraGeneradorServiceTest extends TestCase
     /** @test */
     public function mensualidades_usan_fecha_inicio_ciclo_cuando_ciclo_no_ha_iniciado(): void
     {
-        $lp    = $this->crearLpCuotas(3);
+        $lp = $this->crearLpCuotas(3);
         $ciclo = Ciclo::factory()->create(['fecha_inicio' => '2026-09-01']);
 
         $carteras = $this->matricularConCiclo($lp, $ciclo, '2026-06-30');
@@ -126,7 +126,7 @@ class CarteraGeneradorServiceTest extends TestCase
     /** @test */
     public function mensualidades_de_fin_de_mes_vencen_el_ultimo_dia_de_los_meses_cortos(): void
     {
-        $lp    = $this->crearLpCuotas(4);
+        $lp = $this->crearLpCuotas(4);
         $ciclo = Ciclo::factory()->create(['fecha_inicio' => '2027-01-31']);
 
         $carteras = $this->matricularConCiclo($lp, $ciclo, '2026-12-15');
@@ -142,7 +142,7 @@ class CarteraGeneradorServiceTest extends TestCase
     /** @test */
     public function primera_mensualidad_usa_fecha_matricula_cuando_ciclo_ya_inicio(): void
     {
-        $lp    = $this->crearLpCuotas(3);
+        $lp = $this->crearLpCuotas(3);
         // Ciclo que inició hace un mes
         $ciclo = Ciclo::factory()->create(['fecha_inicio' => '2026-05-01']);
 
@@ -161,7 +161,7 @@ class CarteraGeneradorServiceTest extends TestCase
     /** @test */
     public function cuotas_restantes_siguen_calendario_ciclo_cuando_ciclo_ya_inicio(): void
     {
-        $lp    = $this->crearLpCuotas(3);
+        $lp = $this->crearLpCuotas(3);
         $ciclo = Ciclo::factory()->create(['fecha_inicio' => '2026-05-01']);
 
         $carteras = $this->matricularConCiclo($lp, $ciclo, '2026-06-30');
@@ -178,7 +178,7 @@ class CarteraGeneradorServiceTest extends TestCase
     /** @test */
     public function cuotas_con_valores_individuales_usan_cuotas_detalle(): void
     {
-        $lp    = $this->crearLpCuotas(3);
+        $lp = $this->crearLpCuotas(3);
         $lp->update(['cuotas_detalle' => [500000, 300000, 400000]]);
         $ciclo = Ciclo::factory()->create(['fecha_inicio' => '2026-05-01']);
 
@@ -195,7 +195,7 @@ class CarteraGeneradorServiceTest extends TestCase
     /** @test */
     public function ciclo_sin_fecha_inicio_usa_fecha_matricula_como_base(): void
     {
-        $lp    = $this->crearLpCuotas(2);
+        $lp = $this->crearLpCuotas(2);
         // Ciclo sin fecha de inicio definida → fallback a fecha_matricula
         $ciclo = Ciclo::factory()->create(['fecha_inicio' => null]);
 
@@ -216,8 +216,8 @@ class CarteraGeneradorServiceTest extends TestCase
     /** @test */
     public function ciclo_que_inicia_hoy_se_trata_como_ya_iniciado(): void
     {
-        $hoy   = now()->toDateString();
-        $lp    = $this->crearLpCuotas(2);
+        $hoy = now()->toDateString();
+        $lp = $this->crearLpCuotas(2);
         $ciclo = Ciclo::factory()->create(['fecha_inicio' => $hoy]);
 
         $carteras = $this->matricularConCiclo($lp, $ciclo, $hoy);

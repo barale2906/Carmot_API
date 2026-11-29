@@ -40,8 +40,6 @@ class AsistenciaClaseProgramadaFactory extends Factory
 
     /**
      * Estado para crear una clase programada.
-     *
-     * @return static
      */
     public function programada(): static
     {
@@ -52,8 +50,6 @@ class AsistenciaClaseProgramadaFactory extends Factory
 
     /**
      * Estado para crear una clase dictada.
-     *
-     * @return static
      */
     public function dictada(): static
     {
@@ -64,8 +60,6 @@ class AsistenciaClaseProgramadaFactory extends Factory
 
     /**
      * Estado para crear una clase cancelada.
-     *
-     * @return static
      */
     public function cancelada(): static
     {
@@ -76,8 +70,6 @@ class AsistenciaClaseProgramadaFactory extends Factory
 
     /**
      * Estado para crear una clase reprogramada.
-     *
-     * @return static
      */
     public function reprogramada(): static
     {

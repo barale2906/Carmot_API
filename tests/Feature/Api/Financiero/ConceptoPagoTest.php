@@ -26,7 +26,7 @@ class ConceptoPagoTest extends TestCase
         Permission::create(['name' => 'fin_conceptos_pago',       'descripcion' => 'ver conceptos de pago']);
         Permission::create(['name' => 'fin_conceptoPagoCrear',    'descripcion' => 'crear concepto de pago']);
         Permission::create(['name' => 'fin_conceptoPagoEditar',   'descripcion' => 'editar concepto de pago']);
-        Permission::create(['name' => 'fin_conceptoPagoInactivar','descripcion' => 'inactivar concepto de pago']);
+        Permission::create(['name' => 'fin_conceptoPagoInactivar', 'descripcion' => 'inactivar concepto de pago']);
 
         $this->usuario = User::factory()->create();
         $this->usuario->givePermissionTo([
@@ -93,8 +93,8 @@ class ConceptoPagoTest extends TestCase
         $response = $this->actingAs($this->usuario)
             ->postJson(route('conceptos-pago.store'), [
                 'nombre' => 'Recargo por mora',
-                'tipo'   => 0,
-                'valor'  => 15000.00,
+                'tipo' => 0,
+                'valor' => 15000.00,
             ]);
 
         $response->assertCreated()
@@ -133,8 +133,8 @@ class ConceptoPagoTest extends TestCase
         $this->actingAs($this->usuario)
             ->putJson(route('conceptos-pago.update', $concepto), [
                 'nombre' => 'Nombre actualizado',
-                'tipo'   => 0,
-                'valor'  => 25000.00,
+                'tipo' => 0,
+                'valor' => 25000.00,
             ])
             ->assertOk()
             ->assertJsonPath('data.nombre', 'Nombre actualizado');

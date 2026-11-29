@@ -7,25 +7,25 @@ trait HasSedeFilterScopes
     /**
      * Scope para filtrar por búsqueda de nombre.
      *
-     * @param \Illuminate\Database\Eloquent\Builder $query
-     * @param string $search
+     * @param  \Illuminate\Database\Eloquent\Builder  $query
+     * @param  string  $search
      * @return \Illuminate\Database\Eloquent\Builder
      */
     public function scopeSearch($query, $search)
     {
         return $query->where(function ($q) use ($search) {
-            $q->where('nombre', 'like', '%' . $search . '%')
-              ->orWhere('direccion', 'like', '%' . $search . '%')
-              ->orWhere('telefono', 'like', '%' . $search . '%')
-              ->orWhere('email', 'like', '%' . $search . '%');
+            $q->where('nombre', 'like', '%'.$search.'%')
+                ->orWhere('direccion', 'like', '%'.$search.'%')
+                ->orWhere('telefono', 'like', '%'.$search.'%')
+                ->orWhere('email', 'like', '%'.$search.'%');
         });
     }
 
     /**
      * Scope para filtrar por población.
      *
-     * @param \Illuminate\Database\Eloquent\Builder $query
-     * @param int $poblacionId
+     * @param  \Illuminate\Database\Eloquent\Builder  $query
+     * @param  int  $poblacionId
      * @return \Illuminate\Database\Eloquent\Builder
      */
     public function scopeByPoblacion($query, $poblacionId)
@@ -36,56 +36,55 @@ trait HasSedeFilterScopes
     /**
      * Scope para filtrar por nombre de sede.
      *
-     * @param \Illuminate\Database\Eloquent\Builder $query
-     * @param string $nombre
+     * @param  \Illuminate\Database\Eloquent\Builder  $query
+     * @param  string  $nombre
      * @return \Illuminate\Database\Eloquent\Builder
      */
     public function scopeByNombre($query, $nombre)
     {
-        return $query->where('nombre', 'like', '%' . $nombre . '%');
+        return $query->where('nombre', 'like', '%'.$nombre.'%');
     }
 
     /**
      * Scope para filtrar por dirección.
      *
-     * @param \Illuminate\Database\Eloquent\Builder $query
-     * @param string $direccion
+     * @param  \Illuminate\Database\Eloquent\Builder  $query
+     * @param  string  $direccion
      * @return \Illuminate\Database\Eloquent\Builder
      */
     public function scopeByDireccion($query, $direccion)
     {
-        return $query->where('direccion', 'like', '%' . $direccion . '%');
+        return $query->where('direccion', 'like', '%'.$direccion.'%');
     }
 
     /**
      * Scope para filtrar por teléfono.
      *
-     * @param \Illuminate\Database\Eloquent\Builder $query
-     * @param string $telefono
+     * @param  \Illuminate\Database\Eloquent\Builder  $query
+     * @param  string  $telefono
      * @return \Illuminate\Database\Eloquent\Builder
      */
     public function scopeByTelefono($query, $telefono)
     {
-        return $query->where('telefono', 'like', '%' . $telefono . '%');
+        return $query->where('telefono', 'like', '%'.$telefono.'%');
     }
 
     /**
      * Scope para filtrar por email.
      *
-     * @param \Illuminate\Database\Eloquent\Builder $query
-     * @param string $email
+     * @param  \Illuminate\Database\Eloquent\Builder  $query
+     * @param  string  $email
      * @return \Illuminate\Database\Eloquent\Builder
      */
     public function scopeByEmail($query, $email)
     {
-        return $query->where('email', 'like', '%' . $email . '%');
+        return $query->where('email', 'like', '%'.$email.'%');
     }
 
     /**
      * Scope para aplicar múltiples filtros de manera dinámica.
      *
-     * @param \Illuminate\Database\Eloquent\Builder $query
-     * @param array $filters
+     * @param  \Illuminate\Database\Eloquent\Builder  $query
      * @return \Illuminate\Database\Eloquent\Builder
      */
     public function scopeWithFilters($query, array $filters)

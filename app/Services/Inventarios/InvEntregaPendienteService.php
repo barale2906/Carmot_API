@@ -27,8 +27,7 @@ class InvEntregaPendienteService
     /**
      * Enriquece los pedidos de la pantalla de entregas pendientes.
      *
-     * @param Collection $pedidos  Pedidos con items.entregaSimple e items.entregaKit.componentes cargados
-     * @return void
+     * @param  Collection  $pedidos  Pedidos con items.entregaSimple e items.entregaKit.componentes cargados
      */
     public static function enriquecer(Collection $pedidos): void
     {
@@ -44,8 +43,8 @@ class InvEntregaPendienteService
             ->values();
 
         $definiciones = static::definicionesDeComponente($lineasKit);
-        $variantes    = static::variantesPorGrupo($definiciones, $pedidos);
-        $stocks       = static::stocksNecesarios($pedidos, $definiciones, $variantes);
+        $variantes = static::variantesPorGrupo($definiciones, $pedidos);
+        $stocks = static::stocksNecesarios($pedidos, $definiciones, $variantes);
 
         foreach ($pedidos as $pedido) {
             $almacenId = $pedido->almacen_id;
@@ -67,10 +66,7 @@ class InvEntregaPendienteService
     /**
      * Adjunta cantidad pendiente y stock a la entrega de un ítem simple.
      *
-     * @param \App\Models\Inventarios\InvPedidoItem $item
-     * @param int                                   $almacenId
-     * @param Collection                            $stocks
-     * @return void
+     * @param  \App\Models\Inventarios\InvPedidoItem  $item
      */
     private static function enriquecerSimple($item, int $almacenId, Collection $stocks): void
     {
@@ -89,13 +85,6 @@ class InvEntregaPendienteService
 
     /**
      * Adjunta nombre, tipo, stock y variantes a una línea de componente de kit.
-     *
-     * @param InvEntregaKitComponente $linea
-     * @param int                     $almacenId
-     * @param Collection              $definiciones
-     * @param Collection              $variantes
-     * @param Collection              $stocks
-     * @return void
      */
     private static function enriquecerComponente(
         InvEntregaKitComponente $linea,
@@ -122,9 +111,9 @@ class InvEntregaPendienteService
         if (($definicion['tipo'] ?? null) === 'grupo') {
             $opciones = collect($variantes->get($definicion['producto_id'], []))
                 ->map(fn (array $v) => [
-                    'id'               => $v['id'],
-                    'codigo'           => $v['codigo'],
-                    'nombre'           => $v['nombre'],
+                    'id' => $v['id'],
+                    'codigo' => $v['codigo'],
+                    'nombre' => $v['nombre'],
                     'stock_disponible' => $stocks->get(static::clave($almacenId, $v['id']), 0),
                 ])
                 ->values()
@@ -137,8 +126,7 @@ class InvEntregaPendienteService
     /**
      * Resuelve nombre, tipo y producto de cada definición de componente del kit.
      *
-     * @param Collection $lineasKit
-     * @return Collection  kit_componente_id => {nombre, tipo, producto_id}
+     * @return Collection kit_componente_id => {nombre, tipo, producto_id}
      */
     private static function definicionesDeComponente(Collection $lineasKit): Collection
     {
@@ -151,8 +139,8 @@ class InvEntregaPendienteService
             ->get()
             ->mapWithKeys(fn (InvKitComponente $kc) => [
                 $kc->id => [
-                    'nombre'      => $kc->grupoProducto?->nombre,
-                    'tipo'        => $kc->grupoProducto?->tipo,
+                    'nombre' => $kc->grupoProducto?->nombre,
+                    'tipo' => $kc->grupoProducto?->tipo,
                     'producto_id' => $kc->grupo_producto_id,
                 ],
             ]);
@@ -161,9 +149,7 @@ class InvEntregaPendienteService
     /**
      * Lista las variantes activas de cada componente de tipo grupo.
      *
-     * @param Collection $definiciones
-     * @param Collection $pedidos
-     * @return Collection  grupo_producto_id => [{id, codigo, nombre}]
+     * @return Collection grupo_producto_id => [{id, codigo, nombre}]
      */
     private static function variantesPorGrupo(Collection $definiciones, Collection $pedidos): Collection
     {
@@ -182,7 +168,7 @@ class InvEntregaPendienteService
             ->get()
             ->groupBy('producto_padre_id')
             ->map(fn ($variantes) => $variantes->map(fn (InvProducto $v) => [
-                'id'     => $v->id,
+                'id' => $v->id,
                 'codigo' => $v->codigo,
                 'nombre' => $v->nombre,
             ])->all());
@@ -191,10 +177,7 @@ class InvEntregaPendienteService
     /**
      * Consulta en un solo query el stock de todos los productos involucrados.
      *
-     * @param Collection $pedidos
-     * @param Collection $definiciones
-     * @param Collection $variantes
-     * @return Collection  "almacenId:productoId" => cantidad_disponible
+     * @return Collection "almacenId:productoId" => cantidad_disponible
      */
     private static function stocksNecesarios(
         Collection $pedidos,
@@ -234,9 +217,6 @@ class InvEntregaPendienteService
      *
      * La necesidad apunta al registro de entrega (simple o componente de kit), no al
      * pedido; la pantalla de necesidades sí necesita mostrarlo.
-     *
-     * @param Collection $necesidades
-     * @return void
      */
     public static function asignarPedidoId(Collection $necesidades): void
     {
@@ -256,7 +236,7 @@ class InvEntregaPendienteService
                 ->get()
                 ->each(function (InvEntregaSimple $entrega) use ($pedidoPorEntregable) {
                     $pedidoPorEntregable->put(
-                        InvEntregaSimple::class . ':' . $entrega->id,
+                        InvEntregaSimple::class.':'.$entrega->id,
                         $entrega->pedidoItem?->pedido_id
                     );
                 });
@@ -270,7 +250,7 @@ class InvEntregaPendienteService
                 ->get()
                 ->each(function (InvEntregaKitComponente $linea) use ($pedidoPorEntregable) {
                     $pedidoPorEntregable->put(
-                        InvEntregaKitComponente::class . ':' . $linea->id,
+                        InvEntregaKitComponente::class.':'.$linea->id,
                         $linea->entregaKit?->pedidoItem?->pedido_id
                     );
                 });
@@ -279,20 +259,16 @@ class InvEntregaPendienteService
         foreach ($necesidades as $necesidad) {
             $necesidad->setAttribute(
                 'pedido_id',
-                $pedidoPorEntregable->get($necesidad->entregable_type . ':' . $necesidad->entregable_id)
+                $pedidoPorEntregable->get($necesidad->entregable_type.':'.$necesidad->entregable_id)
             );
         }
     }
 
     /**
      * Construye la clave compuesta usada para indexar el stock.
-     *
-     * @param int $almacenId
-     * @param int $productoId
-     * @return string
      */
     private static function clave(int $almacenId, int $productoId): string
     {
-        return $almacenId . ':' . $productoId;
+        return $almacenId.':'.$productoId;
     }
 }

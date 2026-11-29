@@ -15,9 +15,13 @@ class CursoOrdenModulosTest extends TestCase
     use RefreshDatabase;
 
     private User $usuario;
+
     private Curso $curso;
+
     private Modulo $moduloA;
+
     private Modulo $moduloB;
+
     private Modulo $moduloC;
 
     protected function setUp(): void
@@ -60,7 +64,7 @@ class CursoOrdenModulosTest extends TestCase
         );
 
         $response->assertOk()
-                 ->assertJsonPath('message', 'Orden de módulos actualizado exitosamente.');
+            ->assertJsonPath('message', 'Orden de módulos actualizado exitosamente.');
 
         $this->assertDatabaseHas('modulo_curso', ['modulo_id' => $this->moduloA->id, 'curso_id' => $this->curso->id, 'orden' => 1]);
         $this->assertDatabaseHas('modulo_curso', ['modulo_id' => $this->moduloB->id, 'curso_id' => $this->curso->id, 'orden' => 2]);
@@ -84,8 +88,8 @@ class CursoOrdenModulosTest extends TestCase
         $response->assertOk();
 
         $modulos = collect($response->json('data.modulos'));
-        $ordenA  = $modulos->firstWhere('id', $this->moduloA->id)['pivot']['orden'];
-        $ordenB  = $modulos->firstWhere('id', $this->moduloB->id)['pivot']['orden'];
+        $ordenA = $modulos->firstWhere('id', $this->moduloA->id)['pivot']['orden'];
+        $ordenB = $modulos->firstWhere('id', $this->moduloB->id)['pivot']['orden'];
 
         $this->assertEquals(2, $ordenA);
         $this->assertEquals(1, $ordenB);
@@ -105,7 +109,7 @@ class CursoOrdenModulosTest extends TestCase
         );
 
         $response->assertStatus(422)
-                 ->assertJsonPath('message', 'El listado de módulos no coincide con los módulos asignados al curso. Debe incluirlos todos.');
+            ->assertJsonPath('message', 'El listado de módulos no coincide con los módulos asignados al curso. Debe incluirlos todos.');
     }
 
     /** @test */
@@ -125,7 +129,7 @@ class CursoOrdenModulosTest extends TestCase
         );
 
         $response->assertStatus(422)
-                 ->assertJsonPath('message', 'El listado de módulos no coincide con los módulos asignados al curso. Debe incluirlos todos.');
+            ->assertJsonPath('message', 'El listado de módulos no coincide con los módulos asignados al curso. Debe incluirlos todos.');
     }
 
     /** @test */
@@ -140,7 +144,7 @@ class CursoOrdenModulosTest extends TestCase
     }
 
     /** @test */
-    public function requiere_permiso_aca_cursoEditar(): void
+    public function requiere_permiso_aca_curso_editar(): void
     {
         $sinPermiso = User::factory()->create();
 
@@ -167,12 +171,12 @@ class CursoOrdenModulosTest extends TestCase
             ->update(['orden' => 5]);
 
         $response = $this->actingAs($this->usuario)
-                         ->getJson(route('cursos.show', $this->curso) . '?with=modulos');
+            ->getJson(route('cursos.show', $this->curso).'?with=modulos');
 
         $response->assertOk();
 
         $modulos = collect($response->json('data.modulos'));
-        $ordenA  = $modulos->firstWhere('id', $this->moduloA->id)['pivot']['orden'];
+        $ordenA = $modulos->firstWhere('id', $this->moduloA->id)['pivot']['orden'];
 
         $this->assertEquals(5, $ordenA);
     }

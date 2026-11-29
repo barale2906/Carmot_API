@@ -11,8 +11,6 @@ use Illuminate\Database\Eloquent\Model;
  *
  * Imprime una fila por cuota de la matrícula, con su valor, lo abonado, el saldo
  * pendiente y su vencimiento. El resumen totaliza las columnas de dinero.
- *
- * @package App\Services\Academico\Documentacion\Bloques
  */
 class DocBloqueEstadoCartera implements DocBloqueContract
 {
@@ -24,26 +22,25 @@ class DocBloqueEstadoCartera implements DocBloqueContract
     public function columnas(): array
     {
         return [
-            'numero_cuota'      => ['label' => 'Cuota', 'type' => 'integer'],
-            'valor'             => ['label' => 'Valor', 'type' => 'money'],
-            'descuento'         => ['label' => 'Descuento', 'type' => 'money'],
-            'abono'             => ['label' => 'Abonado', 'type' => 'money'],
-            'saldo'             => ['label' => 'Saldo', 'type' => 'money'],
-            'mora_acumulada'    => ['label' => 'Mora', 'type' => 'money'],
+            'numero_cuota' => ['label' => 'Cuota', 'type' => 'integer'],
+            'valor' => ['label' => 'Valor', 'type' => 'money'],
+            'descuento' => ['label' => 'Descuento', 'type' => 'money'],
+            'abono' => ['label' => 'Abonado', 'type' => 'money'],
+            'saldo' => ['label' => 'Saldo', 'type' => 'money'],
+            'mora_acumulada' => ['label' => 'Mora', 'type' => 'money'],
             'fecha_vencimiento' => ['label' => 'Vencimiento', 'type' => 'date'],
-            'estado'            => ['label' => 'Estado', 'type' => 'string'],
+            'estado' => ['label' => 'Estado', 'type' => 'string'],
         ];
     }
 
     /**
      * Consulta las cuotas de cartera de la matrícula.
      *
-     * @param Model $entidad
      * @return array{filas: array<int, array<string, mixed>>, resumen: array{label: string, valores: array<string, mixed>}|null}
      */
     public function datos(Model $entidad): array
     {
-        if (!$entidad instanceof Matricula) {
+        if (! $entidad instanceof Matricula) {
             return ['filas' => [], 'resumen' => null];
         }
 
@@ -52,28 +49,28 @@ class DocBloqueEstadoCartera implements DocBloqueContract
             ->get();
 
         $filas = $cuotas->map(fn (Cartera $cuota) => [
-            'numero_cuota'      => $cuota->numero_cuota,
-            'valor'             => $cuota->valor,
-            'descuento'         => $cuota->descuento,
-            'abono'             => $cuota->abono,
-            'saldo'             => $cuota->saldo,
-            'mora_acumulada'    => $cuota->mora_acumulada,
+            'numero_cuota' => $cuota->numero_cuota,
+            'valor' => $cuota->valor,
+            'descuento' => $cuota->descuento,
+            'abono' => $cuota->abono,
+            'saldo' => $cuota->saldo,
+            'mora_acumulada' => $cuota->mora_acumulada,
             'fecha_vencimiento' => $cuota->fecha_vencimiento,
-            'estado'            => Cartera::getStatusText($cuota->status),
+            'estado' => Cartera::getStatusText($cuota->status),
         ])->all();
 
         // Las filas muestran todas las cuotas, pero los totales omiten las anuladas y las de acuerdos
         $vigentes = $cuotas->whereNotIn('status', Cartera::estadosSinCobro());
 
         return [
-            'filas'   => $filas,
+            'filas' => $filas,
             'resumen' => [
-                'label'   => 'Totales',
+                'label' => 'Totales',
                 'valores' => [
-                    'valor'     => $vigentes->sum('valor'),
+                    'valor' => $vigentes->sum('valor'),
                     'descuento' => $vigentes->sum('descuento'),
-                    'abono'     => $vigentes->sum('abono'),
-                    'saldo'     => $vigentes->sum('saldo'),
+                    'abono' => $vigentes->sum('abono'),
+                    'saldo' => $vigentes->sum('saldo'),
                 ],
             ],
         ];

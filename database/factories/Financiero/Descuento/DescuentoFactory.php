@@ -39,7 +39,7 @@ class DescuentoFactory extends Factory
         $tipoActivacion = fake()->randomElement([
             Descuento::ACTIVACION_PAGO_ANTICIPADO,
             Descuento::ACTIVACION_PROMOCION_MATRICULA,
-            Descuento::ACTIVACION_CODIGO_PROMOCIONAL
+            Descuento::ACTIVACION_CODIGO_PROMOCIONAL,
         ]);
 
         $diasAnticipacion = null;
@@ -58,13 +58,13 @@ class DescuentoFactory extends Factory
             'descripcion' => fake()->optional()->paragraph(),
             'tipo' => fake()->randomElement([
                 Descuento::TIPO_PORCENTUAL,
-                Descuento::TIPO_VALOR_FIJO
+                Descuento::TIPO_VALOR_FIJO,
             ]),
             'valor' => fake()->randomFloat(2, 1, 50),
             'aplicacion' => fake()->randomElement([
                 Descuento::APLICACION_VALOR_TOTAL,
                 Descuento::APLICACION_MATRICULA,
-                Descuento::APLICACION_CUOTA
+                Descuento::APLICACION_CUOTA,
             ]),
             'tipo_activacion' => $tipoActivacion,
             'dias_anticipacion' => $diasAnticipacion,
@@ -79,8 +79,6 @@ class DescuentoFactory extends Factory
 
     /**
      * Indica que el descuento es porcentual.
-     *
-     * @return static
      */
     public function porcentual(): static
     {
@@ -92,8 +90,6 @@ class DescuentoFactory extends Factory
 
     /**
      * Indica que el descuento es de valor fijo.
-     *
-     * @return static
      */
     public function valorFijo(): static
     {
@@ -105,8 +101,6 @@ class DescuentoFactory extends Factory
 
     /**
      * Indica que el descuento aplica al valor total.
-     *
-     * @return static
      */
     public function aplicaValorTotal(): static
     {
@@ -117,8 +111,6 @@ class DescuentoFactory extends Factory
 
     /**
      * Indica que el descuento aplica a la matrícula.
-     *
-     * @return static
      */
     public function aplicaMatricula(): static
     {
@@ -129,8 +121,6 @@ class DescuentoFactory extends Factory
 
     /**
      * Indica que el descuento aplica a las cuotas.
-     *
-     * @return static
      */
     public function aplicaCuota(): static
     {
@@ -141,8 +131,6 @@ class DescuentoFactory extends Factory
 
     /**
      * Indica que el descuento se activa por pago anticipado.
-     *
-     * @return static
      */
     public function pagoAnticipado(): static
     {
@@ -155,8 +143,6 @@ class DescuentoFactory extends Factory
 
     /**
      * Indica que el descuento es una promoción de matrícula.
-     *
-     * @return static
      */
     public function promocionMatricula(): static
     {
@@ -169,8 +155,6 @@ class DescuentoFactory extends Factory
 
     /**
      * Indica que el descuento se activa por código promocional.
-     *
-     * @return static
      */
     public function codigoPromocional(): static
     {
@@ -183,8 +167,6 @@ class DescuentoFactory extends Factory
 
     /**
      * Indica que el descuento permite acumulación.
-     *
-     * @return static
      */
     public function acumulable(): static
     {
@@ -195,8 +177,6 @@ class DescuentoFactory extends Factory
 
     /**
      * Indica que el descuento no permite acumulación.
-     *
-     * @return static
      */
     public function noAcumulable(): static
     {
@@ -207,8 +187,6 @@ class DescuentoFactory extends Factory
 
     /**
      * Indica que el descuento está en proceso.
-     *
-     * @return static
      */
     public function enProceso(): static
     {
@@ -219,8 +197,6 @@ class DescuentoFactory extends Factory
 
     /**
      * Indica que el descuento está aprobado.
-     *
-     * @return static
      */
     public function aprobado(): static
     {
@@ -231,8 +207,6 @@ class DescuentoFactory extends Factory
 
     /**
      * Indica que el descuento está activo.
-     *
-     * @return static
      */
     public function activo(): static
     {
@@ -243,8 +217,6 @@ class DescuentoFactory extends Factory
 
     /**
      * Indica que el descuento está inactivo.
-     *
-     * @return static
      */
     public function inactivo(): static
     {
@@ -255,8 +227,6 @@ class DescuentoFactory extends Factory
 
     /**
      * Indica que el descuento está vigente (activo y dentro del rango de fechas).
-     *
-     * @return static
      */
     public function vigente(): static
     {
@@ -276,44 +246,39 @@ class DescuentoFactory extends Factory
 
     /**
      * Crea un sobrecargo por medio de pago (porcentual, sin acumulación).
-     *
-     * @return static
      */
     public function sobrecargoPorMedioPago(array $mediosPago = ['tarjeta_credito'], ?array $marcas = null): static
     {
         return $this->state(fn (array $attributes) => [
-            'tipo_movimiento'  => Descuento::MOVIMIENTO_SOBRECARGO,
-            'tipo'             => Descuento::TIPO_PORCENTUAL,
-            'valor'            => fake()->randomFloat(2, 1, 5),
-            'aplicacion'       => Descuento::APLICACION_VALOR_RECIBO,
-            'tipo_activacion'  => Descuento::ACTIVACION_MEDIO_PAGO,
+            'tipo_movimiento' => Descuento::MOVIMIENTO_SOBRECARGO,
+            'tipo' => Descuento::TIPO_PORCENTUAL,
+            'valor' => fake()->randomFloat(2, 1, 5),
+            'aplicacion' => Descuento::APLICACION_VALOR_RECIBO,
+            'tipo_activacion' => Descuento::ACTIVACION_MEDIO_PAGO,
             'permite_acumulacion' => false,
             'dias_anticipacion' => null,
             'codigo_descuento' => null,
-            'medios_pago'      => $mediosPago,
-            'marca_tarjeta'    => $marcas,
+            'medios_pago' => $mediosPago,
+            'marca_tarjeta' => $marcas,
         ]);
     }
 
     /**
      * Crea un sobrecargo de mora automática (porcentual, aplicado sobre saldo cartera por cron).
-     *
-     * @return static
      */
     public function sobrecargoMora(): static
     {
         return $this->state(fn (array $attributes) => [
-            'tipo_movimiento'  => Descuento::MOVIMIENTO_SOBRECARGO,
-            'tipo'             => Descuento::TIPO_PORCENTUAL,
-            'valor'            => fake()->randomFloat(2, 0.1, 2),
-            'aplicacion'       => Descuento::APLICACION_SALDO_CARTERA,
-            'tipo_activacion'  => Descuento::ACTIVACION_MORA_AUTOMATICA,
+            'tipo_movimiento' => Descuento::MOVIMIENTO_SOBRECARGO,
+            'tipo' => Descuento::TIPO_PORCENTUAL,
+            'valor' => fake()->randomFloat(2, 0.1, 2),
+            'aplicacion' => Descuento::APLICACION_SALDO_CARTERA,
+            'tipo_activacion' => Descuento::ACTIVACION_MORA_AUTOMATICA,
             'permite_acumulacion' => false,
             'dias_anticipacion' => null,
             'codigo_descuento' => null,
-            'medios_pago'      => null,
-            'marca_tarjeta'    => null,
+            'medios_pago' => null,
+            'marca_tarjeta' => null,
         ]);
     }
 }
-

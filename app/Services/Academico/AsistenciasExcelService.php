@@ -26,8 +26,7 @@ class AsistenciasExcelService
     ];
 
     /**
-     * @param array<string, mixed> $filtros Filtros de `Asistencia::withFilters`
-     * @return Spreadsheet
+     * @param  array<string, mixed>  $filtros  Filtros de `Asistencia::withFilters`
      */
     public function generar(array $filtros): Spreadsheet
     {
@@ -44,8 +43,8 @@ class AsistenciasExcelService
         $ultima = Coordinate::stringFromColumnIndex(count(self::ENCABEZADOS));
         $hoja->fromArray(self::ENCABEZADOS, null, 'A1');
         $hoja->getStyle("A1:{$ultima}1")->applyFromArray([
-            'font'      => ['bold' => true, 'color' => ['rgb' => 'FFFFFF']],
-            'fill'      => ['fillType' => Fill::FILL_SOLID, 'startColor' => ['rgb' => self::COLOR_ENCABEZADO]],
+            'font' => ['bold' => true, 'color' => ['rgb' => 'FFFFFF']],
+            'fill' => ['fillType' => Fill::FILL_SOLID, 'startColor' => ['rgb' => self::COLOR_ENCABEZADO]],
             'alignment' => ['horizontal' => Alignment::HORIZONTAL_CENTER],
         ]);
 
@@ -54,7 +53,7 @@ class AsistenciasExcelService
             $clase = $asistencia->claseProgramada;
             $hoja->fromArray([
                 $clase?->fecha_clase?->format('Y-m-d'),
-                $clase ? substr((string) $clase->hora_inicio, 0, 5) . '–' . substr((string) $clase->hora_fin, 0, 5) : null,
+                $clase ? substr((string) $clase->hora_inicio, 0, 5).'–'.substr((string) $clase->hora_fin, 0, 5) : null,
                 $asistencia->grupo?->sede?->nombre,
                 $asistencia->curso?->nombre,
                 $asistencia->modulo?->nombre,

@@ -4,9 +4,7 @@ namespace Database\Factories\Academico;
 
 use App\Models\Academico\Asistencia;
 use App\Models\Academico\AsistenciaClaseProgramada;
-use App\Models\Academico\Ciclo;
 use App\Models\Academico\Curso;
-use App\Models\Academico\Grupo;
 use App\Models\Academico\Modulo;
 use App\Models\User;
 use Illuminate\Database\Eloquent\Factories\Factory;
@@ -24,7 +22,7 @@ class AsistenciaFactory extends Factory
     public function definition(): array
     {
         $claseProgramada = AsistenciaClaseProgramada::inRandomOrder()->first() ?? AsistenciaClaseProgramada::factory()->create();
-        
+
         // Obtener información de la clase programada
         $claseProgramada->load(['grupo', 'ciclo']);
         $grupo = $claseProgramada->grupo;
@@ -47,8 +45,6 @@ class AsistenciaFactory extends Factory
 
     /**
      * Estado para crear una asistencia presente.
-     *
-     * @return static
      */
     public function presente(): static
     {
@@ -59,8 +55,6 @@ class AsistenciaFactory extends Factory
 
     /**
      * Estado para crear una asistencia ausente.
-     *
-     * @return static
      */
     public function ausente(): static
     {
@@ -71,8 +65,6 @@ class AsistenciaFactory extends Factory
 
     /**
      * Estado para crear una ausencia justificada (sigue siendo falla).
-     *
-     * @return static
      */
     public function justificada(): static
     {
@@ -85,8 +77,6 @@ class AsistenciaFactory extends Factory
 
     /**
      * Estado para crear una asistencia con tardanza.
-     *
-     * @return static
      */
     public function tardanza(): static
     {
@@ -95,4 +85,3 @@ class AsistenciaFactory extends Factory
         ]);
     }
 }
-

@@ -3,7 +3,6 @@
 namespace Database\Seeders;
 
 use App\Models\Crm\Referido;
-use Illuminate\Database\Console\Seeds\WithoutModelEvents;
 use Illuminate\Database\Seeder;
 
 class ReferidoSeeder extends Seeder

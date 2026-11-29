@@ -11,8 +11,6 @@ return new class extends Migration
      *
      * Flujo: borrador → enviada → (recibida_parcial) → recibida | cancelada
      * Cuando se recibe (parcial o total), se genera un documento de movimiento tipo=entrada.
-     *
-     * @return void
      */
     public function up(): void
     {
@@ -47,9 +45,6 @@ return new class extends Migration
         });
     }
 
-    /**
-     * @return void
-     */
     public function down(): void
     {
         Schema::dropIfExists('inv_ordenes_compra');

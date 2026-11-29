@@ -17,6 +17,7 @@ class LpProductoTest extends TestCase
     use RefreshDatabase;
 
     private User $usuario;
+
     private LpTipoProducto $tipoProducto;
 
     protected function setUp(): void
@@ -83,8 +84,8 @@ class LpProductoTest extends TestCase
         $response = $this->actingAs($this->usuario)
             ->postJson(route('productos.store'), [
                 'tipo_producto_id' => $this->tipoProducto->id,
-                'nombre'           => 'Curso de Laravel',
-                'status'           => 1,
+                'nombre' => 'Curso de Laravel',
+                'status' => 1,
             ]);
 
         $response->assertCreated()
@@ -108,8 +109,8 @@ class LpProductoTest extends TestCase
         $this->actingAs($this->usuario)
             ->postJson(route('productos.store'), [
                 'tipo_producto_id' => 99999,
-                'nombre'           => 'Producto',
-                'status'           => 1,
+                'nombre' => 'Producto',
+                'status' => 1,
             ])
             ->assertUnprocessable()
             ->assertJsonValidationErrors(['tipo_producto_id']);

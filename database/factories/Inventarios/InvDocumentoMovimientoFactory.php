@@ -19,23 +19,23 @@ class InvDocumentoMovimientoFactory extends Factory
         $tipo = $this->faker->randomElement(['entrada', 'ajuste']);
 
         return [
-            'numero_documento'   => InvDocumentoMovimiento::generarNumero($tipo),
-            'tipo_documento'     => $tipo,
-            'almacen_id'         => InvAlmacen::factory(),
+            'numero_documento' => InvDocumentoMovimiento::generarNumero($tipo),
+            'tipo_documento' => $tipo,
+            'almacen_id' => InvAlmacen::factory(),
             'almacen_destino_id' => null,
-            'proveedor_id'       => null,
-            'pedido_id'          => null,
-            'motivo'             => $this->faker->optional()->sentence(),
-            'status'             => 'confirmado',
-            'motivo_anulacion'   => null,
-            'user_id'            => User::factory(),
+            'proveedor_id' => null,
+            'pedido_id' => null,
+            'motivo' => $this->faker->optional()->sentence(),
+            'status' => 'confirmado',
+            'motivo_anulacion' => null,
+            'user_id' => User::factory(),
         ];
     }
 
     public function entrada(): static
     {
         return $this->state([
-            'tipo_documento'   => 'entrada',
+            'tipo_documento' => 'entrada',
             'numero_documento' => InvDocumentoMovimiento::generarNumero('entrada'),
         ]);
     }
@@ -43,7 +43,7 @@ class InvDocumentoMovimientoFactory extends Factory
     public function anulado(): static
     {
         return $this->state([
-            'status'           => 'anulado',
+            'status' => 'anulado',
             'motivo_anulacion' => 'Documento anulado para pruebas.',
         ]);
     }

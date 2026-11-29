@@ -16,8 +16,6 @@ return new class extends Migration
      *
      * Elimina `prefijo_numero`: los documentos ya no llevan consecutivo propio, su
      * número es el de la matrícula a la que corresponden.
-     *
-     * @return void
      */
     public function up(): void
     {
@@ -33,8 +31,6 @@ return new class extends Migration
 
     /**
      * Revierte las migraciones.
-     *
-     * @return void
      */
     public function down(): void
     {

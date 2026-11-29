@@ -20,6 +20,7 @@ class LpPrecioProductoFactory extends Factory
      * @var string
      */
     protected $model = LpPrecioProducto::class;
+
     /**
      * Define the model's default state.
      *
@@ -76,7 +77,7 @@ class LpPrecioProductoFactory extends Factory
             $producto = LpProducto::find($attributes['producto_id'] ?? null);
 
             // Si no hay producto o no es financiable, crear uno financiable
-            if (!$producto || !$producto->esFinanciable()) {
+            if (! $producto || ! $producto->esFinanciable()) {
                 $producto = LpProducto::factory()->activo()->curso()->create();
             }
 
@@ -106,7 +107,7 @@ class LpPrecioProductoFactory extends Factory
             $producto = LpProducto::find($attributes['producto_id'] ?? null);
 
             // Si no hay producto o es financiable, crear uno complementario
-            if (!$producto || $producto->esFinanciable()) {
+            if (! $producto || $producto->esFinanciable()) {
                 $producto = LpProducto::factory()->activo()->complementario()->create();
             }
 
@@ -125,10 +126,10 @@ class LpPrecioProductoFactory extends Factory
     /**
      * Estado para crear un precio con valores específicos.
      *
-     * @param float $precioContado Precio de contado
-     * @param float|null $precioTotal Precio total (si es financiable)
-     * @param float $matricula Matrícula (si es financiable)
-     * @param int|null $numeroCuotas Número de cuotas (si es financiable)
+     * @param  float  $precioContado  Precio de contado
+     * @param  float|null  $precioTotal  Precio total (si es financiable)
+     * @param  float  $matricula  Matrícula (si es financiable)
+     * @param  int|null  $numeroCuotas  Número de cuotas (si es financiable)
      * @return \Illuminate\Database\Eloquent\Factories\Factory
      */
     public function conValores(
@@ -189,7 +190,3 @@ class LpPrecioProductoFactory extends Factory
         });
     }
 }
-
-
-
-

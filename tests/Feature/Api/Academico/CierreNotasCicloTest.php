@@ -16,7 +16,7 @@ use Tests\TestCase;
  */
 class CierreNotasCicloTest extends TestCase
 {
-    use RefreshDatabase, CreaEscenarioNotas;
+    use CreaEscenarioNotas, RefreshDatabase;
 
     protected function setUp(): void
     {
@@ -29,17 +29,16 @@ class CierreNotasCicloTest extends TestCase
     /**
      * Payload de registro masivo de notas para el estudiante del escenario.
      *
-     * @param float $nota
      * @return array<string, mixed>
      */
     private function notaMasiva(float $nota): array
     {
         return [
-            'grupo_id'                => $this->grupo->id,
-            'modulo_id'               => $this->grupo->modulo_id,
+            'grupo_id' => $this->grupo->id,
+            'modulo_id' => $this->grupo->modulo_id,
             'esquema_calificacion_id' => $this->esquema->id,
-            'tipo_nota_esquema_id'    => $this->tipo->id,
-            'notas'                   => [['estudiante_id' => $this->estudiante->id, 'nota' => $nota]],
+            'tipo_nota_esquema_id' => $this->tipo->id,
+            'notas' => [['estudiante_id' => $this->estudiante->id, 'nota' => $nota]],
         ];
     }
 
@@ -89,8 +88,8 @@ class CierreNotasCicloTest extends TestCase
         $this->actingAs($this->coordinador)
             ->postJson(route('recuperaciones-notas.store'), [
                 'estudiante_id' => $this->estudiante->id,
-                'grupo_id'      => $this->grupo->id,
-                'nota'          => 3.5,
+                'grupo_id' => $this->grupo->id,
+                'nota' => 3.5,
             ])
             ->assertUnprocessable()
             ->assertJsonValidationErrors('estudiante_id');

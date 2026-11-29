@@ -9,8 +9,6 @@ return new class extends Migration
     /**
      * Agrega campos de descuento a inv_pedido_items para registrar el precio de lista
      * original y el descuento aplicado por unidad al momento de la venta.
-     *
-     * @return void
      */
     public function up(): void
     {
@@ -27,9 +25,6 @@ return new class extends Migration
         });
     }
 
-    /**
-     * @return void
-     */
     public function down(): void
     {
         Schema::table('inv_pedido_items', function (Blueprint $table) {

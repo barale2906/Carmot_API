@@ -2,8 +2,8 @@
 
 use Illuminate\Database\Migrations\Migration;
 use Illuminate\Database\Schema\Blueprint;
-use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Schema;
 
 return new class extends Migration
 {
@@ -12,8 +12,6 @@ return new class extends Migration
      *
      * Crea la tabla descuentos que define los descuentos disponibles
      * con su tipo, aplicación, condiciones de activación y vigencia.
-     *
-     * @return void
      */
     public function up(): void
     {
@@ -88,12 +86,9 @@ return new class extends Migration
      * Revierte las migraciones.
      *
      * Elimina la tabla descuentos si existe.
-     *
-     * @return void
      */
     public function down(): void
     {
         Schema::dropIfExists('descuentos');
     }
 };
-

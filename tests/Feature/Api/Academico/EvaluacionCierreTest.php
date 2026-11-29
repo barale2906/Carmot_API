@@ -28,9 +28,13 @@ class EvaluacionCierreTest extends TestCase
     use RefreshDatabase;
 
     private User $coordinador;
+
     private Matricula $matricula;
+
     private Ciclo $ciclo;
+
     private Grupo $grupo;
+
     private TipoNotaEsquema $tipo;
 
     protected function setUp(): void
@@ -42,23 +46,23 @@ class EvaluacionCierreTest extends TestCase
             Permission::create(['name' => $permiso, 'descripcion' => $permiso]);
         }
 
-        $sede  = Sede::factory()->create();
+        $sede = Sede::factory()->create();
         $curso = Curso::factory()->create();
         $this->ciclo = Ciclo::factory()->create([
-            'sede_id'      => $sede->id,
-            'curso_id'     => $curso->id,
-            'status'       => 1,
+            'sede_id' => $sede->id,
+            'curso_id' => $curso->id,
+            'status' => 1,
             'fecha_inicio' => now()->subWeeks(4)->toDateString(),
-            'fecha_fin'    => now()->subDay()->toDateString(),
+            'fecha_fin' => now()->subDay()->toDateString(),
         ]);
         $this->grupo = Grupo::factory()->create(['sede_id' => $sede->id, 'status' => 1]);
         $this->ciclo->grupos()->attach($this->grupo->id, ['orden' => 1]);
 
         $this->matricula = Matricula::factory()->create([
-            'sede_id'         => $sede->id,
-            'curso_id'        => $curso->id,
-            'ciclo_id'        => $this->ciclo->id,
-            'status'          => 1,
+            'sede_id' => $sede->id,
+            'curso_id' => $curso->id,
+            'ciclo_id' => $this->ciclo->id,
+            'status' => 1,
             'fecha_matricula' => now()->subWeeks(5)->toDateString(),
         ]);
 
@@ -67,26 +71,26 @@ class EvaluacionCierreTest extends TestCase
         $this->coordinador->sedes()->attach($sede->id);
 
         $esquema = EsquemaCalificacion::create([
-            'modulo_id'      => $this->grupo->modulo_id,
-            'grupo_id'       => $this->grupo->id,
-            'profesor_id'    => $this->grupo->profesor_id,
+            'modulo_id' => $this->grupo->modulo_id,
+            'grupo_id' => $this->grupo->id,
+            'profesor_id' => $this->grupo->profesor_id,
             'nombre_esquema' => 'Esquema único',
-            'status'         => 1,
+            'status' => 1,
         ]);
         $this->tipo = TipoNotaEsquema::create([
             'esquema_calificacion_id' => $esquema->id,
-            'nombre_tipo'             => 'Examen final',
-            'peso'                    => 100,
-            'orden'                   => 1,
-            'nota_minima'             => 0,
-            'nota_maxima'             => 5,
+            'nombre_tipo' => 'Examen final',
+            'peso' => 100,
+            'orden' => 1,
+            'nota_minima' => 0,
+            'nota_maxima' => 5,
         ]);
 
         AsistenciaConfiguracion::create([
-            'curso_id'                => $curso->id,
-            'porcentaje_minimo'       => 75,
-            'perder_por_fallas'       => true,
-            'fecha_inicio_vigencia'   => now()->subYear()->toDateString(),
+            'curso_id' => $curso->id,
+            'porcentaje_minimo' => 75,
+            'perder_por_fallas' => true,
+            'fecha_inicio_vigencia' => now()->subYear()->toDateString(),
         ]);
     }
 
@@ -96,43 +100,43 @@ class EvaluacionCierreTest extends TestCase
     private function ponerNota(float $nota): void
     {
         NotaEstudiante::create([
-            'estudiante_id'           => $this->matricula->estudiante_id,
-            'grupo_id'                => $this->grupo->id,
-            'modulo_id'               => $this->grupo->modulo_id,
+            'estudiante_id' => $this->matricula->estudiante_id,
+            'grupo_id' => $this->grupo->id,
+            'modulo_id' => $this->grupo->modulo_id,
             'esquema_calificacion_id' => $this->tipo->esquema_calificacion_id,
-            'tipo_nota_esquema_id'    => $this->tipo->id,
-            'nota'                    => $nota,
-            'nota_ponderada'          => $nota,
-            'fecha_registro'          => now()->subDays(2)->toDateString(),
-            'registrado_por_id'       => $this->coordinador->id,
-            'status'                  => 1,
+            'tipo_nota_esquema_id' => $this->tipo->id,
+            'nota' => $nota,
+            'nota_ponderada' => $nota,
+            'fecha_registro' => now()->subDays(2)->toDateString(),
+            'registrado_por_id' => $this->coordinador->id,
+            'status' => 1,
         ]);
     }
 
     /**
      * Registra una clase de 3 h por cada estado indicado ('justificada' = ausencia justificada).
      *
-     * @param array<int, string> $estados
+     * @param  array<int, string>  $estados
      */
     private function registrarAsistencias(array $estados): void
     {
         foreach ($estados as $i => $estado) {
             $clase = AsistenciaClaseProgramada::factory()->create([
-                'grupo_id'       => $this->grupo->id,
-                'ciclo_id'       => $this->ciclo->id,
-                'fecha_clase'    => now()->subDays(10 + $i)->toDateString(),
+                'grupo_id' => $this->grupo->id,
+                'ciclo_id' => $this->ciclo->id,
+                'fecha_clase' => now()->subDays(10 + $i)->toDateString(),
                 'duracion_horas' => 3,
-                'estado'         => 'dictada',
+                'estado' => 'dictada',
             ]);
             Asistencia::factory()->create([
-                'estudiante_id'       => $this->matricula->estudiante_id,
+                'estudiante_id' => $this->matricula->estudiante_id,
                 'clase_programada_id' => $clase->id,
-                'grupo_id'            => $this->grupo->id,
-                'ciclo_id'            => $this->ciclo->id,
-                'modulo_id'           => $this->grupo->modulo_id,
-                'curso_id'            => $this->ciclo->curso_id,
-                'estado'              => $estado === 'justificada' ? 'ausente' : $estado,
-                'justificada'         => $estado === 'justificada',
+                'grupo_id' => $this->grupo->id,
+                'ciclo_id' => $this->ciclo->id,
+                'modulo_id' => $this->grupo->modulo_id,
+                'curso_id' => $this->ciclo->curso_id,
+                'estado' => $estado === 'justificada' ? 'ausente' : $estado,
+                'justificada' => $estado === 'justificada',
             ]);
         }
     }
@@ -173,7 +177,7 @@ class EvaluacionCierreTest extends TestCase
 
         $this->cambiar(Matricula::ESTADO_GRADUADO)
             ->assertUnprocessable()
-            ->assertJsonFragment(['No se puede graduar: El módulo ' . $this->grupo->modulo->nombre . ' tiene notas pendientes.']);
+            ->assertJsonFragment(['No se puede graduar: El módulo '.$this->grupo->modulo->nombre.' tiene notas pendientes.']);
 
         $this->ponerNota(2.5);
 
@@ -188,11 +192,11 @@ class EvaluacionCierreTest extends TestCase
         $this->ponerNota(2.5);
         $this->registrarAsistencias(['presente', 'presente']);
         $recuperacion = RecuperacionNota::create([
-            'estudiante_id'     => $this->matricula->estudiante_id,
-            'grupo_id'          => $this->grupo->id,
-            'modulo_id'         => $this->grupo->modulo_id,
-            'nota'              => 2.8,
-            'fecha_registro'    => now()->toDateString(),
+            'estudiante_id' => $this->matricula->estudiante_id,
+            'grupo_id' => $this->grupo->id,
+            'modulo_id' => $this->grupo->modulo_id,
+            'nota' => 2.8,
+            'fecha_registro' => now()->toDateString(),
             'registrado_por_id' => $this->coordinador->id,
         ]);
 
@@ -201,7 +205,7 @@ class EvaluacionCierreTest extends TestCase
             ->assertOk()
             ->assertJsonPath('data.aprueba', false)
             ->assertJsonPath('data.modulos.0.nota_definitiva', 2.8)
-            ->assertJsonFragment(['El módulo ' . $this->grupo->modulo->nombre . ' se reprobó en la recuperación con 2.8 (mínimo 3).']);
+            ->assertJsonFragment(['El módulo '.$this->grupo->modulo->nombre.' se reprobó en la recuperación con 2.8 (mínimo 3).']);
 
         $recuperacion->update(['nota' => 3.6]);
 

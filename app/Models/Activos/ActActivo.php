@@ -31,13 +31,13 @@ use Illuminate\Support\Facades\Storage;
  */
 class ActActivo extends Model
 {
-    use HasFactory, SoftDeletes, HasActivoFilterScopes, HasSortingScopes;
+    use HasActivoFilterScopes, HasFactory, HasSortingScopes, SoftDeletes;
 
     public const ESTADOS = [
-        'operativo'     => 'Operativo',
+        'operativo' => 'Operativo',
         'mantenimiento' => 'En mantenimiento',
-        'disponible'    => 'Disponible',
-        'baja'          => 'De baja',
+        'disponible' => 'Disponible',
+        'baja' => 'De baja',
     ];
 
     /** Un activo dado de baja ya no se traslada ni cambia de estado. */
@@ -57,7 +57,7 @@ class ActActivo extends Model
 
     protected $casts = [
         'fecha_ingreso' => 'date',
-        'valor'         => 'decimal:2',
+        'valor' => 'decimal:2',
     ];
 
     /**
@@ -134,7 +134,7 @@ class ActActivo extends Model
     public function getImagenUrlAttribute(): ?string
     {
         return $this->imagen && Storage::disk(self::DISCO_IMAGEN)->exists($this->imagen)
-            ? asset('storage/' . $this->imagen)
+            ? asset('storage/'.$this->imagen)
             : null;
     }
 

@@ -23,13 +23,21 @@ class AsistenciaReposicionTest extends TestCase
     use RefreshDatabase;
 
     private User $staff;
+
     private User $profesorDestino;
+
     private User $estudiante;
+
     private Grupo $grupoOrigen;
+
     private Grupo $grupoDestino;
+
     private Ciclo $cicloOrigen;
+
     private Ciclo $cicloDestino;
+
     private AsistenciaClaseProgramada $origen;
+
     private AsistenciaClaseProgramada $destino;
 
     protected function setUp(): void

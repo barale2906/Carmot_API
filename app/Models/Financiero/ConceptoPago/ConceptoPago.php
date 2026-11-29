@@ -29,7 +29,7 @@ use Illuminate\Database\Eloquent\SoftDeletes;
  */
 class ConceptoPago extends Model
 {
-    use HasFactory, SoftDeletes, HasFilterScopes, HasGenericScopes, HasSortingScopes, HasRelationScopes;
+    use HasFactory, HasFilterScopes, HasGenericScopes, HasRelationScopes, HasSortingScopes, SoftDeletes;
 
     /**
      * Nombre de la tabla asociada al modelo.
@@ -108,8 +108,7 @@ class ConceptoPago extends Model
     /**
      * Busca un ConceptoPago por nombre exacto.
      *
-     * @param  string       $nombre  Nombre canónico del concepto
-     * @return self|null
+     * @param  string  $nombre  Nombre canónico del concepto
      */
     public static function porNombre(string $nombre): ?self
     {
@@ -128,7 +127,7 @@ class ConceptoPago extends Model
             'tipo',
             'valor',
             'created_at',
-            'updated_at'
+            'updated_at',
         ];
     }
 
@@ -136,8 +135,6 @@ class ConceptoPago extends Model
      * Relación con RecibosPago (muchos a muchos).
      * Un concepto de pago puede estar en múltiples recibos de pago.
      * La relación se establece a través de la tabla pivot recibo_pago_concepto_pago.
-     *
-     * @return BelongsToMany
      */
     public function recibosPago(): BelongsToMany
     {
@@ -147,7 +144,7 @@ class ConceptoPago extends Model
             'concepto_pago_id',
             'recibo_pago_id'
         )->withPivot(['valor', 'tipo', 'producto', 'cantidad', 'unitario', 'subtotal', 'id_relacional', 'observaciones'])
-         ->withTimestamps();
+            ->withTimestamps();
     }
 
     /**
@@ -158,7 +155,7 @@ class ConceptoPago extends Model
     protected function getAllowedRelations(): array
     {
         return [
-            'recibosPago'
+            'recibosPago',
         ];
     }
 
@@ -184,8 +181,6 @@ class ConceptoPago extends Model
 
     /**
      * Inicializa el array de tipos disponibles si aún no está inicializado.
-     *
-     * @return void
      */
     private static function inicializarTipos(): void
     {
@@ -197,13 +192,14 @@ class ConceptoPago extends Model
     /**
      * Obtiene el nombre del tipo según su índice.
      *
-     * @param int|null $indice Índice del tipo (si es null, usa el tipo del modelo actual)
+     * @param  int|null  $indice  Índice del tipo (si es null, usa el tipo del modelo actual)
      * @return string|null Nombre del tipo o null si no existe
      */
     public function getNombreTipo(?int $indice = null): ?string
     {
         self::inicializarTipos();
         $indice = $indice ?? $this->tipo;
+
         return self::$tiposDisponibles[$indice] ?? null;
     }
 
@@ -215,31 +211,34 @@ class ConceptoPago extends Model
     public static function getTiposDisponibles(): array
     {
         self::inicializarTipos();
+
         return self::$tiposDisponibles;
     }
 
     /**
      * Obtiene el índice de un tipo por su nombre.
      *
-     * @param string $nombreTipo Nombre del tipo a buscar
+     * @param  string  $nombreTipo  Nombre del tipo a buscar
      * @return int|null Índice del tipo o null si no existe
      */
     public static function getIndicePorNombre(string $nombreTipo): ?int
     {
         self::inicializarTipos();
         $indice = array_search($nombreTipo, self::$tiposDisponibles, true);
+
         return $indice !== false ? (int) $indice : null;
     }
 
     /**
      * Verifica si un índice de tipo es válido.
      *
-     * @param int $indice Índice a verificar
+     * @param  int  $indice  Índice a verificar
      * @return bool True si el índice es válido
      */
     public static function esIndiceValido(int $indice): bool
     {
         self::inicializarTipos();
+
         return isset(self::$tiposDisponibles[$indice]);
     }
 
@@ -247,7 +246,7 @@ class ConceptoPago extends Model
      * Agrega un nuevo tipo al array de tipos disponibles.
      * El nuevo tipo se agregará con el siguiente índice disponible.
      *
-     * @param string $nuevoTipo Nombre del nuevo tipo a agregar
+     * @param  string  $nuevoTipo  Nombre del nuevo tipo a agregar
      * @return int|null Índice del nuevo tipo agregado, o null si ya existe
      */
     public static function agregarTipo(string $nuevoTipo): ?int
@@ -261,7 +260,7 @@ class ConceptoPago extends Model
 
         // Obtener el siguiente índice disponible
         $indices = array_keys(self::$tiposDisponibles);
-        $nuevoIndice = !empty($indices) ? max($indices) + 1 : 0;
+        $nuevoIndice = ! empty($indices) ? max($indices) + 1 : 0;
 
         // Agregar el nuevo tipo
         self::$tiposDisponibles[$nuevoIndice] = $nuevoTipo;
@@ -271,12 +270,9 @@ class ConceptoPago extends Model
 
     /**
      * Accessor para obtener el nombre del tipo como atributo del modelo.
-     *
-     * @return string|null
      */
     public function getTipoNombreAttribute(): ?string
     {
         return $this->getNombreTipo();
     }
 }
-

@@ -5,7 +5,6 @@ namespace Database\Seeders;
 use App\Models\Academico\AsistenciaClaseProgramada;
 use App\Models\Academico\Ciclo;
 use App\Models\Academico\Grupo;
-use Illuminate\Database\Console\Seeds\WithoutModelEvents;
 use Illuminate\Database\Seeder;
 
 class AsistenciaClaseProgramadaSeeder extends Seeder
@@ -21,11 +20,13 @@ class AsistenciaClaseProgramadaSeeder extends Seeder
         // Verificar que existan los datos necesarios
         if (Grupo::count() === 0) {
             $this->command->warn('No hay grupos disponibles. Por favor ejecuta GrupoSeeder primero.');
+
             return;
         }
 
         if (Ciclo::count() === 0) {
             $this->command->warn('No hay ciclos disponibles. Por favor ejecuta CicloSeeder primero.');
+
             return;
         }
 
@@ -35,6 +36,7 @@ class AsistenciaClaseProgramadaSeeder extends Seeder
 
         if ($ciclos->isEmpty()) {
             $this->command->warn('No hay ciclos activos disponibles.');
+
             return;
         }
 
@@ -71,7 +73,7 @@ class AsistenciaClaseProgramadaSeeder extends Seeder
                     ->whereTime('hora_inicio', $horaInicio)
                     ->exists();
 
-                if (!$existe) {
+                if (! $existe) {
                     AsistenciaClaseProgramada::create([
                         'grupo_id' => $grupo->id,
                         'ciclo_id' => $ciclo->id,

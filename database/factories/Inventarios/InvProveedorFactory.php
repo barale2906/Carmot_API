@@ -15,13 +15,13 @@ class InvProveedorFactory extends Factory
     {
         return [
             'razon_social' => $this->faker->unique()->company(),
-            'nit'          => $this->faker->optional()->numerify('##########-#'),
-            'contacto'     => $this->faker->optional()->name(),
-            'telefono'     => $this->faker->optional()->phoneNumber(),
-            'email'        => $this->faker->optional()->companyEmail(),
-            'direccion'    => $this->faker->optional()->address(),
-            'notas'        => null,
-            'status'       => 1,
+            'nit' => $this->faker->optional()->numerify('##########-#'),
+            'contacto' => $this->faker->optional()->name(),
+            'telefono' => $this->faker->optional()->phoneNumber(),
+            'email' => $this->faker->optional()->companyEmail(),
+            'direccion' => $this->faker->optional()->address(),
+            'notas' => null,
+            'status' => 1,
         ];
     }
 

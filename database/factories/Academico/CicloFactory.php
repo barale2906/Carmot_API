@@ -29,7 +29,7 @@ class CicloFactory extends Factory
             'Ciclo de Verano 2024', 'Ciclo de Invierno 2024',
             'Ciclo Regular 2024', 'Ciclo Extraordinario 2024',
             'Ciclo Básico 2024', 'Ciclo Avanzado 2024',
-            'Ciclo de Actualización 2024', 'Ciclo de Especialización 2024'
+            'Ciclo de Actualización 2024', 'Ciclo de Especialización 2024',
         ];
 
         // Descripciones de ciclos académicos
@@ -43,7 +43,7 @@ class CicloFactory extends Factory
             'Ciclo básico de fundamentos',
             'Ciclo avanzado de especialización',
             'Ciclo de actualización profesional',
-            'Ciclo de especialización técnica'
+            'Ciclo de especialización técnica',
         ];
 
         // Generar fechas realistas para ciclos académicos
@@ -115,7 +115,7 @@ class CicloFactory extends Factory
                 "Ciclo II {$ano}",
                 "Ciclo III {$ano}",
                 "Ciclo Intensivo {$ano}",
-                "Ciclo Especial {$ano}"
+                "Ciclo Especial {$ano}",
             ]),
         ]);
     }
@@ -126,7 +126,7 @@ class CicloFactory extends Factory
     public function deVerano(): static
     {
         return $this->state(fn (array $attributes) => [
-            'nombre' => 'Ciclo de Verano ' . now()->year,
+            'nombre' => 'Ciclo de Verano '.now()->year,
             'descripcion' => 'Ciclo académico de verano para estudiantes',
         ]);
     }
@@ -137,7 +137,7 @@ class CicloFactory extends Factory
     public function deInvierno(): static
     {
         return $this->state(fn (array $attributes) => [
-            'nombre' => 'Ciclo de Invierno ' . now()->year,
+            'nombre' => 'Ciclo de Invierno '.now()->year,
             'descripcion' => 'Ciclo académico de invierno intensivo',
         ]);
     }
@@ -148,7 +148,7 @@ class CicloFactory extends Factory
     public function intensivo(): static
     {
         return $this->state(fn (array $attributes) => [
-            'nombre' => 'Ciclo Intensivo ' . now()->year,
+            'nombre' => 'Ciclo Intensivo '.now()->year,
             'descripcion' => 'Ciclo académico intensivo de formación acelerada',
         ]);
     }
@@ -159,7 +159,7 @@ class CicloFactory extends Factory
     public function especial(): static
     {
         return $this->state(fn (array $attributes) => [
-            'nombre' => 'Ciclo Especial ' . now()->year,
+            'nombre' => 'Ciclo Especial '.now()->year,
             'descripcion' => 'Ciclo académico especial de actualización',
         ]);
     }
@@ -289,7 +289,7 @@ class CicloFactory extends Factory
             foreach ($gruposIds as $index => $grupoId) {
                 $gruposConOrden[] = [
                     'grupo_id' => $grupoId,
-                    'orden' => $index + 1
+                    'orden' => $index + 1,
                 ];
             }
             $ciclo->asignarGruposConOrden($gruposConOrden);
@@ -309,7 +309,7 @@ class CicloFactory extends Factory
     /**
      * Estado para ciclo con grupos aleatorios de la sede.
      */
-    public function conGruposAleatorios(int $cantidad = null): static
+    public function conGruposAleatorios(?int $cantidad = null): static
     {
         return $this->afterCreating(function ($ciclo) use ($cantidad) {
             // Obtener grupos de la sede del ciclo
@@ -324,7 +324,7 @@ class CicloFactory extends Factory
                 foreach ($gruposSeleccionados as $index => $grupoId) {
                     $gruposConOrden[] = [
                         'grupo_id' => $grupoId,
-                        'orden' => $index + 1
+                        'orden' => $index + 1,
                     ];
                 }
                 $ciclo->asignarGruposConOrden($gruposConOrden);
@@ -355,7 +355,7 @@ class CicloFactory extends Factory
                 foreach ($gruposSeleccionados as $index => $grupoId) {
                     $gruposConOrden[] = [
                         'grupo_id' => $grupoId,
-                        'orden' => $index + 1
+                        'orden' => $index + 1,
                     ];
                 }
                 $ciclo->asignarGruposConOrden($gruposConOrden);
@@ -386,7 +386,7 @@ class CicloFactory extends Factory
                 foreach ($gruposSeleccionados as $index => $grupoId) {
                     $gruposConOrden[] = [
                         'grupo_id' => $grupoId,
-                        'orden' => $index + 1
+                        'orden' => $index + 1,
                     ];
                 }
                 $ciclo->asignarGruposConOrden($gruposConOrden);
@@ -429,7 +429,7 @@ class CicloFactory extends Factory
                 foreach ($gruposSeleccionados as $index => $grupoId) {
                     $gruposConOrden[] = [
                         'grupo_id' => $grupoId,
-                        'orden' => $index + 1
+                        'orden' => $index + 1,
                     ];
                 }
                 $ciclo->asignarGruposConOrden($gruposConOrden);
@@ -462,7 +462,7 @@ class CicloFactory extends Factory
                 foreach ($gruposSeleccionados as $index => $grupoId) {
                     $gruposConOrden[] = [
                         'grupo_id' => $grupoId,
-                        'orden' => $index + 1
+                        'orden' => $index + 1,
                     ];
                 }
                 $ciclo->asignarGruposConOrden($gruposConOrden);
@@ -525,7 +525,7 @@ class CicloFactory extends Factory
                 foreach ($gruposSeleccionados as $index => $grupoId) {
                     $gruposConOrden[] = [
                         'grupo_id' => $grupoId,
-                        'orden' => $index + 1
+                        'orden' => $index + 1,
                     ];
                 }
                 $ciclo->asignarGruposConOrden($gruposConOrden);
@@ -558,7 +558,7 @@ class CicloFactory extends Factory
                 foreach ($gruposSeleccionados as $index => $grupo) {
                     $gruposConOrden[] = [
                         'grupo_id' => $grupo->id,
-                        'orden' => $index + 1
+                        'orden' => $index + 1,
                     ];
                 }
                 $ciclo->asignarGruposConOrden($gruposConOrden);
@@ -579,10 +579,10 @@ class CicloFactory extends Factory
     {
         return $this->afterMaking(function ($ciclo) {
             // Solo crear nuevas relaciones si no existen datos en la BD
-            if (!$ciclo->sede_id && Sede::count() === 0) {
+            if (! $ciclo->sede_id && Sede::count() === 0) {
                 $ciclo->sede_id = Sede::factory();
             }
-            if (!$ciclo->curso_id && Curso::count() === 0) {
+            if (! $ciclo->curso_id && Curso::count() === 0) {
                 $ciclo->curso_id = Curso::factory();
             }
         });

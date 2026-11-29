@@ -19,13 +19,13 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
  * @property string|null $motivo Motivo (obligatorio al reabrir)
  * @property \Carbon\Carbon $created_at
  * @property \Carbon\Carbon $updated_at
- *
  * @property-read Ciclo $ciclo
  * @property-read User $usuario
  */
 class CicloCierreNota extends Model
 {
-    public const ACCION_CIERRE     = 'cierre';
+    public const ACCION_CIERRE = 'cierre';
+
     public const ACCION_REAPERTURA = 'reapertura';
 
     protected $table = 'ciclo_cierre_notas';
@@ -34,8 +34,6 @@ class CicloCierreNota extends Model
 
     /**
      * Ciclo al que pertenece el registro.
-     *
-     * @return BelongsTo
      */
     public function ciclo(): BelongsTo
     {
@@ -44,8 +42,6 @@ class CicloCierreNota extends Model
 
     /**
      * Usuario que cerró o reabrió las notas.
-     *
-     * @return BelongsTo
      */
     public function usuario(): BelongsTo
     {

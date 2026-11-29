@@ -6,7 +6,6 @@ use App\Models\Academico\Asistencia;
 use App\Models\Academico\AsistenciaClaseProgramada;
 use App\Models\Academico\Grupo;
 use App\Models\Academico\Matricula;
-use Illuminate\Database\Console\Seeds\WithoutModelEvents;
 use Illuminate\Database\Seeder;
 
 class AsistenciaSeeder extends Seeder
@@ -19,11 +18,13 @@ class AsistenciaSeeder extends Seeder
         // Verificar que existan los datos necesarios
         if (AsistenciaClaseProgramada::count() === 0) {
             $this->command->warn('No hay clases programadas disponibles. Por favor ejecuta AsistenciaClaseProgramadaSeeder primero.');
+
             return;
         }
 
         if (Matricula::where('status', 1)->count() === 0) {
             $this->command->warn('No hay matrículas activas disponibles. Por favor ejecuta MatriculaSeeder primero.');
+
             return;
         }
 

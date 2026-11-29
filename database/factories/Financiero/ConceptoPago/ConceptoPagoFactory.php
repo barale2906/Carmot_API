@@ -106,7 +106,7 @@ class ConceptoPagoFactory extends Factory
     /**
      * Estado para crear un concepto de pago con un valor específico.
      *
-     * @param float $valor Valor del concepto de pago
+     * @param  float  $valor  Valor del concepto de pago
      * @return \Illuminate\Database\Eloquent\Factories\Factory
      */
     public function conValor(float $valor): static
@@ -118,4 +118,3 @@ class ConceptoPagoFactory extends Factory
         });
     }
 }
-

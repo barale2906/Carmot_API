@@ -12,8 +12,6 @@ return new class extends Migration
      * Crea la tabla conceptos_pago que contiene los diferentes conceptos
      * por los cuales se van a recibir pagos (matrícula, cobros adicionales,
      * recargos por pago con tarjeta, pagos por acuerdo de pago, etc.).
-     *
-     * @return void
      */
     public function up(): void
     {
@@ -38,12 +36,9 @@ return new class extends Migration
      * Revierte las migraciones.
      *
      * Elimina la tabla conceptos_pago si existe.
-     *
-     * @return void
      */
     public function down(): void
     {
         Schema::dropIfExists('conceptos_pago');
     }
 };
-

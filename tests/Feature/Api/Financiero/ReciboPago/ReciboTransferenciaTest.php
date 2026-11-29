@@ -13,7 +13,6 @@ use App\Models\Financiero\ReciboPago\ReciboPago;
 use App\Models\Financiero\ReciboPago\ReciboPagoMedioPago;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
-use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Notification;
 use Illuminate\Support\Facades\Storage;
 use Spatie\Permission\Models\Permission;
@@ -28,13 +27,21 @@ class ReciboTransferenciaTest extends TestCase
     use RefreshDatabase;
 
     private User $cajero;
+
     private User $validador;
+
     private Sede $sede;
+
     private Matricula $matricula;
+
     private Banco $banco;
+
     private CuentaBancaria $cuenta;
+
     private ConceptoPago $conceptoMatricula;
+
     private ConceptoPago $conceptoMensualidad;
+
     private ConceptoPago $conceptoDescuento;
 
     protected function setUp(): void
@@ -44,12 +51,12 @@ class ReciboTransferenciaTest extends TestCase
         app()[\Spatie\Permission\PermissionRegistrar::class]->forgetCachedPermissions();
 
         $permisos = [
-            'fin_recibos_pago'       => 'ver recibos',
-            'fin_reciboPagoCrear'    => 'crear recibo',
-            'fin_reciboPagoEditar'   => 'editar recibo',
-            'fin_reciboPagoAnular'   => 'anular recibo',
-            'fin_reciboPagoCerrar'   => 'cerrar recibo',
-            'fin_reciboPagoAprobar'  => 'aprobar transferencia',
+            'fin_recibos_pago' => 'ver recibos',
+            'fin_reciboPagoCrear' => 'crear recibo',
+            'fin_reciboPagoEditar' => 'editar recibo',
+            'fin_reciboPagoAnular' => 'anular recibo',
+            'fin_reciboPagoCerrar' => 'cerrar recibo',
+            'fin_reciboPagoAprobar' => 'aprobar transferencia',
         ];
         foreach ($permisos as $nombre => $desc) {
             Permission::create(['name' => $nombre, 'descripcion' => $desc]);
@@ -62,7 +69,7 @@ class ReciboTransferenciaTest extends TestCase
         $this->validador->givePermissionTo(['fin_recibos_pago', 'fin_reciboPagoAprobar']);
 
         $this->sede = Sede::factory()->create([
-            'codigo_academico'  => 'TEST',
+            'codigo_academico' => 'TEST',
             'codigo_inventario' => 'INV',
         ]);
 
@@ -72,13 +79,13 @@ class ReciboTransferenciaTest extends TestCase
         ]);
 
         $this->matricula = Matricula::factory()->create([
-            'status'                => 1,
+            'status' => 1,
             'lp_precio_producto_id' => null,
         ]);
 
-        $this->conceptoMatricula   = ConceptoPago::factory()->tipoCartera()->create(['nombre' => 'Matrícula',          'valor' => 0]);
+        $this->conceptoMatricula = ConceptoPago::factory()->tipoCartera()->create(['nombre' => 'Matrícula',          'valor' => 0]);
         $this->conceptoMensualidad = ConceptoPago::factory()->tipoCartera()->create(['nombre' => 'Pago de mensualidad', 'valor' => 0]);
-        $this->conceptoDescuento   = ConceptoPago::factory()->tipoCartera()->create(['nombre' => 'Descuento',          'valor' => 0]);
+        $this->conceptoDescuento = ConceptoPago::factory()->tipoCartera()->create(['nombre' => 'Descuento',          'valor' => 0]);
 
         // Los recibos solo se generan dentro de un turno de caja abierto del cajero
         LdTurnoCaja::factory()->create(['cajero_id' => $this->cajero->id, 'sede_id' => $this->sede->id]);
@@ -90,19 +97,19 @@ class ReciboTransferenciaTest extends TestCase
     {
         // Origen fijo: la factory lo sortea y el endpoint académico rechaza los de inventario
         $recibo = ReciboPago::factory()->pendienteAprobacion()->create(array_merge([
-            'origen'       => ReciboPago::ORIGEN_ACADEMICO,
-            'sede_id'      => $this->sede->id,
-            'cajero_id'    => $this->cajero->id,
+            'origen' => ReciboPago::ORIGEN_ACADEMICO,
+            'sede_id' => $this->sede->id,
+            'cajero_id' => $this->cajero->id,
             'matricula_id' => $this->matricula->id,
-            'valor_total'  => 100000,
+            'valor_total' => 100000,
         ], $overrides));
 
         ReciboPagoMedioPago::create([
-            'recibo_pago_id'     => $recibo->id,
-            'medio_pago'         => 'transferencia',
-            'valor'              => 100000,
-            'banco_id'           => $this->banco->id,
-            'numero_transaccion' => 'TXN-' . $recibo->id . '-001',
+            'recibo_pago_id' => $recibo->id,
+            'medio_pago' => 'transferencia',
+            'valor' => 100000,
+            'banco_id' => $this->banco->id,
+            'numero_transaccion' => 'TXN-'.$recibo->id.'-001',
         ]);
 
         return $recibo;
@@ -112,8 +119,8 @@ class ReciboTransferenciaTest extends TestCase
     {
         return Cartera::factory()->create(array_merge([
             'matricula_id' => $this->matricula->id,
-            'valor'        => 100000,
-            'saldo'        => 100000,
+            'valor' => 100000,
+            'saldo' => 100000,
             'numero_cuota' => 1,
         ], $attrs));
     }
@@ -127,16 +134,16 @@ class ReciboTransferenciaTest extends TestCase
         $this->crearCartera();
 
         $payload = [
-            'sede_id'           => $this->sede->id,
-            'cajero_id'         => $this->cajero->id,
-            'matricula_id'      => $this->matricula->id,
-            'origen'            => ReciboPago::ORIGEN_ACADEMICO,
-            'fecha_recibo'      => now()->format('Y-m-d'),
+            'sede_id' => $this->sede->id,
+            'cajero_id' => $this->cajero->id,
+            'matricula_id' => $this->matricula->id,
+            'origen' => ReciboPago::ORIGEN_ACADEMICO,
+            'fecha_recibo' => now()->format('Y-m-d'),
             'fecha_transaccion' => now()->format('Y-m-d H:i:s'),
-            'monto_a_pagar'     => 100000,
-            'medios_pago'       => [[
-                'medio_pago'         => 'transferencia',
-                'valor'              => 100000,
+            'monto_a_pagar' => 100000,
+            'medios_pago' => [[
+                'medio_pago' => 'transferencia',
+                'valor' => 100000,
                 'cuenta_bancaria_id' => $this->cuenta->id,
                 'numero_transaccion' => 'TXN-TEST-001',
                 'fecha_transferencia' => now()->format('Y-m-d'),
@@ -151,15 +158,15 @@ class ReciboTransferenciaTest extends TestCase
         $this->assertNull($response->json('data.numero_recibo'));
 
         $this->assertDatabaseHas('recibos_pago', [
-            'status'        => ReciboPago::STATUS_PENDIENTE_APROBACION,
+            'status' => ReciboPago::STATUS_PENDIENTE_APROBACION,
             'numero_recibo' => null,
         ]);
         // El banco del medio de pago se deriva de la cuenta destino
         $this->assertDatabaseHas('recibo_pago_medio_pago', [
-            'medio_pago'         => 'transferencia',
+            'medio_pago' => 'transferencia',
             'cuenta_bancaria_id' => $this->cuenta->id,
-            'banco_id'           => $this->banco->id,
-            'banco'              => 'Bancolombia',
+            'banco_id' => $this->banco->id,
+            'banco' => 'Bancolombia',
             'numero_transaccion' => 'TXN-TEST-001',
         ]);
         $this->assertSame(now()->toDateString(), $response->json('data.medios_pago.0.fecha_transferencia'));
@@ -171,15 +178,15 @@ class ReciboTransferenciaTest extends TestCase
     {
         $this->crearCartera();
         $payload = [
-            'sede_id'           => $this->sede->id,
-            'cajero_id'         => $this->cajero->id,
-            'matricula_id'      => $this->matricula->id,
-            'origen'            => ReciboPago::ORIGEN_ACADEMICO,
+            'sede_id' => $this->sede->id,
+            'cajero_id' => $this->cajero->id,
+            'matricula_id' => $this->matricula->id,
+            'origen' => ReciboPago::ORIGEN_ACADEMICO,
             'fecha_transaccion' => now()->format('Y-m-d H:i:s'),
-            'monto_a_pagar'     => 100000,
-            'medios_pago'       => [[
-                'medio_pago'         => 'transferencia',
-                'valor'              => 100000,
+            'monto_a_pagar' => 100000,
+            'medios_pago' => [[
+                'medio_pago' => 'transferencia',
+                'valor' => 100000,
                 'cuenta_bancaria_id' => $this->cuenta->id,
                 'numero_transaccion' => 'TXN-FECHA-001',
             ]],
@@ -210,16 +217,16 @@ class ReciboTransferenciaTest extends TestCase
         // N10 (prueba integral 2): se aceptaba y luego no se podía aprobar ni corregir
         $this->crearCartera();
         $transferencia = fn (int $valor, string $txn) => [
-            'sede_id'           => $this->sede->id,
-            'cajero_id'         => $this->cajero->id,
-            'matricula_id'      => $this->matricula->id,
-            'origen'            => ReciboPago::ORIGEN_ACADEMICO,
-            'fecha_recibo'      => now()->format('Y-m-d'),
+            'sede_id' => $this->sede->id,
+            'cajero_id' => $this->cajero->id,
+            'matricula_id' => $this->matricula->id,
+            'origen' => ReciboPago::ORIGEN_ACADEMICO,
+            'fecha_recibo' => now()->format('Y-m-d'),
             'fecha_transaccion' => now()->format('Y-m-d H:i:s'),
-            'monto_a_pagar'     => $valor,
-            'medios_pago'       => [[
-                'medio_pago'         => 'transferencia',
-                'valor'              => $valor,
+            'monto_a_pagar' => $valor,
+            'medios_pago' => [[
+                'medio_pago' => 'transferencia',
+                'valor' => $valor,
                 'cuenta_bancaria_id' => $this->cuenta->id,
                 'numero_transaccion' => $txn,
                 'fecha_transferencia' => now()->format('Y-m-d'),
@@ -252,14 +259,14 @@ class ReciboTransferenciaTest extends TestCase
     public function store_rechaza_transferencia_combinada_con_otro_medio(): void
     {
         $payload = [
-            'sede_id'           => $this->sede->id,
-            'cajero_id'         => $this->cajero->id,
-            'matricula_id'      => $this->matricula->id,
-            'origen'            => ReciboPago::ORIGEN_ACADEMICO,
-            'fecha_recibo'      => now()->format('Y-m-d'),
+            'sede_id' => $this->sede->id,
+            'cajero_id' => $this->cajero->id,
+            'matricula_id' => $this->matricula->id,
+            'origen' => ReciboPago::ORIGEN_ACADEMICO,
+            'fecha_recibo' => now()->format('Y-m-d'),
             'fecha_transaccion' => now()->format('Y-m-d H:i:s'),
-            'monto_a_pagar'     => 100000,
-            'medios_pago'       => [
+            'monto_a_pagar' => 100000,
+            'medios_pago' => [
                 ['medio_pago' => 'transferencia', 'valor' => 50000, 'cuenta_bancaria_id' => $this->cuenta->id, 'numero_transaccion' => 'TXN-1', 'fecha_transferencia' => now()->format('Y-m-d')],
                 ['medio_pago' => 'efectivo',       'valor' => 50000],
             ],
@@ -275,14 +282,14 @@ class ReciboTransferenciaTest extends TestCase
     public function store_rechaza_transferencia_sin_cuenta_destino(): void
     {
         $payload = [
-            'sede_id'           => $this->sede->id,
-            'cajero_id'         => $this->cajero->id,
-            'matricula_id'      => $this->matricula->id,
-            'origen'            => ReciboPago::ORIGEN_ACADEMICO,
-            'fecha_recibo'      => now()->format('Y-m-d'),
+            'sede_id' => $this->sede->id,
+            'cajero_id' => $this->cajero->id,
+            'matricula_id' => $this->matricula->id,
+            'origen' => ReciboPago::ORIGEN_ACADEMICO,
+            'fecha_recibo' => now()->format('Y-m-d'),
             'fecha_transaccion' => now()->format('Y-m-d H:i:s'),
-            'monto_a_pagar'     => 100000,
-            'medios_pago'       => [['medio_pago' => 'transferencia', 'valor' => 100000, 'banco_id' => $this->banco->id, 'numero_transaccion' => 'TXN-001', 'fecha_transferencia' => now()->format('Y-m-d')]],
+            'monto_a_pagar' => 100000,
+            'medios_pago' => [['medio_pago' => 'transferencia', 'valor' => 100000, 'banco_id' => $this->banco->id, 'numero_transaccion' => 'TXN-001', 'fecha_transferencia' => now()->format('Y-m-d')]],
         ];
 
         $this->actingAs($this->cajero)
@@ -296,23 +303,23 @@ class ReciboTransferenciaTest extends TestCase
     {
         $this->crearCartera();
         $deOtraSede = CuentaBancaria::factory()->create();
-        $inactiva   = CuentaBancaria::factory()->paraSedes($this->sede)->inactiva()->create();
+        $inactiva = CuentaBancaria::factory()->paraSedes($this->sede)->inactiva()->create();
 
         foreach ([$deOtraSede, $inactiva] as $i => $cuenta) {
             $this->actingAs($this->cajero)
                 ->postJson(route('recibos-pago.store'), [
-                    'sede_id'           => $this->sede->id,
-                    'cajero_id'         => $this->cajero->id,
-                    'matricula_id'      => $this->matricula->id,
-                    'origen'            => ReciboPago::ORIGEN_ACADEMICO,
-                    'fecha_recibo'      => now()->format('Y-m-d'),
+                    'sede_id' => $this->sede->id,
+                    'cajero_id' => $this->cajero->id,
+                    'matricula_id' => $this->matricula->id,
+                    'origen' => ReciboPago::ORIGEN_ACADEMICO,
+                    'fecha_recibo' => now()->format('Y-m-d'),
                     'fecha_transaccion' => now()->format('Y-m-d H:i:s'),
-                    'monto_a_pagar'     => 100000,
-                    'medios_pago'       => [[
-                        'medio_pago'         => 'transferencia',
-                        'valor'              => 100000,
+                    'monto_a_pagar' => 100000,
+                    'medios_pago' => [[
+                        'medio_pago' => 'transferencia',
+                        'valor' => 100000,
                         'cuenta_bancaria_id' => $cuenta->id,
-                        'numero_transaccion' => 'TXN-SEDE-' . $i,
+                        'numero_transaccion' => 'TXN-SEDE-'.$i,
                         'fecha_transferencia' => now()->format('Y-m-d'),
                     ]],
                 ])
@@ -329,20 +336,20 @@ class ReciboTransferenciaTest extends TestCase
         // Matrícula de otra sede (p. ej. Duitama) cobrada desde la caja de $this->sede (Tunja):
         // el recibo queda en la sede del turno, así que solo valen las cuentas de esa sede
         $this->crearCartera();
-        $sedeMatricula   = Sede::factory()->create();
+        $sedeMatricula = Sede::factory()->create();
         $cuentaMatricula = CuentaBancaria::factory()->paraSedes($sedeMatricula)->create();
 
         $payload = fn (int $cuentaId, string $txn) => [
-            'sede_id'           => $sedeMatricula->id,
-            'cajero_id'         => $this->cajero->id,
-            'matricula_id'      => $this->matricula->id,
-            'origen'            => ReciboPago::ORIGEN_ACADEMICO,
-            'fecha_recibo'      => now()->format('Y-m-d'),
+            'sede_id' => $sedeMatricula->id,
+            'cajero_id' => $this->cajero->id,
+            'matricula_id' => $this->matricula->id,
+            'origen' => ReciboPago::ORIGEN_ACADEMICO,
+            'fecha_recibo' => now()->format('Y-m-d'),
             'fecha_transaccion' => now()->format('Y-m-d H:i:s'),
-            'monto_a_pagar'     => 50000,
-            'medios_pago'       => [[
-                'medio_pago'         => 'transferencia',
-                'valor'              => 50000,
+            'monto_a_pagar' => 50000,
+            'medios_pago' => [[
+                'medio_pago' => 'transferencia',
+                'valor' => 50000,
                 'cuenta_bancaria_id' => $cuentaId,
                 'numero_transaccion' => $txn,
                 'fecha_transferencia' => now()->format('Y-m-d'),
@@ -368,16 +375,16 @@ class ReciboTransferenciaTest extends TestCase
 
         $this->actingAs($this->cajero)
             ->postJson(route('recibos-pago.store'), [
-                'sede_id'           => $this->sede->id,
-                'cajero_id'         => $this->cajero->id,
-                'matricula_id'      => $this->matricula->id,
-                'origen'            => ReciboPago::ORIGEN_ACADEMICO,
-                'fecha_recibo'      => now()->format('Y-m-d'),
+                'sede_id' => $this->sede->id,
+                'cajero_id' => $this->cajero->id,
+                'matricula_id' => $this->matricula->id,
+                'origen' => ReciboPago::ORIGEN_ACADEMICO,
+                'fecha_recibo' => now()->format('Y-m-d'),
                 'fecha_transaccion' => now()->format('Y-m-d H:i:s'),
-                'monto_a_pagar'     => 50000,
-                'medios_pago'       => [[
-                    'medio_pago'         => 'transferencia',
-                    'valor'              => 50000,
+                'monto_a_pagar' => 50000,
+                'medios_pago' => [[
+                    'medio_pago' => 'transferencia',
+                    'valor' => 50000,
                     'cuenta_bancaria_id' => $cuentaCiudad->id,
                     'numero_transaccion' => 'TXN-CIUDAD',
                     'fecha_transferencia' => now()->format('Y-m-d'),
@@ -393,27 +400,27 @@ class ReciboTransferenciaTest extends TestCase
     {
         // Crear un medio de pago existente con ese número de transacción (sin factory — no existe)
         $reciboBase = ReciboPago::factory()->creado()->create([
-            'sede_id'   => $this->sede->id,
+            'sede_id' => $this->sede->id,
             'cajero_id' => $this->cajero->id,
         ]);
         ReciboPagoMedioPago::create([
-            'recibo_pago_id'     => $reciboBase->id,
-            'medio_pago'         => 'transferencia',
-            'valor'              => 100000,
+            'recibo_pago_id' => $reciboBase->id,
+            'medio_pago' => 'transferencia',
+            'valor' => 100000,
             'numero_transaccion' => 'TXN-DUPLICADO',
         ]);
 
         $payload = [
-            'sede_id'           => $this->sede->id,
-            'cajero_id'         => $this->cajero->id,
-            'matricula_id'      => $this->matricula->id,
-            'origen'            => ReciboPago::ORIGEN_ACADEMICO,
-            'fecha_recibo'      => now()->format('Y-m-d'),
+            'sede_id' => $this->sede->id,
+            'cajero_id' => $this->cajero->id,
+            'matricula_id' => $this->matricula->id,
+            'origen' => ReciboPago::ORIGEN_ACADEMICO,
+            'fecha_recibo' => now()->format('Y-m-d'),
             'fecha_transaccion' => now()->format('Y-m-d H:i:s'),
-            'monto_a_pagar'     => 100000,
-            'medios_pago'       => [[
-                'medio_pago'         => 'transferencia',
-                'valor'              => 100000,
+            'monto_a_pagar' => 100000,
+            'medios_pago' => [[
+                'medio_pago' => 'transferencia',
+                'valor' => 100000,
                 'cuenta_bancaria_id' => $this->cuenta->id,
                 'numero_transaccion' => 'TXN-DUPLICADO',
                 'fecha_transferencia' => now()->format('Y-m-d'),
@@ -471,7 +478,7 @@ class ReciboTransferenciaTest extends TestCase
     public function notificar_falla_si_recibo_no_esta_pendiente(): void
     {
         $recibo = ReciboPago::factory()->creado()->create([
-            'sede_id'   => $this->sede->id,
+            'sede_id' => $this->sede->id,
             'cajero_id' => $this->cajero->id,
         ]);
 
@@ -512,7 +519,7 @@ class ReciboTransferenciaTest extends TestCase
         Notification::fake();
 
         $cartera = $this->crearCartera();
-        $recibo  = $this->crearReciboPendiente();
+        $recibo = $this->crearReciboPendiente();
 
         $this->actingAs($this->validador)
             ->postJson(route('recibos-pago.aprobar-transferencia', $recibo))
@@ -535,7 +542,7 @@ class ReciboTransferenciaTest extends TestCase
     public function aprobar_falla_si_recibo_no_esta_pendiente(): void
     {
         $recibo = ReciboPago::factory()->creado()->create([
-            'sede_id'   => $this->sede->id,
+            'sede_id' => $this->sede->id,
             'cajero_id' => $this->cajero->id,
         ]);
 

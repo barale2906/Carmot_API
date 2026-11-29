@@ -17,51 +17,53 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
  *
  * Status: activo → pagado → entregando → entregado | cancelado
  *
- * @property int    $id
- * @property int    $estudiante_id
- * @property int    $sede_id
- * @property int    $almacen_id
- * @property int    $cajero_id
- * @property float  $valor_total
- * @property float  $abono_acumulado
- * @property float  $saldo
+ * @property int $id
+ * @property int $estudiante_id
+ * @property int $sede_id
+ * @property int $almacen_id
+ * @property int $cajero_id
+ * @property float $valor_total
+ * @property float $abono_acumulado
+ * @property float $saldo
  * @property string $status
  * @property string|null $motivo_cancelacion
- * @property int|null    $cancelado_por_id
+ * @property int|null $cancelado_por_id
  * @property \Illuminate\Support\Carbon|null $fecha_cancelacion
  */
 class InvPedido extends Model
 {
     use HasFactory;
 
-    public const STATUS_ACTIVO     = 'activo';
-    public const STATUS_PAGADO     = 'pagado';
+    public const STATUS_ACTIVO = 'activo';
+
+    public const STATUS_PAGADO = 'pagado';
+
     public const STATUS_ENTREGANDO = 'entregando';
-    public const STATUS_ENTREGADO  = 'entregado';
-    public const STATUS_CANCELADO  = 'cancelado';
+
+    public const STATUS_ENTREGADO = 'entregado';
+
+    public const STATUS_CANCELADO = 'cancelado';
 
     protected $table = 'inv_pedidos';
 
     protected $guarded = ['id'];
 
     protected $casts = [
-        'estudiante_id'   => 'integer',
-        'sede_id'         => 'integer',
-        'almacen_id'      => 'integer',
-        'cajero_id'       => 'integer',
-        'valor_total'     => 'decimal:2',
+        'estudiante_id' => 'integer',
+        'sede_id' => 'integer',
+        'almacen_id' => 'integer',
+        'cajero_id' => 'integer',
+        'valor_total' => 'decimal:2',
         'abono_acumulado' => 'decimal:2',
-        'saldo'           => 'decimal:2',
-        'cancelado_por_id'  => 'integer',
+        'saldo' => 'decimal:2',
+        'cancelado_por_id' => 'integer',
         'fecha_cancelacion' => 'datetime',
-        'created_at'      => 'datetime',
-        'updated_at'      => 'datetime',
+        'created_at' => 'datetime',
+        'updated_at' => 'datetime',
     ];
 
     /**
      * Estudiante propietario del pedido.
-     *
-     * @return BelongsTo
      */
     public function estudiante(): BelongsTo
     {
@@ -70,8 +72,6 @@ class InvPedido extends Model
 
     /**
      * Sede donde se creó el pedido.
-     *
-     * @return BelongsTo
      */
     public function sede(): BelongsTo
     {
@@ -80,8 +80,6 @@ class InvPedido extends Model
 
     /**
      * Almacén de despacho.
-     *
-     * @return BelongsTo
      */
     public function almacen(): BelongsTo
     {
@@ -90,8 +88,6 @@ class InvPedido extends Model
 
     /**
      * Cajero que creó el pedido.
-     *
-     * @return BelongsTo
      */
     public function cajero(): BelongsTo
     {
@@ -100,8 +96,6 @@ class InvPedido extends Model
 
     /**
      * Ítems del pedido.
-     *
-     * @return HasMany
      */
     public function items(): HasMany
     {
@@ -110,8 +104,6 @@ class InvPedido extends Model
 
     /**
      * Usuario que canceló o anuló el pedido.
-     *
-     * @return BelongsTo
      */
     public function canceladoPor(): BelongsTo
     {
@@ -120,8 +112,6 @@ class InvPedido extends Model
 
     /**
      * Vínculos con los recibos de pago que cubren este pedido.
-     *
-     * @return HasMany
      */
     public function reciboLinks(): HasMany
     {
@@ -133,8 +123,6 @@ class InvPedido extends Model
      *
      * Ese monto no está incluido en `abono_acumulado` ni descontado del `saldo`:
      * solo se suma al pedido cuando el validador aprueba la transferencia.
-     *
-     * @return float
      */
     public function montoPendienteAprobacion(): float
     {
@@ -143,8 +131,6 @@ class InvPedido extends Model
 
     /**
      * Carga `abono_pendiente_aprobacion` como atributo para exponerlo en el Resource.
-     *
-     * @return self
      */
     public function cargarAbonoPendienteAprobacion(): self
     {
@@ -157,7 +143,7 @@ class InvPedido extends Model
     /**
      * Scope: agrega `abono_pendiente_aprobacion` (suma de transferencias por aprobar).
      *
-     * @param \Illuminate\Database\Eloquent\Builder $query
+     * @param  \Illuminate\Database\Eloquent\Builder  $query
      * @return \Illuminate\Database\Eloquent\Builder
      */
     public function scopeConAbonoPendienteAprobacion($query)
@@ -171,7 +157,7 @@ class InvPedido extends Model
     /**
      * Scope: pedidos activos (con saldo pendiente).
      *
-     * @param \Illuminate\Database\Eloquent\Builder $query
+     * @param  \Illuminate\Database\Eloquent\Builder  $query
      * @return \Illuminate\Database\Eloquent\Builder
      */
     public function scopeActivos($query)
@@ -182,8 +168,6 @@ class InvPedido extends Model
     /**
      * Indica si el pedido admite despachos: solo pagado o entregando.
      * Un pedido activo aún no está pagado y uno cancelado (anulado) ya no se entrega.
-     *
-     * @return bool
      */
     public function admiteEntrega(): bool
     {
@@ -193,7 +177,7 @@ class InvPedido extends Model
     /**
      * Scope: pedidos con entregas pendientes.
      *
-     * @param \Illuminate\Database\Eloquent\Builder $query
+     * @param  \Illuminate\Database\Eloquent\Builder  $query
      * @return \Illuminate\Database\Eloquent\Builder
      */
     public function scopePendientesEntrega($query)
@@ -204,8 +188,7 @@ class InvPedido extends Model
     /**
      * Aplica filtros dinámicos.
      *
-     * @param \Illuminate\Database\Eloquent\Builder $query
-     * @param array $filters
+     * @param  \Illuminate\Database\Eloquent\Builder  $query
      * @return \Illuminate\Database\Eloquent\Builder
      */
     public function scopeWithFilters($query, array $filters)

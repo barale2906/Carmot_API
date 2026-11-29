@@ -20,10 +20,10 @@ class InvAlmacenFactory extends Factory
         ];
 
         return [
-            'nombre'      => $this->faker->unique()->randomElement($nombres) . ' ' . $this->faker->word(),
+            'nombre' => $this->faker->unique()->randomElement($nombres).' '.$this->faker->word(),
             'descripcion' => $this->faker->optional()->sentence(),
-            'sede_id'     => Sede::factory(),
-            'status'      => 1,
+            'sede_id' => Sede::factory(),
+            'status' => 1,
         ];
     }
 

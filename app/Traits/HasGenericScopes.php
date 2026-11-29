@@ -7,18 +7,16 @@ namespace App\Traits;
  *
  * Proporciona scopes genéricos para filtros dinámicos en modelos Eloquent.
  * Permite aplicar filtros de forma flexible sin necesidad de crear scopes específicos.
- *
- * @package App\Traits
  */
 trait HasGenericScopes
 {
     /**
      * Filtro genérico por cualquier campo con operador personalizable.
      *
-     * @param \Illuminate\Database\Eloquent\Builder $query
-     * @param string $field Nombre del campo a filtrar
-     * @param mixed $value Valor a comparar
-     * @param string $operator Operador de comparación (=, !=, >, <, >=, <=, LIKE, etc.)
+     * @param  \Illuminate\Database\Eloquent\Builder  $query
+     * @param  string  $field  Nombre del campo a filtrar
+     * @param  mixed  $value  Valor a comparar
+     * @param  string  $operator  Operador de comparación (=, !=, >, <, >=, <=, LIKE, etc.)
      * @return \Illuminate\Database\Eloquent\Builder
      */
     public function scopeFilterBy($query, $field, $value, $operator = '=')
@@ -29,9 +27,9 @@ trait HasGenericScopes
     /**
      * Filtro por múltiples valores usando WHERE IN.
      *
-     * @param \Illuminate\Database\Eloquent\Builder $query
-     * @param string $field Nombre del campo a filtrar
-     * @param array $values Array de valores a buscar
+     * @param  \Illuminate\Database\Eloquent\Builder  $query
+     * @param  string  $field  Nombre del campo a filtrar
+     * @param  array  $values  Array de valores a buscar
      * @return \Illuminate\Database\Eloquent\Builder
      */
     public function scopeFilterByIn($query, $field, $values)
@@ -46,10 +44,10 @@ trait HasGenericScopes
     /**
      * Filtro por rango de fechas usando WHERE BETWEEN.
      *
-     * @param \Illuminate\Database\Eloquent\Builder $query
-     * @param string $field Nombre del campo de fecha
-     * @param string $startDate Fecha de inicio (formato Y-m-d)
-     * @param string $endDate Fecha de fin (formato Y-m-d)
+     * @param  \Illuminate\Database\Eloquent\Builder  $query
+     * @param  string  $field  Nombre del campo de fecha
+     * @param  string  $startDate  Fecha de inicio (formato Y-m-d)
+     * @param  string  $endDate  Fecha de fin (formato Y-m-d)
      * @return \Illuminate\Database\Eloquent\Builder
      */
     public function scopeFilterByDateRange($query, $field, $startDate, $endDate)
@@ -60,9 +58,9 @@ trait HasGenericScopes
     /**
      * Filtro por texto usando LIKE con comodines.
      *
-     * @param \Illuminate\Database\Eloquent\Builder $query
-     * @param string $field Nombre del campo a filtrar
-     * @param string $text Texto a buscar (se agregan comodines automáticamente)
+     * @param  \Illuminate\Database\Eloquent\Builder  $query
+     * @param  string  $field  Nombre del campo a filtrar
+     * @param  string  $text  Texto a buscar (se agregan comodines automáticamente)
      * @return \Illuminate\Database\Eloquent\Builder
      */
     public function scopeFilterByText($query, $field, $text)
@@ -73,12 +71,12 @@ trait HasGenericScopes
     /**
      * Filtro por múltiples condiciones en un solo scope.
      *
-     * @param \Illuminate\Database\Eloquent\Builder $query
-     * @param array $conditions Array de condiciones con estructura:
-     *   [
-     *     ['field' => 'nombre', 'operator' => '=', 'value' => 'Juan'],
-     *     ['field' => 'edad', 'operator' => '>', 'value' => 18]
-     *   ]
+     * @param  \Illuminate\Database\Eloquent\Builder  $query
+     * @param  array  $conditions  Array de condiciones con estructura:
+     *                             [
+     *                             ['field' => 'nombre', 'operator' => '=', 'value' => 'Juan'],
+     *                             ['field' => 'edad', 'operator' => '>', 'value' => 18]
+     *                             ]
      * @return \Illuminate\Database\Eloquent\Builder
      */
     public function scopeFilterByConditions($query, $conditions)
@@ -97,9 +95,9 @@ trait HasGenericScopes
     /**
      * Filtro por valores nulos o no nulos.
      *
-     * @param \Illuminate\Database\Eloquent\Builder $query
-     * @param string $field Nombre del campo a verificar
-     * @param bool $isNull Si es true, busca valores NULL; si es false, busca valores no NULL
+     * @param  \Illuminate\Database\Eloquent\Builder  $query
+     * @param  string  $field  Nombre del campo a verificar
+     * @param  bool  $isNull  Si es true, busca valores NULL; si es false, busca valores no NULL
      * @return \Illuminate\Database\Eloquent\Builder
      */
     public function scopeFilterByNull($query, $field, $isNull = true)
@@ -110,10 +108,10 @@ trait HasGenericScopes
     /**
      * Filtro por rango numérico.
      *
-     * @param \Illuminate\Database\Eloquent\Builder $query
-     * @param string $field Nombre del campo numérico
-     * @param float $min Valor mínimo
-     * @param float $max Valor máximo
+     * @param  \Illuminate\Database\Eloquent\Builder  $query
+     * @param  string  $field  Nombre del campo numérico
+     * @param  float  $min  Valor mínimo
+     * @param  float  $max  Valor máximo
      * @return \Illuminate\Database\Eloquent\Builder
      */
     public function scopeFilterByRange($query, $field, $min, $max)
@@ -124,9 +122,9 @@ trait HasGenericScopes
     /**
      * Filtro por ordenamiento personalizado.
      *
-     * @param \Illuminate\Database\Eloquent\Builder $query
-     * @param string $field Campo por el cual ordenar
-     * @param string $direction Dirección del ordenamiento (asc, desc)
+     * @param  \Illuminate\Database\Eloquent\Builder  $query
+     * @param  string  $field  Campo por el cual ordenar
+     * @param  string  $direction  Dirección del ordenamiento (asc, desc)
      * @return \Illuminate\Database\Eloquent\Builder
      */
     public function scopeOrderByField($query, $field, $direction = 'asc')

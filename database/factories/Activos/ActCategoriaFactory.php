@@ -20,9 +20,9 @@ class ActCategoriaFactory extends Factory
     public function definition(): array
     {
         return [
-            'nombre'      => fake()->unique()->randomElement(['Herramienta', 'Equipo de cómputo', 'Mobiliario', 'Maquinaria', 'Vehículo', 'Equipo de taller']) . ' ' . fake()->unique()->numberBetween(1, 9999),
+            'nombre' => fake()->unique()->randomElement(['Herramienta', 'Equipo de cómputo', 'Mobiliario', 'Maquinaria', 'Vehículo', 'Equipo de taller']).' '.fake()->unique()->numberBetween(1, 9999),
             'descripcion' => fake()->optional()->sentence(),
-            'status'      => 1,
+            'status' => 1,
         ];
     }
 }

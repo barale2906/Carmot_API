@@ -50,11 +50,11 @@ class SabanaNotasTest extends TestCase
         Ciclo::find($this->matricula->ciclo_id)->grupos()->attach($this->grupo->id, ['orden' => 1]);
 
         $this->esquema = EsquemaCalificacion::create([
-            'modulo_id'      => $this->grupo->modulo_id,
-            'grupo_id'       => $this->grupo->id,
-            'profesor_id'    => $this->grupo->profesor_id,
+            'modulo_id' => $this->grupo->modulo_id,
+            'grupo_id' => $this->grupo->id,
+            'profesor_id' => $this->grupo->profesor_id,
             'nombre_esquema' => 'Esquema Estándar',
-            'status'         => 1,
+            'status' => 1,
         ]);
 
         $this->registrarNotas([
@@ -66,32 +66,31 @@ class SabanaNotasTest extends TestCase
     /**
      * Crea los tipos de nota del esquema y registra la nota del estudiante en cada uno.
      *
-     * @param array<int, array<string, mixed>> $definiciones
-     * @return void
+     * @param  array<int, array<string, mixed>>  $definiciones
      */
     private function registrarNotas(array $definiciones): void
     {
         foreach ($definiciones as $definicion) {
             $tipo = TipoNotaEsquema::create([
                 'esquema_calificacion_id' => $this->esquema->id,
-                'nombre_tipo'             => $definicion['nombre_tipo'],
-                'peso'                    => $definicion['peso'],
-                'orden'                   => $definicion['orden'],
-                'nota_minima'             => 0,
-                'nota_maxima'             => 5,
+                'nombre_tipo' => $definicion['nombre_tipo'],
+                'peso' => $definicion['peso'],
+                'orden' => $definicion['orden'],
+                'nota_minima' => 0,
+                'nota_maxima' => 5,
             ]);
 
             NotaEstudiante::create([
-                'estudiante_id'           => $this->matricula->estudiante_id,
-                'grupo_id'                => $this->grupo->id,
-                'modulo_id'               => $this->grupo->modulo_id,
+                'estudiante_id' => $this->matricula->estudiante_id,
+                'grupo_id' => $this->grupo->id,
+                'modulo_id' => $this->grupo->modulo_id,
                 'esquema_calificacion_id' => $this->esquema->id,
-                'tipo_nota_esquema_id'    => $tipo->id,
-                'nota'                    => $definicion['nota'],
-                'nota_ponderada'          => $definicion['nota'] * $definicion['peso'] / 100,
-                'fecha_registro'          => '2024-08-01',
-                'registrado_por_id'       => $this->usuario->id,
-                'status'                  => 1,
+                'tipo_nota_esquema_id' => $tipo->id,
+                'nota' => $definicion['nota'],
+                'nota_ponderada' => $definicion['nota'] * $definicion['peso'] / 100,
+                'fecha_registro' => '2024-08-01',
+                'registrado_por_id' => $this->usuario->id,
+                'status' => 1,
             ]);
         }
     }
@@ -125,7 +124,7 @@ class SabanaNotasTest extends TestCase
     {
         $response = $this->actingAs($this->usuario)
             ->getJson(route('notas-estudiantes.sabana-grupal', [
-                'grupoId'  => $this->grupo->id,
+                'grupoId' => $this->grupo->id,
                 'moduloId' => $this->grupo->modulo_id,
             ]));
 
@@ -145,7 +144,7 @@ class SabanaNotasTest extends TestCase
     {
         $response = $this->actingAs($this->usuario)
             ->getJson(route('notas-estudiantes.sabana-grupal', [
-                'grupoId'  => $this->grupo->id,
+                'grupoId' => $this->grupo->id,
                 'moduloId' => $this->grupo->modulo_id,
             ]));
 
@@ -159,16 +158,16 @@ class SabanaNotasTest extends TestCase
     {
         TipoNotaEsquema::create([
             'esquema_calificacion_id' => $this->esquema->id,
-            'nombre_tipo'             => 'Trabajo final',
-            'peso'                    => 0,
-            'orden'                   => 3,
-            'nota_minima'             => 0,
-            'nota_maxima'             => 5,
+            'nombre_tipo' => 'Trabajo final',
+            'peso' => 0,
+            'orden' => 3,
+            'nota_minima' => 0,
+            'nota_maxima' => 5,
         ]);
 
         $response = $this->actingAs($this->usuario)
             ->getJson(route('notas-estudiantes.sabana-grupal', [
-                'grupoId'  => $this->grupo->id,
+                'grupoId' => $this->grupo->id,
                 'moduloId' => $this->grupo->modulo_id,
             ]));
 
@@ -185,7 +184,7 @@ class SabanaNotasTest extends TestCase
 
         $this->actingAs($this->usuario)
             ->getJson(route('notas-estudiantes.sabana-grupal', [
-                'grupoId'  => $this->grupo->id,
+                'grupoId' => $this->grupo->id,
                 'moduloId' => $otroModulo->id,
             ]))
             ->assertStatus(422);
@@ -198,7 +197,7 @@ class SabanaNotasTest extends TestCase
 
         $this->actingAs($this->usuario)
             ->getJson(route('notas-estudiantes.sabana-grupal', [
-                'grupoId'  => $this->grupo->id,
+                'grupoId' => $this->grupo->id,
                 'moduloId' => $this->grupo->modulo_id,
             ]))
             ->assertNotFound();
@@ -209,7 +208,7 @@ class SabanaNotasTest extends TestCase
     {
         $response = $this->actingAs($this->usuario)
             ->getJson(route('notas-estudiantes.sabana-grupal', [
-                'grupoId'  => $this->grupo->id,
+                'grupoId' => $this->grupo->id,
                 'moduloId' => $this->grupo->modulo_id,
             ]));
 
@@ -246,7 +245,7 @@ class SabanaNotasTest extends TestCase
 
         $this->actingAs($sinPermiso)
             ->getJson(route('notas-estudiantes.sabana-grupal', [
-                'grupoId'  => $this->grupo->id,
+                'grupoId' => $this->grupo->id,
                 'moduloId' => $this->grupo->modulo_id,
             ]))
             ->assertForbidden();

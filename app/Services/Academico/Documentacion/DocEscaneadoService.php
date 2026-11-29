@@ -25,24 +25,16 @@ use Illuminate\Support\Facades\Storage;
  * Los archivos van al disco privado, todos en la carpeta `documentos` con el
  * nombre {idUsuario}_{fecha}_{hora} (ArchivoService), mientras no esté lista la
  * integración con Google Drive.
- *
- * @package App\Services\Academico\Documentacion
  */
 class DocEscaneadoService
 {
-    public function __construct(private readonly ArchivoService $archivos)
-    {
-    }
+    public function __construct(private readonly ArchivoService $archivos) {}
 
     /**
      * Guarda el escaneado de un documento de la matrícula y reemplaza el anterior.
      *
-     * @param Matricula             $matricula
-     * @param UploadedFile          $archivo
-     * @param DocTipoDocumento|null $tipoDocumento Tipo del documento; null si se identifica por descripción.
-     * @param string|null           $descripcion   Qué documento es, cuando no tiene tipo.
-     * @param User|null             $usuario
-     * @return DocDocumento
+     * @param  DocTipoDocumento|null  $tipoDocumento  Tipo del documento; null si se identifica por descripción.
+     * @param  string|null  $descripcion  Qué documento es, cuando no tiene tipo.
      */
     public function subir(
         Matricula $matricula,
@@ -54,8 +46,8 @@ class DocEscaneadoService
         // Los datos del archivo se leen antes de moverlo: después el temporal ya no existe
         $metadatos = [
             'nombre_original' => $archivo->getClientOriginalName(),
-            'mime_type'       => $archivo->getMimeType(),
-            'tamano_bytes'    => $archivo->getSize(),
+            'mime_type' => $archivo->getMimeType(),
+            'tamano_bytes' => $archivo->getSize(),
         ];
         $ruta = $this->archivos->guardar($archivo, DocDocumento::DISCO_ARCHIVOS, ArchivoService::CARPETA_DOCUMENTOS, $usuario?->id);
 
@@ -73,24 +65,21 @@ class DocEscaneadoService
 
             return DocDocumento::create([
                 'tipo_documento_id' => $tipoDocumento?->id,
-                'entidad_type'      => Matricula::class,
-                'entidad_id'        => $matricula->id,
-                'origen'            => DocDocumento::ORIGEN_SUBIDO,
-                'descripcion'       => $tipoDocumento ? null : $descripcion,
-                'nombre_original'   => $metadatos['nombre_original'],
-                'mime_type'         => $metadatos['mime_type'],
-                'tamano_bytes'      => $metadatos['tamano_bytes'],
-                'archivo_path'      => $ruta,
-                'generado_por'      => $usuario?->id,
+                'entidad_type' => Matricula::class,
+                'entidad_id' => $matricula->id,
+                'origen' => DocDocumento::ORIGEN_SUBIDO,
+                'descripcion' => $tipoDocumento ? null : $descripcion,
+                'nombre_original' => $metadatos['nombre_original'],
+                'mime_type' => $metadatos['mime_type'],
+                'tamano_bytes' => $metadatos['tamano_bytes'],
+                'archivo_path' => $ruta,
+                'generado_por' => $usuario?->id,
             ]);
         });
     }
 
     /**
      * Borra del disco el archivo de un escaneado, si lo tiene.
-     *
-     * @param DocDocumento $documento
-     * @return void
      */
     public function eliminarArchivo(DocDocumento $documento): void
     {

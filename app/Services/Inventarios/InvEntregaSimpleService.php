@@ -29,9 +29,6 @@ class InvEntregaSimpleService
      * cajero excluyó del despacho inmediato. Sin esto el ítem no tendría registro de
      * entrega y la pantalla de Entregas Pendientes no tendría un id con el cual
      * despacharlo más adelante.
-     *
-     * @param InvPedidoItem $item
-     * @return InvEntregaSimple
      */
     public static function prepararPendiente(InvPedidoItem $item): InvEntregaSimple
     {
@@ -40,9 +37,9 @@ class InvEntregaSimpleService
         $entrega = InvEntregaSimple::firstOrCreate(
             ['pedido_item_id' => $item->id],
             [
-                'producto_id'        => $item->producto_id,
+                'producto_id' => $item->producto_id,
                 'cantidad_entregada' => 0,
-                'status'             => InvEntregaSimple::STATUS_PENDIENTE,
+                'status' => InvEntregaSimple::STATUS_PENDIENTE,
             ]
         );
 
@@ -65,11 +62,10 @@ class InvEntregaSimpleService
     /**
      * Inicia, avanza o completa la entrega de un ítem simple.
      *
-     * @param InvPedidoItem $item           Ítem del pedido (tipo=simple)
-     * @param int           $cajeroId       ID del usuario cajero que ejecuta la entrega
-     * @param int|null      $cantidad       Cantidad a entregar ahora; null entrega todo lo posible
-     * @param bool          $forzarParcial  Ignora la marca entrega_completa del ítem
-     * @return InvEntregaSimple
+     * @param  InvPedidoItem  $item  Ítem del pedido (tipo=simple)
+     * @param  int  $cajeroId  ID del usuario cajero que ejecuta la entrega
+     * @param  int|null  $cantidad  Cantidad a entregar ahora; null entrega todo lo posible
+     * @param  bool  $forzarParcial  Ignora la marca entrega_completa del ítem
      */
     public static function entregar(
         InvPedidoItem $item,
@@ -77,16 +73,16 @@ class InvEntregaSimpleService
         ?int $cantidad = null,
         bool $forzarParcial = false
     ): InvEntregaSimple {
-        $pedido       = $item->pedido;
-        $almacenId    = $pedido->almacen_id;
+        $pedido = $item->pedido;
+        $almacenId = $pedido->almacen_id;
         $estudianteId = $pedido->estudiante_id;
 
         $entrega = InvEntregaSimple::firstOrCreate(
             ['pedido_item_id' => $item->id],
             [
-                'producto_id'        => $item->producto_id,
+                'producto_id' => $item->producto_id,
                 'cantidad_entregada' => 0,
-                'status'             => InvEntregaSimple::STATUS_PENDIENTE,
+                'status' => InvEntregaSimple::STATUS_PENDIENTE,
             ]
         );
 
@@ -120,23 +116,23 @@ class InvEntregaSimpleService
         if ($aEntregar > 0) {
             $documento = InvDocumentoMovimiento::create([
                 'numero_documento' => InvDocumentoMovimiento::generarNumero('salida'),
-                'tipo_documento'   => InvDocumentoMovimiento::TIPO_SALIDA,
-                'almacen_id'       => $almacenId,
-                'pedido_id'        => $pedido->id,
-                'motivo'           => "Entrega pedido #{$pedido->id}",
-                'status'           => InvDocumentoMovimiento::STATUS_CONFIRMADO,
-                'user_id'          => $cajeroId,
+                'tipo_documento' => InvDocumentoMovimiento::TIPO_SALIDA,
+                'almacen_id' => $almacenId,
+                'pedido_id' => $pedido->id,
+                'motivo' => "Entrega pedido #{$pedido->id}",
+                'status' => InvDocumentoMovimiento::STATUS_CONFIRMADO,
+                'user_id' => $cajeroId,
             ]);
 
             InvMovimiento::create([
-                'documento_id'    => $documento->id,
-                'almacen_id'      => $almacenId,
-                'producto_id'     => $item->producto_id,
+                'documento_id' => $documento->id,
+                'almacen_id' => $almacenId,
+                'producto_id' => $item->producto_id,
                 'tipo_movimiento' => 'salida',
-                'cantidad'        => $aEntregar,
+                'cantidad' => $aEntregar,
                 'referencia_type' => InvEntregaSimple::class,
-                'referencia_id'   => $entrega->id,
-                'user_id'         => $cajeroId,
+                'referencia_id' => $entrega->id,
+                'user_id' => $cajeroId,
             ]);
 
             InvStockService::decrementar($almacenId, $item->producto_id, $aEntregar);
@@ -145,11 +141,11 @@ class InvEntregaSimpleService
 
             $entrega->update([
                 'cantidad_entregada' => $totalEntregado,
-                'status'             => $totalEntregado >= $item->cantidad
+                'status' => $totalEntregado >= $item->cantidad
                     ? InvEntregaSimple::STATUS_ENTREGADO
                     : InvEntregaSimple::STATUS_PARCIAL,
-                'fecha_entrega'      => now(),
-                'user_id'            => $cajeroId,
+                'fecha_entrega' => now(),
+                'user_id' => $cajeroId,
             ]);
         }
 

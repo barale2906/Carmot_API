@@ -21,7 +21,9 @@ class InvEntregaTest extends TestCase
     use RefreshDatabase;
 
     private User $cajero;
+
     private Sede $sede;
+
     private InvAlmacen $almacen;
 
     protected function setUp(): void
@@ -36,38 +38,35 @@ class InvEntregaTest extends TestCase
         $this->cajero = User::factory()->create();
         $this->cajero->givePermissionTo(['inv_entregas', 'inv_entregasCompletar']);
 
-        $this->sede    = Sede::factory()->create(['codigo_inventario' => 'TST-INV']);
+        $this->sede = Sede::factory()->create(['codigo_inventario' => 'TST-INV']);
         $this->almacen = InvAlmacen::factory()->create(['sede_id' => $this->sede->id]);
     }
 
     /**
      * Crea un pedido con status y su ítem asociado.
-     *
-     * @param string $status
-     * @return InvPedido
      */
     private function crearPedidoConItem(string $status = InvPedido::STATUS_ENTREGANDO): InvPedido
     {
         $estudiante = User::factory()->create();
-        $producto   = InvProducto::factory()->create(['tipo' => 'simple']);
+        $producto = InvProducto::factory()->create(['tipo' => 'simple']);
 
         $pedido = InvPedido::create([
-            'estudiante_id'   => $estudiante->id,
-            'sede_id'         => $this->sede->id,
-            'almacen_id'      => $this->almacen->id,
-            'cajero_id'       => $this->cajero->id,
-            'valor_total'     => 50000,
+            'estudiante_id' => $estudiante->id,
+            'sede_id' => $this->sede->id,
+            'almacen_id' => $this->almacen->id,
+            'cajero_id' => $this->cajero->id,
+            'valor_total' => 50000,
             'abono_acumulado' => 50000,
-            'saldo'           => 0,
-            'status'          => $status,
+            'saldo' => 0,
+            'status' => $status,
         ]);
 
         InvPedidoItem::create([
-            'pedido_id'       => $pedido->id,
-            'producto_id'     => $producto->id,
-            'cantidad'        => 1,
+            'pedido_id' => $pedido->id,
+            'producto_id' => $producto->id,
+            'cantidad' => 1,
             'precio_unitario' => 50000,
-            'subtotal'        => 50000,
+            'subtotal' => 50000,
         ]);
 
         return $pedido;
@@ -101,7 +100,7 @@ class InvEntregaTest extends TestCase
         $this->crearPedidoConItem(InvPedido::STATUS_ENTREGANDO);
 
         $response = $this->actingAs($this->cajero)
-            ->getJson(route('inv-entregas.pendientes') . '?almacen_id=' . $otroAlmacen->id)
+            ->getJson(route('inv-entregas.pendientes').'?almacen_id='.$otroAlmacen->id)
             ->assertOk();
 
         $this->assertCount(0, $response->json('data'));
@@ -123,27 +122,27 @@ class InvEntregaTest extends TestCase
     public function necesidades_retorna_lista_de_necesidades_pendientes(): void
     {
         $estudiante = User::factory()->create();
-        $producto   = InvProducto::factory()->create(['tipo' => 'simple']);
+        $producto = InvProducto::factory()->create(['tipo' => 'simple']);
 
         InvNecesidadCompra::create([
-            'producto_id'        => $producto->id,
+            'producto_id' => $producto->id,
             'cantidad_necesaria' => 2,
-            'almacen_id'         => $this->almacen->id,
-            'estudiante_id'      => $estudiante->id,
-            'entregable_type'    => 'App\\Models\\Inventarios\\InvEntregaSimple',
-            'entregable_id'      => 1,
-            'status'             => InvNecesidadCompra::STATUS_PENDIENTE,
+            'almacen_id' => $this->almacen->id,
+            'estudiante_id' => $estudiante->id,
+            'entregable_type' => 'App\\Models\\Inventarios\\InvEntregaSimple',
+            'entregable_id' => 1,
+            'status' => InvNecesidadCompra::STATUS_PENDIENTE,
         ]);
 
         // Necesidad ya atendida (no debe aparecer)
         InvNecesidadCompra::create([
-            'producto_id'        => $producto->id,
+            'producto_id' => $producto->id,
             'cantidad_necesaria' => 1,
-            'almacen_id'         => $this->almacen->id,
-            'estudiante_id'      => $estudiante->id,
-            'entregable_type'    => 'App\\Models\\Inventarios\\InvEntregaSimple',
-            'entregable_id'      => 2,
-            'status'             => InvNecesidadCompra::STATUS_ATENDIDA,
+            'almacen_id' => $this->almacen->id,
+            'estudiante_id' => $estudiante->id,
+            'entregable_type' => 'App\\Models\\Inventarios\\InvEntregaSimple',
+            'entregable_id' => 2,
+            'status' => InvNecesidadCompra::STATUS_ATENDIDA,
         ]);
 
         $response = $this->actingAs($this->cajero)

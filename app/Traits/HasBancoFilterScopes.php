@@ -10,8 +10,8 @@ trait HasBancoFilterScopes
     public function scopeSearch($query, string $search)
     {
         return $query->where(function ($q) use ($search) {
-            $q->where('nombre', 'like', '%' . $search . '%')
-              ->orWhere('codigo', 'like', '%' . $search . '%');
+            $q->where('nombre', 'like', '%'.$search.'%')
+                ->orWhere('codigo', 'like', '%'.$search.'%');
         });
     }
 
@@ -20,7 +20,7 @@ trait HasBancoFilterScopes
      */
     public function scopeByNombre($query, string $nombre)
     {
-        return $query->where('nombre', 'like', '%' . $nombre . '%');
+        return $query->where('nombre', 'like', '%'.$nombre.'%');
     }
 
     /**

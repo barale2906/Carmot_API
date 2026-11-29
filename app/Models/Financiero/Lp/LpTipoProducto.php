@@ -28,12 +28,11 @@ use Illuminate\Database\Eloquent\SoftDeletes;
  * @property \Carbon\Carbon $created_at Fecha de creación
  * @property \Carbon\Carbon $updated_at Fecha de última actualización
  * @property \Carbon\Carbon|null $deleted_at Fecha de eliminación (soft delete)
- *
  * @property-read \Illuminate\Database\Eloquent\Collection<int, \App\Models\Financiero\Lp\LpProducto> $productos Productos asociados a este tipo
  */
 class LpTipoProducto extends Model
 {
-    use HasFactory, SoftDeletes, HasFilterScopes, HasGenericScopes, HasSortingScopes, HasRelationScopes, HasActiveStatus;
+    use HasActiveStatus, HasFactory, HasFilterScopes, HasGenericScopes, HasRelationScopes, HasSortingScopes, SoftDeletes;
 
     /**
      * Nombre de la tabla asociada al modelo.
@@ -62,8 +61,6 @@ class LpTipoProducto extends Model
     /**
      * Relación con LpProducto (uno a muchos).
      * Un tipo de producto puede tener muchos productos asociados.
-     *
-     * @return HasMany
      */
     public function productos(): HasMany
     {
@@ -83,7 +80,7 @@ class LpTipoProducto extends Model
             'es_financiable',
             'status',
             'created_at',
-            'updated_at'
+            'updated_at',
         ];
     }
 
@@ -95,7 +92,7 @@ class LpTipoProducto extends Model
     protected function getAllowedRelations(): array
     {
         return [
-            'productos'
+            'productos',
         ];
     }
 
@@ -117,7 +114,7 @@ class LpTipoProducto extends Model
     protected function getCountableRelations(): array
     {
         return [
-            'productos'
+            'productos',
         ];
     }
 }

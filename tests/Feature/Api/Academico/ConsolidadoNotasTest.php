@@ -17,7 +17,7 @@ use Tests\TestCase;
  */
 class ConsolidadoNotasTest extends TestCase
 {
-    use RefreshDatabase, CreaEscenarioNotas;
+    use CreaEscenarioNotas, RefreshDatabase;
 
     private User $reprobado;
 
@@ -76,11 +76,11 @@ class ConsolidadoNotasTest extends TestCase
     public function la_recuperacion_se_refleja_en_el_consolidado(): void
     {
         RecuperacionNota::create([
-            'estudiante_id'     => $this->reprobado->id,
-            'grupo_id'          => $this->grupo->id,
-            'modulo_id'         => $this->grupo->modulo_id,
-            'nota'              => 3.4,
-            'fecha_registro'    => now()->toDateString(),
+            'estudiante_id' => $this->reprobado->id,
+            'grupo_id' => $this->grupo->id,
+            'modulo_id' => $this->grupo->modulo_id,
+            'nota' => 3.4,
+            'fecha_registro' => now()->toDateString(),
             'registrado_por_id' => $this->profesor->id,
         ]);
 

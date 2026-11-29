@@ -83,9 +83,9 @@ class InvProveedorTest extends TestCase
     {
         $payload = [
             'razon_social' => 'Distribuciones ABC S.A.S',
-            'nit'          => '900123456-1',
-            'email'        => 'contacto@abc.com',
-            'status'       => 1,
+            'nit' => '900123456-1',
+            'email' => 'contacto@abc.com',
+            'status' => 1,
         ];
 
         $this->actingAs($this->usuario)
@@ -103,7 +103,7 @@ class InvProveedorTest extends TestCase
         $this->actingAs($this->usuario)
             ->postJson(route('inv-proveedores.store'), [
                 'razon_social' => 'Proveedor Único',
-                'status'       => 1,
+                'status' => 1,
             ])
             ->assertUnprocessable()
             ->assertJsonValidationErrors(['razon_social']);
@@ -117,8 +117,8 @@ class InvProveedorTest extends TestCase
         $this->actingAs($this->usuario)
             ->postJson(route('inv-proveedores.store'), [
                 'razon_social' => 'Otro Proveedor',
-                'nit'          => '900111222-1',
-                'status'       => 1,
+                'nit' => '900111222-1',
+                'status' => 1,
             ])
             ->assertUnprocessable()
             ->assertJsonValidationErrors(['nit']);
@@ -132,7 +132,7 @@ class InvProveedorTest extends TestCase
         $this->actingAs($this->usuario)
             ->postJson(route('inv-proveedores.store'), [
                 'razon_social' => 'Proveedor Nuevo SAS',
-                'nit'          => '900333444-1',
+                'nit' => '900333444-1',
             ])
             ->assertUnprocessable()
             ->assertJsonValidationErrors(['nit']);
@@ -188,7 +188,7 @@ class InvProveedorTest extends TestCase
         $this->actingAs($this->usuario)
             ->putJson(route('inv-proveedores.update', $proveedor), [
                 'razon_social' => 'Nombre Actualizado',
-                'status'       => 1,
+                'status' => 1,
             ])
             ->assertOk()
             ->assertJsonPath('data.razon_social', 'Nombre Actualizado');
@@ -202,8 +202,8 @@ class InvProveedorTest extends TestCase
         $this->actingAs($this->usuario)
             ->putJson(route('inv-proveedores.update', $proveedor), [
                 'razon_social' => 'Mismo Proveedor',
-                'nit'          => '800-1',
-                'status'       => 1,
+                'nit' => '800-1',
+                'status' => 1,
             ])
             ->assertOk();
     }

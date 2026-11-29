@@ -225,14 +225,14 @@ class InvStockTest extends TestCase
         $this->usuario->givePermissionTo('inv_stockImportar');
 
         $necesidad = InvNecesidadCompra::create([
-            'producto_id'        => $this->producto->id,
-            'almacen_id'         => $this->almacen->id,
-            'estudiante_id'      => User::factory()->create()->id,
+            'producto_id' => $this->producto->id,
+            'almacen_id' => $this->almacen->id,
+            'estudiante_id' => User::factory()->create()->id,
             'cantidad_necesaria' => 4,
-            'entregable_type'    => InvEntregaSimple::class,
-            'entregable_id'      => 1,
-            'status'             => InvNecesidadCompra::STATUS_PENDIENTE,
-            'notificado'         => false,
+            'entregable_type' => InvEntregaSimple::class,
+            'entregable_id' => 1,
+            'status' => InvNecesidadCompra::STATUS_PENDIENTE,
+            'notificado' => false,
         ]);
 
         $archivo = $this->crearArchivoXlsx([

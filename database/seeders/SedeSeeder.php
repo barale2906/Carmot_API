@@ -3,7 +3,6 @@
 namespace Database\Seeders;
 
 use App\Models\Configuracion\Sede;
-use Illuminate\Database\Console\Seeds\WithoutModelEvents;
 use Illuminate\Database\Seeder;
 
 class SedeSeeder extends Seeder

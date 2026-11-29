@@ -3,9 +3,9 @@
 namespace Database\Factories\Academico;
 
 use App\Models\Academico\Modulo;
-use App\Models\Configuracion\Sede;
 use App\Models\Configuracion\Area;
 use App\Models\Configuracion\Horario;
+use App\Models\Configuracion\Sede;
 use App\Models\User;
 use Illuminate\Database\Eloquent\Factories\Factory;
 
@@ -25,7 +25,7 @@ class GrupoFactoryDebug extends Factory
             'sede_id' => Sede::inRandomOrder()->first()?->id ?? Sede::factory(),
             'modulo_id' => Modulo::inRandomOrder()->first()?->id ?? Modulo::factory(),
             'profesor_id' => User::inRandomOrder()->first()?->id ?? User::factory(),
-            'nombre' => 'Grupo Debug ' . $this->faker->unique()->numberBetween(1, 1000),
+            'nombre' => 'Grupo Debug '.$this->faker->unique()->numberBetween(1, 1000),
             'inscritos' => $this->faker->numberBetween(5, 30),
             'jornada' => $this->faker->numberBetween(0, 3),
             'status' => 1,
@@ -41,7 +41,7 @@ class GrupoFactoryDebug extends Factory
             try {
                 // Obtener o crear un área
                 $area = Area::first();
-                if (!$area) {
+                if (! $area) {
                     $area = Area::factory()->create();
                 }
 
@@ -61,7 +61,7 @@ class GrupoFactoryDebug extends Factory
 
                 \Log::info("Horario creado para grupo: {$grupo->nombre}");
             } catch (\Exception $e) {
-                \Log::error("Error creando horario para grupo {$grupo->nombre}: " . $e->getMessage());
+                \Log::error("Error creando horario para grupo {$grupo->nombre}: ".$e->getMessage());
                 throw $e;
             }
         });

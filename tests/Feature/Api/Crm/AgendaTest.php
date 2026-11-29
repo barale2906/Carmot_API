@@ -18,6 +18,7 @@ class AgendaTest extends TestCase
     use RefreshDatabase;
 
     private User $usuario;
+
     private Referido $referido;
 
     protected function setUp(): void
@@ -34,20 +35,20 @@ class AgendaTest extends TestCase
         $this->usuario->givePermissionTo(['crm_agendas', 'crm_agendaCrear', 'crm_agendaEditar', 'crm_agendaInactivar']);
 
         $this->referido = Referido::factory()->create([
-            'curso_id'  => Curso::factory()->create()->id,
+            'curso_id' => Curso::factory()->create()->id,
             'gestor_id' => $this->usuario->id,
-            'nombre'    => 'Marta Díaz',
-            'celular'   => '3151234567',
+            'nombre' => 'Marta Díaz',
+            'celular' => '3151234567',
         ]);
     }
 
     private function crearAgenda(array $atributos = []): Agenda
     {
         return Agenda::factory()->create(array_merge([
-            'referido_id'  => $this->referido->id,
+            'referido_id' => $this->referido->id,
             'agendador_id' => $this->usuario->id,
-            'fecha'        => now()->toDateString(),
-            'status'       => 0,
+            'fecha' => now()->toDateString(),
+            'status' => 0,
         ], $atributos));
     }
 
@@ -96,9 +97,9 @@ class AgendaTest extends TestCase
         $this->actingAs($this->usuario)
             ->postJson(route('agendas.store'), [
                 'referido_id' => $this->referido->id,
-                'fecha'       => $fecha,
-                'hora'        => '09:30',
-                'jornada'     => 'am',
+                'fecha' => $fecha,
+                'hora' => '09:30',
+                'jornada' => 'am',
             ])
             ->assertCreated()
             ->assertJsonPath('data.agendador_id', $this->usuario->id)
@@ -120,10 +121,10 @@ class AgendaTest extends TestCase
         $this->actingAs($this->usuario)
             ->postJson(route('agendas.store'), [
                 'referido_id' => $this->referido->id,
-                'fecha'       => $fecha,
-                'hora'        => '15:00',
-                'tipo'        => 'llamada',
-                'nota'        => 'Confirmar si le sirve la jornada sábado.',
+                'fecha' => $fecha,
+                'hora' => '15:00',
+                'tipo' => 'llamada',
+                'nota' => 'Confirmar si le sirve la jornada sábado.',
             ])
             ->assertCreated()
             ->assertJsonPath('data.tipo_text', 'Llamada')
@@ -150,9 +151,9 @@ class AgendaTest extends TestCase
         $this->actingAs($this->usuario)
             ->postJson(route('agendas.store'), [
                 'referido_id' => $this->referido->id,
-                'fecha'       => now()->addDay()->toDateString(),
-                'hora'        => '10:00',
-                'tipo'        => 'correo',
+                'fecha' => now()->addDay()->toDateString(),
+                'hora' => '10:00',
+                'tipo' => 'correo',
             ])
             ->assertUnprocessable()
             ->assertJsonValidationErrors('tipo');
@@ -164,10 +165,10 @@ class AgendaTest extends TestCase
         $this->actingAs($this->usuario)
             ->postJson(route('agendas.store'), [
                 'referido_id' => $this->referido->id,
-                'fecha'       => now()->subDay()->toDateString(),
+                'fecha' => now()->subDay()->toDateString(),
                 // Con una hora válida la jornada se deriva de ella; aquí la hora tampoco es válida
-                'hora'        => '9:30 de la mañana',
-                'jornada'     => 'noche',
+                'hora' => '9:30 de la mañana',
+                'jornada' => 'noche',
             ])
             ->assertUnprocessable()
             ->assertJsonValidationErrors(['fecha', 'hora', 'jornada']);
@@ -191,10 +192,10 @@ class AgendaTest extends TestCase
         $this->usuario->givePermissionTo('crm_referidos');
 
         $esperados = [
-            'visita'  => ['Asistió', 'No asistió'],
+            'visita' => ['Asistió', 'No asistió'],
             'llamada' => ['Contestó', 'No contestó'],
             'mensaje' => ['Respondió', 'Sin respuesta'],
-            'otro'    => ['Realizada', 'No realizada'],
+            'otro' => ['Realizada', 'No realizada'],
         ];
 
         foreach ($esperados as $tipo => [$realizada, $noRealizada]) {
@@ -242,11 +243,11 @@ class AgendaTest extends TestCase
 
         $this->actingAs($this->usuario)
             ->postJson(route('agendas.store'), [
-                'referido_id'  => $this->referido->id,
+                'referido_id' => $this->referido->id,
                 'agendador_id' => $asesora->id,
-                'fecha'        => now()->addDay()->toDateString(),
-                'hora'         => '15:00',
-                'jornada'      => 'am',
+                'fecha' => now()->addDay()->toDateString(),
+                'hora' => '15:00',
+                'jornada' => 'am',
             ])
             ->assertCreated()
             ->assertJsonPath('data.fecha', now()->addDay()->toDateString());

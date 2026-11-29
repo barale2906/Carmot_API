@@ -9,15 +9,11 @@ use Carbon\Carbon;
  *
  * Este trait proporciona métodos y scopes para trabajar con los estados
  * de los descuentos: Inactivo, En Proceso, Aprobado y Activo.
- *
- * @package App\Traits\Financiero
  */
 trait HasDescuentoStatus
 {
     /**
      * Obtiene el valor del estado Inactivo.
-     *
-     * @return int
      */
     public static function getStatusInactivo(): int
     {
@@ -26,8 +22,6 @@ trait HasDescuentoStatus
 
     /**
      * Obtiene el valor del estado En Proceso.
-     *
-     * @return int
      */
     public static function getStatusEnProceso(): int
     {
@@ -36,8 +30,6 @@ trait HasDescuentoStatus
 
     /**
      * Obtiene el valor del estado Aprobado.
-     *
-     * @return int
      */
     public static function getStatusAprobado(): int
     {
@@ -46,8 +38,6 @@ trait HasDescuentoStatus
 
     /**
      * Obtiene el valor del estado Activo.
-     *
-     * @return int
      */
     public static function getStatusActivo(): int
     {
@@ -78,7 +68,7 @@ trait HasDescuentoStatus
     /**
      * Obtiene el texto del estado basado en el número de estado.
      *
-     * @param int|null $status Número del estado
+     * @param  int|null  $status  Número del estado
      * @return string Descripción del estado o 'Desconocido' si no existe
      */
     public static function getStatusText(?int $status): string
@@ -112,7 +102,8 @@ trait HasDescuentoStatus
     public static function getStatusValidationRule(): string
     {
         $statuses = array_keys(self::getStatusOptions());
-        return 'sometimes|integer|in:' . implode(',', $statuses);
+
+        return 'sometimes|integer|in:'.implode(',', $statuses);
     }
 
     /**
@@ -134,14 +125,14 @@ trait HasDescuentoStatus
 
         return [
             'status.integer' => 'El estado debe ser un número entero.',
-            'status.in' => 'El estado debe ser uno de los valores válidos: ' . implode(', ', $statusList) . '.',
+            'status.in' => 'El estado debe ser uno de los valores válidos: '.implode(', ', $statusList).'.',
         ];
     }
 
     /**
      * Scope para filtrar por estado "Inactivo".
      *
-     * @param \Illuminate\Database\Eloquent\Builder $query
+     * @param  \Illuminate\Database\Eloquent\Builder  $query
      * @return \Illuminate\Database\Eloquent\Builder
      */
     public function scopeInactivo($query)
@@ -152,7 +143,7 @@ trait HasDescuentoStatus
     /**
      * Scope para filtrar por estado "En Proceso".
      *
-     * @param \Illuminate\Database\Eloquent\Builder $query
+     * @param  \Illuminate\Database\Eloquent\Builder  $query
      * @return \Illuminate\Database\Eloquent\Builder
      */
     public function scopeEnProceso($query)
@@ -163,7 +154,7 @@ trait HasDescuentoStatus
     /**
      * Scope para filtrar por estado "Aprobado".
      *
-     * @param \Illuminate\Database\Eloquent\Builder $query
+     * @param  \Illuminate\Database\Eloquent\Builder  $query
      * @return \Illuminate\Database\Eloquent\Builder
      */
     public function scopeAprobado($query)
@@ -174,7 +165,7 @@ trait HasDescuentoStatus
     /**
      * Scope para filtrar por estado "Activo".
      *
-     * @param \Illuminate\Database\Eloquent\Builder $query
+     * @param  \Illuminate\Database\Eloquent\Builder  $query
      * @return \Illuminate\Database\Eloquent\Builder
      */
     public function scopeActivo($query)
@@ -186,45 +177,46 @@ trait HasDescuentoStatus
      * Scope para filtrar descuentos aprobados que deben activarse automáticamente.
      * Retorna descuentos que están en estado "Aprobado" y cuya fecha de inicio ya llegó o pasó.
      *
-     * @param \Illuminate\Database\Eloquent\Builder $query
-     * @param Carbon|null $fecha Fecha a verificar. Si es null, usa la fecha actual
+     * @param  \Illuminate\Database\Eloquent\Builder  $query
+     * @param  Carbon|null  $fecha  Fecha a verificar. Si es null, usa la fecha actual
      * @return \Illuminate\Database\Eloquent\Builder
      */
     public function scopeAprobadosParaActivar($query, ?Carbon $fecha = null)
     {
         $fecha = $fecha ?? Carbon::now();
+
         return $query->where('status', self::getStatusAprobado())
-                    ->where('fecha_inicio', '<=', $fecha);
+            ->where('fecha_inicio', '<=', $fecha);
     }
 
     /**
      * Scope para filtrar descuentos activos que deben inactivarse por pérdida de vigencia.
      * Retorna descuentos que están activos pero cuya fecha de fin ya pasó.
      *
-     * @param \Illuminate\Database\Eloquent\Builder $query
-     * @param Carbon|null $fecha Fecha a verificar. Si es null, usa la fecha actual
+     * @param  \Illuminate\Database\Eloquent\Builder  $query
+     * @param  Carbon|null  $fecha  Fecha a verificar. Si es null, usa la fecha actual
      * @return \Illuminate\Database\Eloquent\Builder
      */
     public function scopeActivosParaInactivar($query, ?Carbon $fecha = null)
     {
         $fecha = $fecha ?? Carbon::now();
+
         return $query->where('status', self::getStatusActivo())
-                    ->where('fecha_fin', '<', $fecha);
+            ->where('fecha_fin', '<', $fecha);
     }
 
     /**
      * Activa automáticamente los descuentos aprobados cuando inicia su vigencia.
      * Este método debe ejecutarse mediante un comando programado (cron).
      *
-     * @param Carbon|null $fecha Fecha a verificar. Si es null, usa la fecha actual
-     * @return void
+     * @param  Carbon|null  $fecha  Fecha a verificar. Si es null, usa la fecha actual
      */
     public static function activarDescuentosAprobados(?Carbon $fecha = null): void
     {
         $fecha = $fecha ?? Carbon::now();
 
         static::aprobadosParaActivar($fecha)->update([
-            'status' => self::getStatusActivo()
+            'status' => self::getStatusActivo(),
         ]);
     }
 
@@ -232,16 +224,14 @@ trait HasDescuentoStatus
      * Inactiva automáticamente los descuentos activos que han perdido su vigencia.
      * Este método debe ejecutarse mediante un comando programado (cron).
      *
-     * @param Carbon|null $fecha Fecha a verificar. Si es null, usa la fecha actual
-     * @return void
+     * @param  Carbon|null  $fecha  Fecha a verificar. Si es null, usa la fecha actual
      */
     public static function inactivarDescuentosVencidos(?Carbon $fecha = null): void
     {
         $fecha = $fecha ?? Carbon::now();
 
         static::activosParaInactivar($fecha)->update([
-            'status' => self::getStatusInactivo()
+            'status' => self::getStatusInactivo(),
         ]);
     }
 }
-

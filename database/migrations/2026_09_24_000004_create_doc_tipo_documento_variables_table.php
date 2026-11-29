@@ -12,8 +12,6 @@ return new class extends Migration
      * Crea la tabla doc_tipo_documento_variables, que registra cuáles variables
      * del catálogo (config/documentacion.php) quedan habilitadas para insertarse
      * en las plantillas de cada tipo de documento.
-     *
-     * @return void
      */
     public function up(): void
     {
@@ -37,8 +35,6 @@ return new class extends Migration
      * Revierte las migraciones.
      *
      * Elimina la tabla doc_tipo_documento_variables si existe.
-     *
-     * @return void
      */
     public function down(): void
     {

@@ -32,8 +32,6 @@ class AsistenciaConfiguracionFactory extends Factory
 
     /**
      * Estado para crear una configuración general (sin curso ni módulo).
-     *
-     * @return static
      */
     public function general(): static
     {
@@ -45,8 +43,6 @@ class AsistenciaConfiguracionFactory extends Factory
 
     /**
      * Estado para crear una configuración por curso.
-     *
-     * @return static
      */
     public function porCurso(): static
     {
@@ -58,8 +54,6 @@ class AsistenciaConfiguracionFactory extends Factory
 
     /**
      * Estado para crear una configuración por módulo.
-     *
-     * @return static
      */
     public function porModulo(): static
     {
@@ -71,8 +65,6 @@ class AsistenciaConfiguracionFactory extends Factory
 
     /**
      * Estado para crear una configuración vigente.
-     *
-     * @return static
      */
     public function vigente(): static
     {

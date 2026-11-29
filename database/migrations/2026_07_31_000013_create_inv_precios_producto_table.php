@@ -11,8 +11,6 @@ return new class extends Migration
      *
      * Vincula un producto (simple o kit) a una lista de precios de inventario (origen=0).
      * El precio es inmutable para pedidos ya creados; los cambios solo afectan pedidos futuros.
-     *
-     * @return void
      */
     public function up(): void
     {
@@ -41,9 +39,6 @@ return new class extends Migration
         });
     }
 
-    /**
-     * @return void
-     */
     public function down(): void
     {
         Schema::dropIfExists('inv_precios_producto');

@@ -78,10 +78,10 @@ class LpTipoProductoTest extends TestCase
     {
         $response = $this->actingAs($this->usuario)
             ->postJson(route('tipos-producto.store'), [
-                'nombre'         => 'Certificación',
-                'codigo'         => 'cert-001',
+                'nombre' => 'Certificación',
+                'codigo' => 'cert-001',
                 'es_financiable' => false,
-                'status'         => 1,
+                'status' => 1,
             ]);
 
         $response->assertCreated()

@@ -20,7 +20,7 @@ class TipoNotaEsquemaFactory extends Factory
     public function definition(): array
     {
         $esquema = EsquemaCalificacion::inRandomOrder()->first();
-        if (!$esquema) {
+        if (! $esquema) {
             $esquema = EsquemaCalificacion::factory()->create();
         }
 
@@ -46,7 +46,6 @@ class TipoNotaEsquemaFactory extends Factory
     /**
      * Estado para crear un tipo de nota con peso específico.
      *
-     * @param float $peso
      * @return \Illuminate\Database\Eloquent\Factories\Factory
      */
     public function conPeso(float $peso): static
@@ -61,7 +60,6 @@ class TipoNotaEsquemaFactory extends Factory
     /**
      * Estado para crear un tipo de nota con orden específico.
      *
-     * @param int $orden
      * @return \Illuminate\Database\Eloquent\Factories\Factory
      */
     public function conOrden(int $orden): static
@@ -76,8 +74,6 @@ class TipoNotaEsquemaFactory extends Factory
     /**
      * Estado para crear un tipo de nota con rango específico.
      *
-     * @param float $minima
-     * @param float $maxima
      * @return \Illuminate\Database\Eloquent\Factories\Factory
      */
     public function conRango(float $minima, float $maxima): static

@@ -19,6 +19,7 @@ class ActActivoImagenTest extends TestCase
     use RefreshDatabase;
 
     private User $usuario;
+
     private ActActivo $activo;
 
     protected function setUp(): void
@@ -53,12 +54,12 @@ class ActActivoImagenTest extends TestCase
             ->assertJsonPath('data.id', $this->activo->id);
 
         $ruta = $this->activo->fresh()->imagen;
-        $this->assertStringStartsWith('activos/' . $this->usuario->id . '_', $ruta);
+        $this->assertStringStartsWith('activos/'.$this->usuario->id.'_', $ruta);
         Storage::disk('public')->assertExists($ruta);
 
         $this->actingAs($this->usuario)->getJson(route('act-activos.show', $this->activo))
             ->assertJsonPath('data.imagen', $ruta)
-            ->assertJsonPath('data.imagen_url', asset('storage/' . $ruta));
+            ->assertJsonPath('data.imagen_url', asset('storage/'.$ruta));
     }
 
     /** @test */

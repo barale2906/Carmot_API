@@ -21,12 +21,10 @@ class EvaluacionCierreService
     public function __construct(
         private readonly SabanaNotasService $sabanaNotas,
         private readonly VerificarCumplimientoService $cumplimiento
-    ) {
-    }
+    ) {}
 
     /**
-     * @param Matricula   $matricula
-     * @param Carbon|null $fecha Fecha del cierre; por defecto hoy.
+     * @param  Carbon|null  $fecha  Fecha del cierre; por defecto hoy.
      * @return array<string, mixed> `aprueba` y `motivos` resumen el resultado; `advertencias`
      *                              trae lo informativo (asistencia por debajo del mínimo).
      */
@@ -35,10 +33,10 @@ class EvaluacionCierreService
         $fecha = ($fecha ?? now())->copy()->startOfDay();
         $matricula->loadMissing(['ciclo.grupos.modulo']);
 
-        $ciclo           = $matricula->ciclo;
-        $cicloTerminado  = $ciclo && $ciclo->fecha_fin && $ciclo->fecha_fin->lte($fecha);
+        $ciclo = $matricula->ciclo;
+        $cicloTerminado = $ciclo && $ciclo->fecha_fin && $ciclo->fecha_fin->lte($fecha);
         $notaAprobatoria = (float) config('academico.nota_aprobatoria');
-        $motivos         = [];
+        $motivos = [];
 
         if (! $cicloTerminado) {
             $motivos[] = $ciclo?->fecha_fin
@@ -46,15 +44,15 @@ class EvaluacionCierreService
                 : 'El ciclo no tiene fecha de terminación.';
         }
 
-        $sabana   = $this->sabanaNotas->porMatricula($matricula);
+        $sabana = $this->sabanaNotas->porMatricula($matricula);
         $porGrupo = collect($sabana['modulos'] ?? [])->keyBy('grupo.id');
-        $modulos  = ($ciclo?->grupos ?? collect())->map(function ($grupo) use ($porGrupo, $notaAprobatoria, &$motivos) {
-            $fila         = $porGrupo->get($grupo->id);
-            $notaFinal    = $fila['nota_final'] ?? null;
-            $completo     = (bool) ($fila['completo'] ?? false);
-            $aprobado     = (bool) ($fila['aprobado'] ?? false);
+        $modulos = ($ciclo?->grupos ?? collect())->map(function ($grupo) use ($porGrupo, $notaAprobatoria, &$motivos) {
+            $fila = $porGrupo->get($grupo->id);
+            $notaFinal = $fila['nota_final'] ?? null;
+            $completo = (bool) ($fila['completo'] ?? false);
+            $aprobado = (bool) ($fila['aprobado'] ?? false);
             $recuperacion = $fila['recuperacion'] ?? null;
-            $nombre       = $grupo->modulo->nombre;
+            $nombre = $grupo->modulo->nombre;
 
             if (! $fila) {
                 $motivos[] = "El módulo {$nombre} no tiene esquema de calificación.";
@@ -67,17 +65,17 @@ class EvaluacionCierreService
             }
 
             return [
-                'modulo'          => ['id' => $grupo->modulo->id, 'nombre' => $nombre],
-                'grupo'           => ['id' => $grupo->id, 'nombre' => $grupo->nombre],
-                'nota_final'      => $notaFinal,
-                'recuperacion'    => $recuperacion,
+                'modulo' => ['id' => $grupo->modulo->id, 'nombre' => $nombre],
+                'grupo' => ['id' => $grupo->id, 'nombre' => $grupo->nombre],
+                'nota_final' => $notaFinal,
+                'recuperacion' => $recuperacion,
                 'nota_definitiva' => $fila['nota_definitiva'] ?? null,
-                'completo'        => $completo,
-                'aprobado'        => $aprobado,
+                'completo' => $completo,
+                'aprobado' => $aprobado,
             ];
         })->values();
 
-        $asistencia   = $this->cumplimiento->porMatricula($matricula);
+        $asistencia = $this->cumplimiento->porMatricula($matricula);
         $advertencias = [];
 
         if (! $asistencia['cumple']) {
@@ -88,16 +86,16 @@ class EvaluacionCierreService
         }
 
         return [
-            'ciclo_terminado'  => $cicloTerminado,
+            'ciclo_terminado' => $cicloTerminado,
             'nota_aprobatoria' => $notaAprobatoria,
-            'modulos'          => $modulos,
-            'asistencia'       => $asistencia,
-            'saldo_pendiente'  => (float) $matricula->carteras()
+            'modulos' => $modulos,
+            'asistencia' => $asistencia,
+            'saldo_pendiente' => (float) $matricula->carteras()
                 ->whereIn('status', [Cartera::getStatusKey('Activa'), Cartera::getStatusKey('Abonada')])
                 ->sum('saldo'),
-            'aprueba'          => $motivos === [],
-            'motivos'          => $motivos,
-            'advertencias'     => $advertencias,
+            'aprueba' => $motivos === [],
+            'motivos' => $motivos,
+            'advertencias' => $advertencias,
         ];
     }
 }

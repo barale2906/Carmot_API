@@ -13,25 +13,25 @@ use Illuminate\Database\Eloquent\SoftDeletes;
 /**
  * Modelo InvUnidadMedida — unidades como Unidad, Par, Caja, Docena, etc.
  *
- * @property int         $id
- * @property string      $nombre
+ * @property int $id
+ * @property string $nombre
  * @property string|null $abreviatura
- * @property int         $status
+ * @property int $status
  */
 class InvUnidadMedida extends Model
 {
-    use HasFactory;
-    use SoftDeletes;
     use HasActiveStatus;
+    use HasFactory;
     use HasInvFilterScopes;
     use HasSortingScopes;
+    use SoftDeletes;
 
     protected $table = 'inv_unidades_medida';
 
     protected $guarded = ['id'];
 
     protected $casts = [
-        'status'     => 'integer',
+        'status' => 'integer',
         'created_at' => 'datetime',
         'updated_at' => 'datetime',
         'deleted_at' => 'datetime',
@@ -39,8 +39,6 @@ class InvUnidadMedida extends Model
 
     /**
      * Productos con esta unidad de medida.
-     *
-     * @return HasMany
      */
     public function productos(): HasMany
     {

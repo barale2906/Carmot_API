@@ -33,7 +33,6 @@ use Illuminate\Database\Eloquent\SoftDeletes;
  * @property \Carbon\Carbon $created_at Fecha de creación
  * @property \Carbon\Carbon $updated_at Fecha de última actualización
  * @property \Carbon\Carbon|null $deleted_at Fecha de eliminación (soft delete)
- *
  * @property-read \App\Models\Academico\Grupo $grupo Grupo al que pertenece
  * @property-read \App\Models\Academico\Ciclo $ciclo Ciclo al que pertenece
  * @property-read \App\Models\User $creadoPor Usuario que creó la clase programada
@@ -41,7 +40,7 @@ use Illuminate\Database\Eloquent\SoftDeletes;
  */
 class AsistenciaClaseProgramada extends Model
 {
-    use HasFactory, SoftDeletes, HasFilterScopes, HasGenericScopes, HasSortingScopes, HasRelationScopes;
+    use HasFactory, HasFilterScopes, HasGenericScopes, HasRelationScopes, HasSortingScopes, SoftDeletes;
 
     /**
      * Nombre de la tabla asociada al modelo.
@@ -70,8 +69,6 @@ class AsistenciaClaseProgramada extends Model
 
     /**
      * Reposiciones registradas hacia esta clase (estudiantes de otros grupos que la tomarán aquí).
-     *
-     * @return HasMany
      */
     public function reposicionesDestino(): HasMany
     {
@@ -91,8 +88,6 @@ class AsistenciaClaseProgramada extends Model
     /**
      * Relación con Grupo (muchos a uno).
      * Una clase programada pertenece a un grupo.
-     *
-     * @return BelongsTo
      */
     public function grupo(): BelongsTo
     {
@@ -102,8 +97,6 @@ class AsistenciaClaseProgramada extends Model
     /**
      * Relación con Ciclo (muchos a uno).
      * Una clase programada pertenece a un ciclo.
-     *
-     * @return BelongsTo
      */
     public function ciclo(): BelongsTo
     {
@@ -113,8 +106,6 @@ class AsistenciaClaseProgramada extends Model
     /**
      * Relación con User (muchos a uno).
      * Una clase programada fue creada por un usuario.
-     *
-     * @return BelongsTo
      */
     public function creadoPor(): BelongsTo
     {
@@ -124,8 +115,6 @@ class AsistenciaClaseProgramada extends Model
     /**
      * Relación con Asistencia (uno a muchos).
      * Una clase programada puede tener múltiples asistencias.
-     *
-     * @return HasMany
      */
     public function asistencias(): HasMany
     {
@@ -135,8 +124,8 @@ class AsistenciaClaseProgramada extends Model
     /**
      * Scope para filtrar por grupo.
      *
-     * @param \Illuminate\Database\Eloquent\Builder $query
-     * @param int $grupoId
+     * @param  \Illuminate\Database\Eloquent\Builder  $query
+     * @param  int  $grupoId
      * @return \Illuminate\Database\Eloquent\Builder
      */
     public function scopeByGrupo($query, $grupoId)
@@ -147,8 +136,8 @@ class AsistenciaClaseProgramada extends Model
     /**
      * Scope para filtrar por ciclo.
      *
-     * @param \Illuminate\Database\Eloquent\Builder $query
-     * @param int $cicloId
+     * @param  \Illuminate\Database\Eloquent\Builder  $query
+     * @param  int  $cicloId
      * @return \Illuminate\Database\Eloquent\Builder
      */
     public function scopeByCiclo($query, $cicloId)
@@ -159,8 +148,8 @@ class AsistenciaClaseProgramada extends Model
     /**
      * Scope para filtrar por fecha.
      *
-     * @param \Illuminate\Database\Eloquent\Builder $query
-     * @param string $fecha
+     * @param  \Illuminate\Database\Eloquent\Builder  $query
+     * @param  string  $fecha
      * @return \Illuminate\Database\Eloquent\Builder
      */
     public function scopeByFecha($query, $fecha)
@@ -171,7 +160,7 @@ class AsistenciaClaseProgramada extends Model
     /**
      * Scope para filtrar clases dictadas.
      *
-     * @param \Illuminate\Database\Eloquent\Builder $query
+     * @param  \Illuminate\Database\Eloquent\Builder  $query
      * @return \Illuminate\Database\Eloquent\Builder
      */
     public function scopeDictadas($query)
@@ -182,7 +171,7 @@ class AsistenciaClaseProgramada extends Model
     /**
      * Scope para filtrar clases programadas.
      *
-     * @param \Illuminate\Database\Eloquent\Builder $query
+     * @param  \Illuminate\Database\Eloquent\Builder  $query
      * @return \Illuminate\Database\Eloquent\Builder
      */
     public function scopeProgramadas($query)
@@ -193,30 +182,29 @@ class AsistenciaClaseProgramada extends Model
     /**
      * Scope para filtrar por ciclos activos.
      *
-     * @param \Illuminate\Database\Eloquent\Builder $query
+     * @param  \Illuminate\Database\Eloquent\Builder  $query
      * @return \Illuminate\Database\Eloquent\Builder
      */
     public function scopeCiclosActivos($query)
     {
         $hoy = now()->toDateString();
+
         return $query->whereHas('ciclo', function ($q) use ($hoy) {
             $q->where('status', 1)
-              ->where('fecha_inicio', '<=', $hoy)
-              ->where(function ($q2) use ($hoy) {
-                  $q2->whereNull('fecha_fin')
-                      ->orWhere('fecha_fin', '>=', $hoy);
-              });
+                ->where('fecha_inicio', '<=', $hoy)
+                ->where(function ($q2) use ($hoy) {
+                    $q2->whereNull('fecha_fin')
+                        ->orWhere('fecha_fin', '>=', $hoy);
+                });
         });
     }
 
     /**
      * Calcula la duración en horas basada en hora_inicio y hora_fin.
-     *
-     * @return float
      */
     public function calcularDuracionHoras(): float
     {
-        if (!$this->hora_inicio || !$this->hora_fin) {
+        if (! $this->hora_inicio || ! $this->hora_fin) {
             return 0.0;
         }
 
@@ -228,12 +216,10 @@ class AsistenciaClaseProgramada extends Model
 
     /**
      * Verifica si la clase está en el rango de fechas del grupo en el ciclo.
-     *
-     * @return bool
      */
     public function estaEnRangoFechasGrupo(): bool
     {
-        if (!$this->grupo || !$this->ciclo) {
+        if (! $this->grupo || ! $this->ciclo) {
             return false;
         }
 
@@ -241,7 +227,7 @@ class AsistenciaClaseProgramada extends Model
             ->where('grupos.id', $this->grupo_id)
             ->first();
 
-        if (!$pivot || !$pivot->pivot->fecha_inicio_grupo || !$pivot->pivot->fecha_fin_grupo) {
+        if (! $pivot || ! $pivot->pivot->fecha_inicio_grupo || ! $pivot->pivot->fecha_fin_grupo) {
             return false;
         }
 
@@ -254,8 +240,6 @@ class AsistenciaClaseProgramada extends Model
 
     /**
      * Verifica si se puede registrar asistencia para esta clase.
-     *
-     * @return bool
      */
     public function puedeRegistrarAsistencia(): bool
     {
@@ -264,8 +248,6 @@ class AsistenciaClaseProgramada extends Model
 
     /**
      * Obtiene los campos permitidos para ordenamiento.
-     *
-     * @return array
      */
     protected function getAllowedSortFields(): array
     {
@@ -278,14 +260,12 @@ class AsistenciaClaseProgramada extends Model
             'grupo_id',
             'ciclo_id',
             'created_at',
-            'updated_at'
+            'updated_at',
         ];
     }
 
     /**
      * Obtiene las relaciones permitidas para este modelo.
-     *
-     * @return array
      */
     protected function getAllowedRelations(): array
     {
@@ -293,14 +273,12 @@ class AsistenciaClaseProgramada extends Model
             'grupo',
             'ciclo',
             'creadoPor',
-            'asistencias'
+            'asistencias',
         ];
     }
 
     /**
      * Obtiene las relaciones por defecto a cargar.
-     *
-     * @return array
      */
     protected function getDefaultRelations(): array
     {
@@ -309,8 +287,6 @@ class AsistenciaClaseProgramada extends Model
 
     /**
      * Obtiene las relaciones que pueden ser contadas.
-     *
-     * @return array
      */
     protected function getCountableRelations(): array
     {
@@ -320,8 +296,7 @@ class AsistenciaClaseProgramada extends Model
     /**
      * Scope para aplicar múltiples filtros de manera dinámica.
      *
-     * @param \Illuminate\Database\Eloquent\Builder $query
-     * @param array $filters
+     * @param  \Illuminate\Database\Eloquent\Builder  $query
      * @return \Illuminate\Database\Eloquent\Builder
      */
     public function scopeWithFilters($query, array $filters)

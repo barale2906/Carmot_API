@@ -11,10 +11,6 @@ trait HasGrupoFilterScopes
 {
     /**
      * Scope para filtrar por sede.
-     *
-     * @param Builder $query
-     * @param int $sedeId
-     * @return Builder
      */
     public function scopeBySede(Builder $query, int $sedeId): Builder
     {
@@ -23,10 +19,6 @@ trait HasGrupoFilterScopes
 
     /**
      * Scope para filtrar por módulo.
-     *
-     * @param Builder $query
-     * @param int $moduloId
-     * @return Builder
      */
     public function scopeByModulo(Builder $query, int $moduloId): Builder
     {
@@ -35,10 +27,6 @@ trait HasGrupoFilterScopes
 
     /**
      * Scope para filtrar por profesor.
-     *
-     * @param Builder $query
-     * @param int $profesorId
-     * @return Builder
      */
     public function scopeByProfesor(Builder $query, int $profesorId): Builder
     {
@@ -47,10 +35,6 @@ trait HasGrupoFilterScopes
 
     /**
      * Scope para filtrar por jornada.
-     *
-     * @param Builder $query
-     * @param int $jornada
-     * @return Builder
      */
     public function scopeByJornada(Builder $query, int $jornada): Builder
     {
@@ -59,11 +43,6 @@ trait HasGrupoFilterScopes
 
     /**
      * Scope para filtrar por rango de inscritos.
-     *
-     * @param Builder $query
-     * @param int $min
-     * @param int $max
-     * @return Builder
      */
     public function scopeByInscritosRange(Builder $query, int $min, int $max): Builder
     {
@@ -72,10 +51,6 @@ trait HasGrupoFilterScopes
 
     /**
      * Scope para filtrar por grupos con pocos inscritos.
-     *
-     * @param Builder $query
-     * @param int $limite
-     * @return Builder
      */
     public function scopePocosInscritos(Builder $query, int $limite = 10): Builder
     {
@@ -84,10 +59,6 @@ trait HasGrupoFilterScopes
 
     /**
      * Scope para filtrar por grupos con muchos inscritos.
-     *
-     * @param Builder $query
-     * @param int $limite
-     * @return Builder
      */
     public function scopeMuchosInscritos(Builder $query, int $limite = 20): Builder
     {
@@ -96,9 +67,6 @@ trait HasGrupoFilterScopes
 
     /**
      * Scope para filtrar por grupos de mañana.
-     *
-     * @param Builder $query
-     * @return Builder
      */
     public function scopeManana(Builder $query): Builder
     {
@@ -107,9 +75,6 @@ trait HasGrupoFilterScopes
 
     /**
      * Scope para filtrar por grupos de tarde.
-     *
-     * @param Builder $query
-     * @return Builder
      */
     public function scopeTarde(Builder $query): Builder
     {
@@ -118,9 +83,6 @@ trait HasGrupoFilterScopes
 
     /**
      * Scope para filtrar por grupos de noche.
-     *
-     * @param Builder $query
-     * @return Builder
      */
     public function scopeNoche(Builder $query): Builder
     {
@@ -130,9 +92,6 @@ trait HasGrupoFilterScopes
     /**
      * Scope para filtrar por grupos de fin de semana.
      * Incluye tanto "Fin de semana mañana" (3) como "Fin de semana tarde" (4).
-     *
-     * @param Builder $query
-     * @return Builder
      */
     public function scopeFinDeSemana(Builder $query): Builder
     {
@@ -141,10 +100,6 @@ trait HasGrupoFilterScopes
 
     /**
      * Scope para aplicar múltiples filtros de manera dinámica.
-     *
-     * @param Builder $query
-     * @param array $filters
-     * @return Builder
      */
     public function scopeWithFilters(Builder $query, array $filters): Builder
     {

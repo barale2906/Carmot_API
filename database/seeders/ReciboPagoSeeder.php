@@ -19,16 +19,12 @@ use Illuminate\Database\Seeder;
  *
  * Seeder para crear recibos de pago de ejemplo.
  * Crea recibos con diferentes estados, orígenes y relaciones.
- *
- * @package Database\Seeders
  */
 class ReciboPagoSeeder extends Seeder
 {
     /**
      * Ejecuta el seeder.
      * Crea recibos de pago con diferentes configuraciones.
-     *
-     * @return void
      */
     public function run(): void
     {
@@ -43,11 +39,11 @@ class ReciboPagoSeeder extends Seeder
 
         // Configurar códigos en sedes si no existen
         foreach ($sedes as $index => $sede) {
-            if (!$sede->codigo_academico) {
-                $sede->codigo_academico = 'ACAD' . $sede->id;
+            if (! $sede->codigo_academico) {
+                $sede->codigo_academico = 'ACAD'.$sede->id;
             }
-            if (!$sede->codigo_inventario) {
-                $sede->codigo_inventario = 'INV' . $sede->id;
+            if (! $sede->codigo_inventario) {
+                $sede->codigo_inventario = 'INV'.$sede->id;
             }
             $sede->save();
         }
@@ -190,7 +186,7 @@ class ReciboPagoSeeder extends Seeder
                 $creados++;
             } catch (\Exception $e) {
                 $errores++;
-                $this->command->error("Error al crear recibo: " . $e->getMessage());
+                $this->command->error('Error al crear recibo: '.$e->getMessage());
             }
         }
 
@@ -243,7 +239,7 @@ class ReciboPagoSeeder extends Seeder
                 $creados++;
             } catch (\Exception $e) {
                 $errores++;
-                $this->command->error("Error al crear recibo de inventario: " . $e->getMessage());
+                $this->command->error('Error al crear recibo de inventario: '.$e->getMessage());
             }
         }
 
@@ -253,4 +249,3 @@ class ReciboPagoSeeder extends Seeder
         }
     }
 }
-

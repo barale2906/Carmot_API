@@ -16,15 +16,15 @@ class UserFactory extends Factory
     public function definition(): array
     {
         return [
-            'primer_nombre'    => fake()->firstName(),
-            'segundo_nombre'   => fake()->optional(0.5)->firstName(),
-            'primer_apellido'  => fake()->lastName(),
+            'primer_nombre' => fake()->firstName(),
+            'segundo_nombre' => fake()->optional(0.5)->firstName(),
+            'primer_apellido' => fake()->lastName(),
             'segundo_apellido' => fake()->optional(0.7)->lastName(),
-            'documento'        => fake()->unique()->numerify('#########'),
-            'email'            => fake()->unique()->safeEmail(),
+            'documento' => fake()->unique()->numerify('#########'),
+            'email' => fake()->unique()->safeEmail(),
             'email_verified_at' => now(),
-            'password'         => static::$password ??= Hash::make('password'),
-            'remember_token'   => Str::random(10),
+            'password' => static::$password ??= Hash::make('password'),
+            'remember_token' => Str::random(10),
         ];
     }
 

@@ -29,13 +29,12 @@ use Illuminate\Database\Eloquent\SoftDeletes;
  * @property \Carbon\Carbon $created_at Fecha de creación
  * @property \Carbon\Carbon $updated_at Fecha de última actualización
  * @property \Carbon\Carbon|null $deleted_at Fecha de eliminación (soft delete)
- *
  * @property-read \App\Models\Academico\Curso|null $curso Curso al que pertenece (si es específica)
  * @property-read \App\Models\Academico\Modulo|null $modulo Módulo al que pertenece (si es específica)
  */
 class AsistenciaConfiguracion extends Model
 {
-    use HasFactory, SoftDeletes, HasFilterScopes, HasGenericScopes, HasSortingScopes, HasRelationScopes;
+    use HasFactory, HasFilterScopes, HasGenericScopes, HasRelationScopes, HasSortingScopes, SoftDeletes;
 
     /**
      * Nombre de la tabla asociada al modelo.
@@ -64,8 +63,6 @@ class AsistenciaConfiguracion extends Model
     /**
      * Relación con Curso (muchos a uno, nullable).
      * Una configuración puede pertenecer a un curso específico o ser general.
-     *
-     * @return BelongsTo
      */
     public function curso(): BelongsTo
     {
@@ -75,8 +72,6 @@ class AsistenciaConfiguracion extends Model
     /**
      * Relación con Modulo (muchos a uno, nullable).
      * Una configuración puede pertenecer a un módulo específico o ser general.
-     *
-     * @return BelongsTo
      */
     public function modulo(): BelongsTo
     {
@@ -86,8 +81,8 @@ class AsistenciaConfiguracion extends Model
     /**
      * Scope para filtrar configuraciones vigentes.
      *
-     * @param \Illuminate\Database\Eloquent\Builder $query
-     * @param string|null $fecha Fecha a verificar (por defecto hoy)
+     * @param  \Illuminate\Database\Eloquent\Builder  $query
+     * @param  string|null  $fecha  Fecha a verificar (por defecto hoy)
      * @return \Illuminate\Database\Eloquent\Builder
      */
     public function scopeVigente($query, $fecha = null)
@@ -96,18 +91,18 @@ class AsistenciaConfiguracion extends Model
 
         return $query->where(function ($q) use ($fecha) {
             $q->whereNull('fecha_inicio_vigencia')
-              ->orWhere('fecha_inicio_vigencia', '<=', $fecha);
+                ->orWhere('fecha_inicio_vigencia', '<=', $fecha);
         })->where(function ($q) use ($fecha) {
             $q->whereNull('fecha_fin_vigencia')
-              ->orWhere('fecha_fin_vigencia', '>=', $fecha);
+                ->orWhere('fecha_fin_vigencia', '>=', $fecha);
         });
     }
 
     /**
      * Scope para filtrar por curso.
      *
-     * @param \Illuminate\Database\Eloquent\Builder $query
-     * @param int $cursoId
+     * @param  \Illuminate\Database\Eloquent\Builder  $query
+     * @param  int  $cursoId
      * @return \Illuminate\Database\Eloquent\Builder
      */
     public function scopeByCurso($query, $cursoId)
@@ -118,8 +113,8 @@ class AsistenciaConfiguracion extends Model
     /**
      * Scope para filtrar por módulo.
      *
-     * @param \Illuminate\Database\Eloquent\Builder $query
-     * @param int $moduloId
+     * @param  \Illuminate\Database\Eloquent\Builder  $query
+     * @param  int  $moduloId
      * @return \Illuminate\Database\Eloquent\Builder
      */
     public function scopeByModulo($query, $moduloId)
@@ -130,17 +125,16 @@ class AsistenciaConfiguracion extends Model
     /**
      * Verifica si la configuración está vigente en una fecha específica.
      *
-     * @param string|null $fecha Fecha a verificar (por defecto hoy)
-     * @return bool
+     * @param  string|null  $fecha  Fecha a verificar (por defecto hoy)
      */
     public function esVigente($fecha = null): bool
     {
         $fecha = $fecha ? \Carbon\Carbon::parse($fecha) : now();
 
-        $inicioValido = !$this->fecha_inicio_vigencia ||
+        $inicioValido = ! $this->fecha_inicio_vigencia ||
                        \Carbon\Carbon::parse($this->fecha_inicio_vigencia) <= $fecha;
 
-        $finValido = !$this->fecha_fin_vigencia ||
+        $finValido = ! $this->fecha_fin_vigencia ||
                     \Carbon\Carbon::parse($this->fecha_fin_vigencia) >= $fecha;
 
         return $inicioValido && $finValido;
@@ -149,9 +143,8 @@ class AsistenciaConfiguracion extends Model
     /**
      * Verifica si esta configuración aplica a un curso y módulo específicos.
      *
-     * @param int $cursoId ID del curso
-     * @param int|null $moduloId ID del módulo (opcional)
-     * @return bool
+     * @param  int  $cursoId  ID del curso
+     * @param  int|null  $moduloId  ID del módulo (opcional)
      */
     public function aplicarA($cursoId, $moduloId = null): bool
     {
@@ -172,9 +165,9 @@ class AsistenciaConfiguracion extends Model
     /**
      * Obtiene la configuración vigente para un curso y módulo específicos.
      *
-     * @param int $cursoId ID del curso
-     * @param int|null $moduloId ID del módulo (opcional)
-     * @param string|null $fecha Fecha a verificar (por defecto hoy)
+     * @param  int  $cursoId  ID del curso
+     * @param  int|null  $moduloId  ID del módulo (opcional)
+     * @param  string|null  $fecha  Fecha a verificar (por defecto hoy)
      * @return AsistenciaConfiguracion|null
      */
     public static function obtenerPara($cursoId, $moduloId = null, $fecha = null)
@@ -187,15 +180,15 @@ class AsistenciaConfiguracion extends Model
                 $q->where(function ($q2) use ($cursoId, $moduloId) {
                     // Configuración específica para curso y módulo
                     $q2->where('curso_id', $cursoId)
-                       ->where('modulo_id', $moduloId);
+                        ->where('modulo_id', $moduloId);
                 })->orWhere(function ($q2) use ($cursoId) {
                     // Configuración específica solo para curso
                     $q2->where('curso_id', $cursoId)
-                       ->whereNull('modulo_id');
+                        ->whereNull('modulo_id');
                 })->orWhere(function ($q2) {
                     // Configuración general (sin curso ni módulo)
                     $q2->whereNull('curso_id')
-                       ->whereNull('modulo_id');
+                        ->whereNull('modulo_id');
                 });
             })
             ->orderByRaw('CASE
@@ -211,21 +204,17 @@ class AsistenciaConfiguracion extends Model
 
     /**
      * Obtiene las relaciones permitidas para este modelo.
-     *
-     * @return array
      */
     protected function getAllowedRelations(): array
     {
         return [
             'curso',
-            'modulo'
+            'modulo',
         ];
     }
 
     /**
      * Obtiene las relaciones por defecto a cargar.
-     *
-     * @return array
      */
     protected function getDefaultRelations(): array
     {
@@ -234,8 +223,6 @@ class AsistenciaConfiguracion extends Model
 
     /**
      * Obtiene las relaciones que pueden ser contadas.
-     *
-     * @return array
      */
     protected function getCountableRelations(): array
     {
@@ -244,8 +231,6 @@ class AsistenciaConfiguracion extends Model
 
     /**
      * Obtiene los campos permitidos para ordenamiento.
-     *
-     * @return array
      */
     protected function getAllowedSortFields(): array
     {
@@ -257,15 +242,14 @@ class AsistenciaConfiguracion extends Model
             'curso_id',
             'modulo_id',
             'created_at',
-            'updated_at'
+            'updated_at',
         ];
     }
 
     /**
      * Scope para aplicar múltiples filtros de manera dinámica.
      *
-     * @param \Illuminate\Database\Eloquent\Builder $query
-     * @param array $filters
+     * @param  \Illuminate\Database\Eloquent\Builder  $query
      * @return \Illuminate\Database\Eloquent\Builder
      */
     public function scopeWithFilters($query, array $filters)

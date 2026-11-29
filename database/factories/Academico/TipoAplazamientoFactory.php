@@ -17,9 +17,9 @@ class TipoAplazamientoFactory extends Factory
     public function definition(): array
     {
         return [
-            'nombre'      => 'Tipo-' . $this->faker->unique()->numerify('####'),
+            'nombre' => 'Tipo-'.$this->faker->unique()->numerify('####'),
             'descripcion' => $this->faker->optional(0.7)->sentence(),
-            'status'      => 1,
+            'status' => 1,
         ];
     }
 }

@@ -14,13 +14,13 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
  * Flujo: borrador → enviada → (recibida_parcial) → recibida | cancelada
  * Cuando se recibe, InvRecepcionService genera el documento de entrada y actualiza el stock.
  *
- * @property int         $id
- * @property int         $proveedor_id
- * @property int         $almacen_id
- * @property int         $responsable_id
- * @property string      $status
- * @property float       $subtotal
- * @property float       $total
+ * @property int $id
+ * @property int $proveedor_id
+ * @property int $almacen_id
+ * @property int $responsable_id
+ * @property string $status
+ * @property float $subtotal
+ * @property float $total
  * @property string|null $observaciones
  * @property string|null $fecha_esperada
  */
@@ -28,31 +28,33 @@ class InvOrdenCompra extends Model
 {
     use HasFactory;
 
-    public const STATUS_BORRADOR         = 'borrador';
-    public const STATUS_ENVIADA          = 'enviada';
+    public const STATUS_BORRADOR = 'borrador';
+
+    public const STATUS_ENVIADA = 'enviada';
+
     public const STATUS_RECIBIDA_PARCIAL = 'recibida_parcial';
-    public const STATUS_RECIBIDA         = 'recibida';
-    public const STATUS_CANCELADA        = 'cancelada';
+
+    public const STATUS_RECIBIDA = 'recibida';
+
+    public const STATUS_CANCELADA = 'cancelada';
 
     protected $table = 'inv_ordenes_compra';
 
     protected $guarded = ['id'];
 
     protected $casts = [
-        'proveedor_id'    => 'integer',
-        'almacen_id'      => 'integer',
-        'responsable_id'  => 'integer',
-        'subtotal'        => 'decimal:2',
-        'total'           => 'decimal:2',
-        'fecha_esperada'  => 'date',
-        'created_at'      => 'datetime',
-        'updated_at'      => 'datetime',
+        'proveedor_id' => 'integer',
+        'almacen_id' => 'integer',
+        'responsable_id' => 'integer',
+        'subtotal' => 'decimal:2',
+        'total' => 'decimal:2',
+        'fecha_esperada' => 'date',
+        'created_at' => 'datetime',
+        'updated_at' => 'datetime',
     ];
 
     /**
      * Proveedor al que se emite la orden.
-     *
-     * @return BelongsTo
      */
     public function proveedor(): BelongsTo
     {
@@ -61,8 +63,6 @@ class InvOrdenCompra extends Model
 
     /**
      * Almacén destino donde llegará la mercancía.
-     *
-     * @return BelongsTo
      */
     public function almacen(): BelongsTo
     {
@@ -71,8 +71,6 @@ class InvOrdenCompra extends Model
 
     /**
      * Usuario responsable de la orden.
-     *
-     * @return BelongsTo
      */
     public function responsable(): BelongsTo
     {
@@ -81,8 +79,6 @@ class InvOrdenCompra extends Model
 
     /**
      * Ítems (productos) de la orden.
-     *
-     * @return HasMany
      */
     public function items(): HasMany
     {
@@ -91,8 +87,6 @@ class InvOrdenCompra extends Model
 
     /**
      * Indica si la orden puede editarse (solo en borrador).
-     *
-     * @return bool
      */
     public function esEditable(): bool
     {
@@ -101,8 +95,6 @@ class InvOrdenCompra extends Model
 
     /**
      * Indica si la orden puede recibirse (solo enviada o recibida_parcial).
-     *
-     * @return bool
      */
     public function esRecibible(): bool
     {
@@ -112,7 +104,7 @@ class InvOrdenCompra extends Model
     /**
      * Scope: órdenes abiertas (borrador o enviadas).
      *
-     * @param \Illuminate\Database\Eloquent\Builder $query
+     * @param  \Illuminate\Database\Eloquent\Builder  $query
      * @return \Illuminate\Database\Eloquent\Builder
      */
     public function scopeAbiertas($query)
@@ -123,7 +115,7 @@ class InvOrdenCompra extends Model
     /**
      * Scope: órdenes pendientes de recepción.
      *
-     * @param \Illuminate\Database\Eloquent\Builder $query
+     * @param  \Illuminate\Database\Eloquent\Builder  $query
      * @return \Illuminate\Database\Eloquent\Builder
      */
     public function scopePendientesRecepcion($query)
@@ -134,8 +126,7 @@ class InvOrdenCompra extends Model
     /**
      * Aplica filtros dinámicos.
      *
-     * @param \Illuminate\Database\Eloquent\Builder $query
-     * @param array $filters
+     * @param  \Illuminate\Database\Eloquent\Builder  $query
      * @return \Illuminate\Database\Eloquent\Builder
      */
     public function scopeWithFilters($query, array $filters)
@@ -157,8 +148,6 @@ class InvOrdenCompra extends Model
 
     /**
      * Recalcula subtotal y total a partir de los ítems actuales.
-     *
-     * @return void
      */
     public function recalcularTotales(): void
     {

@@ -8,8 +8,6 @@ namespace App\Traits\Academico;
  * Proporciona las opciones, el texto, las reglas de validación y los scopes
  * del flujo En Proceso → Aprobada → Activa, con Inactiva alcanzable desde
  * cualquier estado.
- *
- * @package App\Traits\Academico
  */
 trait HasPlantillaDocumentoStatus
 {
@@ -31,7 +29,7 @@ trait HasPlantillaDocumentoStatus
     /**
      * Obtiene el texto del estado basado en el número de estado.
      *
-     * @param int|null $status Número del estado
+     * @param  int|null  $status  Número del estado
      * @return string Descripción del estado o 'Desconocido' si no existe
      */
     public static function getStatusText(?int $status): string
@@ -56,7 +54,7 @@ trait HasPlantillaDocumentoStatus
      */
     public static function getStatusValidationRule(): string
     {
-        return 'sometimes|integer|in:' . implode(',', array_keys(self::getStatusOptions()));
+        return 'sometimes|integer|in:'.implode(',', array_keys(self::getStatusOptions()));
     }
 
     /**
@@ -74,14 +72,14 @@ trait HasPlantillaDocumentoStatus
 
         return [
             'status.integer' => 'El estado debe ser un número entero.',
-            'status.in'      => 'El estado debe ser uno de los valores válidos: ' . implode(', ', $statusList) . '.',
+            'status.in' => 'El estado debe ser uno de los valores válidos: '.implode(', ', $statusList).'.',
         ];
     }
 
     /**
      * Scope para filtrar por estado "En Proceso".
      *
-     * @param \Illuminate\Database\Eloquent\Builder $query
+     * @param  \Illuminate\Database\Eloquent\Builder  $query
      * @return \Illuminate\Database\Eloquent\Builder
      */
     public function scopeEnProceso($query)
@@ -92,7 +90,7 @@ trait HasPlantillaDocumentoStatus
     /**
      * Scope para filtrar por estado "Aprobada".
      *
-     * @param \Illuminate\Database\Eloquent\Builder $query
+     * @param  \Illuminate\Database\Eloquent\Builder  $query
      * @return \Illuminate\Database\Eloquent\Builder
      */
     public function scopeAprobada($query)
@@ -103,7 +101,7 @@ trait HasPlantillaDocumentoStatus
     /**
      * Scope para filtrar por estado "Activa".
      *
-     * @param \Illuminate\Database\Eloquent\Builder $query
+     * @param  \Illuminate\Database\Eloquent\Builder  $query
      * @return \Illuminate\Database\Eloquent\Builder
      */
     public function scopeActiva($query)
@@ -114,7 +112,7 @@ trait HasPlantillaDocumentoStatus
     /**
      * Scope para filtrar por estado "Inactiva".
      *
-     * @param \Illuminate\Database\Eloquent\Builder $query
+     * @param  \Illuminate\Database\Eloquent\Builder  $query
      * @return \Illuminate\Database\Eloquent\Builder
      */
     public function scopeInactiva($query)

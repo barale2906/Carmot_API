@@ -12,13 +12,13 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
  * cantidad_recibida se incrementa en cada recepción (total o parcial).
  * Cuando cantidad_recibida >= cantidad_solicitada el ítem se considera completo.
  *
- * @property int   $id
- * @property int   $orden_id
- * @property int   $producto_id
- * @property int   $cantidad_solicitada
+ * @property int $id
+ * @property int $orden_id
+ * @property int $producto_id
+ * @property int $cantidad_solicitada
  * @property float $precio_costo_unitario
  * @property float $subtotal
- * @property int   $cantidad_recibida
+ * @property int $cantidad_recibida
  */
 class InvOrdenCompraItem extends Model
 {
@@ -29,20 +29,18 @@ class InvOrdenCompraItem extends Model
     protected $guarded = ['id'];
 
     protected $casts = [
-        'orden_id'              => 'integer',
-        'producto_id'           => 'integer',
-        'cantidad_solicitada'   => 'integer',
+        'orden_id' => 'integer',
+        'producto_id' => 'integer',
+        'cantidad_solicitada' => 'integer',
         'precio_costo_unitario' => 'decimal:2',
-        'subtotal'              => 'decimal:2',
-        'cantidad_recibida'     => 'integer',
-        'created_at'            => 'datetime',
-        'updated_at'            => 'datetime',
+        'subtotal' => 'decimal:2',
+        'cantidad_recibida' => 'integer',
+        'created_at' => 'datetime',
+        'updated_at' => 'datetime',
     ];
 
     /**
      * Orden de compra a la que pertenece este ítem.
-     *
-     * @return BelongsTo
      */
     public function orden(): BelongsTo
     {
@@ -51,8 +49,6 @@ class InvOrdenCompraItem extends Model
 
     /**
      * Producto ordenado.
-     *
-     * @return BelongsTo
      */
     public function producto(): BelongsTo
     {
@@ -61,8 +57,6 @@ class InvOrdenCompraItem extends Model
 
     /**
      * Indica si este ítem ya fue completamente recibido.
-     *
-     * @return bool
      */
     public function estaCompleto(): bool
     {
@@ -71,8 +65,6 @@ class InvOrdenCompraItem extends Model
 
     /**
      * Cantidad pendiente de recibir.
-     *
-     * @return int
      */
     public function cantidadPendiente(): int
     {

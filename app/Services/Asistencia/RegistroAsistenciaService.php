@@ -19,14 +19,11 @@ use Illuminate\Support\Facades\DB;
  */
 class RegistroAsistenciaService
 {
-    public function __construct(private readonly DesercionAutomaticaService $desercion)
-    {
-    }
+    public function __construct(private readonly DesercionAutomaticaService $desercion) {}
 
     /**
-     * @param AsistenciaClaseProgramada $clase
-     * @param array<int, array{estudiante_id: int, estado: string, justificada?: bool, justificacion?: string|null, observaciones?: string|null}> $registros
-     * @param int $usuarioId Usuario que toma la asistencia
+     * @param  array<int, array{estudiante_id: int, estado: string, justificada?: bool, justificacion?: string|null, observaciones?: string|null}>  $registros
+     * @param  int  $usuarioId  Usuario que toma la asistencia
      * @return array{creadas: int, actualizadas: int, asistencias: EloquentCollection}
      */
     public function registrarClase(AsistenciaClaseProgramada $clase, array $registros, int $usuarioId): array
@@ -40,20 +37,20 @@ class RegistroAsistenciaService
                 ->get()
                 ->keyBy('estudiante_id');
 
-            $creadas      = 0;
+            $creadas = 0;
             $actualizadas = 0;
-            $asistencias  = new EloquentCollection();
+            $asistencias = new EloquentCollection;
 
             foreach ($registros as $registro) {
                 $justificada = filter_var($registro['justificada'] ?? false, FILTER_VALIDATE_BOOLEAN);
                 $datos = [
-                    'estado'            => $registro['estado'],
-                    'justificada'       => $justificada,
-                    'justificacion'     => $justificada ? ($registro['justificacion'] ?? null) : null,
-                    'observaciones'     => $registro['observaciones'] ?? null,
+                    'estado' => $registro['estado'],
+                    'justificada' => $justificada,
+                    'justificacion' => $justificada ? ($registro['justificacion'] ?? null) : null,
+                    'observaciones' => $registro['observaciones'] ?? null,
                     'registrado_por_id' => $usuarioId,
-                    'hora_registro'     => now()->format('H:i:s'),
-                    'fecha_registro'    => now(),
+                    'hora_registro' => now()->format('H:i:s'),
+                    'fecha_registro' => now(),
                 ];
 
                 $asistencia = $existentes->get($registro['estudiante_id']);
@@ -66,12 +63,12 @@ class RegistroAsistenciaService
                     $actualizadas++;
                 } else {
                     $asistencia = Asistencia::create($datos + [
-                        'estudiante_id'       => $registro['estudiante_id'],
+                        'estudiante_id' => $registro['estudiante_id'],
                         'clase_programada_id' => $clase->id,
-                        'grupo_id'            => $clase->grupo_id,
-                        'ciclo_id'            => $clase->ciclo_id,
-                        'modulo_id'           => $clase->grupo->modulo_id,
-                        'curso_id'            => $clase->ciclo->curso_id,
+                        'grupo_id' => $clase->grupo_id,
+                        'ciclo_id' => $clase->ciclo_id,
+                        'modulo_id' => $clase->grupo->modulo_id,
+                        'curso_id' => $clase->ciclo->curso_id,
                     ]);
                     $creadas++;
                 }

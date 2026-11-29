@@ -17,16 +17,12 @@ use Illuminate\Support\Facades\Log;
  *
  * Seeder para crear descuentos de ejemplo.
  * Crea descuentos con diferentes tipos, aplicaciones, activaciones y estados.
- *
- * @package Database\Seeders
  */
 class DescuentoSeeder extends Seeder
 {
     /**
      * Ejecuta el seeder.
      * Crea descuentos con diferentes configuraciones.
-     *
-     * @return void
      */
     public function run(): void
     {
@@ -94,7 +90,7 @@ class DescuentoSeeder extends Seeder
         } catch (Exception $exception) {
             $errores++;
             $this->command->error("Error al crear descuento: {$exception->getMessage()}");
-            Log::error("Error al crear descuento", ['exception' => $exception->getMessage()]);
+            Log::error('Error al crear descuento', ['exception' => $exception->getMessage()]);
         }
 
         // 2. Promoción de Matrícula - Porcentual - Matrícula - No Acumulable - Aprobado
@@ -334,7 +330,7 @@ class DescuentoSeeder extends Seeder
         } catch (Exception $exception) {
             $errores++;
             $this->command->error("Error al crear descuentos adicionales: {$exception->getMessage()}");
-            Log::error("Error al crear descuentos adicionales", [
+            Log::error('Error al crear descuentos adicionales', [
                 'exception' => $exception->getMessage(),
                 'trace' => $exception->getTraceAsString(),
             ]);
@@ -347,4 +343,3 @@ class DescuentoSeeder extends Seeder
         $this->command->info('Finalizada la creación de descuentos.');
     }
 }
-

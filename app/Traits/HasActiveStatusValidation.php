@@ -6,15 +6,13 @@ trait HasActiveStatusValidation
 {
     /**
      * Obtiene la regla de validación para el campo status.
-     *
-     * @return string
      */
     public static function getStatusValidationRule(): string
     {
         $statusOptions = static::getActiveStatusOptions();
         $statusKeys = array_keys($statusOptions);
 
-        return 'sometimes|integer|in:' . implode(',', $statusKeys);
+        return 'sometimes|integer|in:'.implode(',', $statusKeys);
     }
 
     /**
@@ -33,7 +31,7 @@ trait HasActiveStatusValidation
 
         return [
             'status.integer' => 'El estado debe ser un número entero.',
-            'status.in' => 'El estado debe ser uno de los valores válidos: ' . implode(', ', $statusList) . '.',
+            'status.in' => 'El estado debe ser uno de los valores válidos: '.implode(', ', $statusList).'.',
         ];
     }
 }

@@ -19,6 +19,7 @@ class EstudianteTest extends TestCase
     use RefreshDatabase;
 
     private User $cajero;
+
     private User $coordinador;
 
     protected function setUp(): void

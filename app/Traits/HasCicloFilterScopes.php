@@ -11,10 +11,6 @@ trait HasCicloFilterScopes
 {
     /**
      * Scope para filtrar por sede específica del ciclo.
-     *
-     * @param Builder $query
-     * @param int $sedeId
-     * @return Builder
      */
     public function scopeBySedeCiclo(Builder $query, int $sedeId): Builder
     {
@@ -23,10 +19,6 @@ trait HasCicloFilterScopes
 
     /**
      * Scope para filtrar por curso específico del ciclo.
-     *
-     * @param Builder $query
-     * @param int $cursoId
-     * @return Builder
      */
     public function scopeByCursoCiclo(Builder $query, int $cursoId): Builder
     {
@@ -35,9 +27,6 @@ trait HasCicloFilterScopes
 
     /**
      * Scope para filtrar por ciclos con grupos.
-     *
-     * @param Builder $query
-     * @return Builder
      */
     public function scopeConGrupos(Builder $query): Builder
     {
@@ -46,9 +35,6 @@ trait HasCicloFilterScopes
 
     /**
      * Scope para filtrar por ciclos sin grupos.
-     *
-     * @param Builder $query
-     * @return Builder
      */
     public function scopeSinGrupos(Builder $query): Builder
     {
@@ -57,10 +43,6 @@ trait HasCicloFilterScopes
 
     /**
      * Scope para filtrar por ciclos con muchos grupos.
-     *
-     * @param Builder $query
-     * @param int $limite
-     * @return Builder
      */
     public function scopeConMuchosGrupos(Builder $query, int $limite = 5): Builder
     {
@@ -69,10 +51,6 @@ trait HasCicloFilterScopes
 
     /**
      * Scope para filtrar por ciclos con pocos grupos.
-     *
-     * @param Builder $query
-     * @param int $limite
-     * @return Builder
      */
     public function scopeConPocosGrupos(Builder $query, int $limite = 2): Builder
     {
@@ -81,10 +59,6 @@ trait HasCicloFilterScopes
 
     /**
      * Scope para filtrar por ciclos activos en una sede específica.
-     *
-     * @param Builder $query
-     * @param int $sedeId
-     * @return Builder
      */
     public function scopeActivosEnSede(Builder $query, int $sedeId): Builder
     {
@@ -93,10 +67,6 @@ trait HasCicloFilterScopes
 
     /**
      * Scope para filtrar por ciclos activos en un curso específico.
-     *
-     * @param Builder $query
-     * @param int $cursoId
-     * @return Builder
      */
     public function scopeActivosEnCurso(Builder $query, int $cursoId): Builder
     {
@@ -105,10 +75,6 @@ trait HasCicloFilterScopes
 
     /**
      * Scope para filtrar por ciclos recientes.
-     *
-     * @param Builder $query
-     * @param int $dias
-     * @return Builder
      */
     public function scopeRecientes(Builder $query, int $dias = 30): Builder
     {
@@ -117,10 +83,6 @@ trait HasCicloFilterScopes
 
     /**
      * Scope para filtrar por ciclos antiguos.
-     *
-     * @param Builder $query
-     * @param int $dias
-     * @return Builder
      */
     public function scopeAntiguos(Builder $query, int $dias = 365): Builder
     {
@@ -129,11 +91,6 @@ trait HasCicloFilterScopes
 
     /**
      * Scope para filtrar por rango de inscritos.
-     *
-     * @param Builder $query
-     * @param int $min
-     * @param int $max
-     * @return Builder
      */
     public function scopeByInscritosRange(Builder $query, int $min, int $max): Builder
     {
@@ -142,10 +99,6 @@ trait HasCicloFilterScopes
 
     /**
      * Scope para filtrar por ciclos con pocos inscritos.
-     *
-     * @param Builder $query
-     * @param int $limite
-     * @return Builder
      */
     public function scopePocosInscritos(Builder $query, int $limite = 10): Builder
     {
@@ -154,10 +107,6 @@ trait HasCicloFilterScopes
 
     /**
      * Scope para filtrar por ciclos con muchos inscritos.
-     *
-     * @param Builder $query
-     * @param int $limite
-     * @return Builder
      */
     public function scopeMuchosInscritos(Builder $query, int $limite = 30): Builder
     {
@@ -166,10 +115,6 @@ trait HasCicloFilterScopes
 
     /**
      * Scope para filtrar por ciclos con inscritos mínimos.
-     *
-     * @param Builder $query
-     * @param int $min
-     * @return Builder
      */
     public function scopeConInscritosMinimos(Builder $query, int $min): Builder
     {
@@ -178,10 +123,6 @@ trait HasCicloFilterScopes
 
     /**
      * Scope para aplicar múltiples filtros de manera dinámica.
-     *
-     * @param Builder $query
-     * @param array $filters
-     * @return Builder
      */
     public function scopeWithFilters(Builder $query, array $filters): Builder
     {

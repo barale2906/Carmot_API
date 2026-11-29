@@ -18,6 +18,7 @@ class DiaNoLaborableTest extends TestCase
     use RefreshDatabase;
 
     private User $usuario;
+
     private Sede $sede;
 
     protected function setUp(): void
@@ -106,9 +107,9 @@ class DiaNoLaborableTest extends TestCase
     {
         $this->actingAs($this->usuario)
             ->postJson(route('dias-no-laborables.store'), [
-                'fecha'  => '2027-04-10',
+                'fecha' => '2027-04-10',
                 'nombre' => 'Aniversario del instituto',
-                'tipo'   => 'institucional',
+                'tipo' => 'institucional',
             ])
             ->assertCreated()
             ->assertJsonPath('data.todas_las_sedes', true)
@@ -123,9 +124,9 @@ class DiaNoLaborableTest extends TestCase
     {
         $this->actingAs($this->usuario)
             ->postJson(route('dias-no-laborables.store'), [
-                'fecha'   => '2027-04-10',
-                'nombre'  => 'Cierre por obras',
-                'tipo'    => 'otro',
+                'fecha' => '2027-04-10',
+                'nombre' => 'Cierre por obras',
+                'tipo' => 'otro',
                 'sede_id' => $this->sede->id,
             ])
             ->assertCreated()
@@ -188,9 +189,9 @@ class DiaNoLaborableTest extends TestCase
         $response = $this->actingAs($this->usuario)
             ->postJson(route('dias-no-laborables.rango'), [
                 'fecha_inicio' => '2027-12-20',
-                'fecha_fin'    => '2027-12-31',
-                'nombre'       => 'Vacaciones colectivas',
-                'tipo'         => 'vacaciones',
+                'fecha_fin' => '2027-12-31',
+                'nombre' => 'Vacaciones colectivas',
+                'tipo' => 'vacaciones',
             ])
             ->assertCreated();
 
@@ -390,7 +391,7 @@ class DiaNoLaborableTest extends TestCase
     public function usuario_sin_permisos_recibe_403(): void
     {
         $sinPermiso = User::factory()->create();
-        $dia        = DiaNoLaborable::factory()->create();
+        $dia = DiaNoLaborable::factory()->create();
 
         $this->actingAs($sinPermiso)->getJson(route('dias-no-laborables.index'))->assertForbidden();
         $this->actingAs($sinPermiso)->getJson(route('dias-no-laborables.calendario', ['anio' => 2027]))->assertForbidden();

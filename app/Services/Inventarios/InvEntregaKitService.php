@@ -34,12 +34,10 @@ class InvEntregaKitService
      * Se usa en el despacho automático al quedar el pedido pagado: entrega todo
      * lo que el stock permita y deja pendiente lo demás.
      *
-     * @param InvPedidoItem $item                    Ítem del pedido (tipo=kit)
-     * @param int           $cajeroId
-     * @param array         $variantesSeleccionadas  [{kit_componente_id, producto_entregado_id}]
-     *                                               Solo para componentes de tipo=grupo.
-     * @param bool          $forzarParcial           Ignora la marca entrega_completa del ítem
-     * @return InvEntregaKit
+     * @param  InvPedidoItem  $item  Ítem del pedido (tipo=kit)
+     * @param  array  $variantesSeleccionadas  [{kit_componente_id, producto_entregado_id}]
+     *                                         Solo para componentes de tipo=grupo.
+     * @param  bool  $forzarParcial  Ignora la marca entrega_completa del ítem
      */
     public static function iniciarEntrega(
         InvPedidoItem $item,
@@ -53,7 +51,7 @@ class InvEntregaKitService
             return $entregaKit;
         }
 
-        $variantes   = collect($variantesSeleccionadas)->keyBy('kit_componente_id');
+        $variantes = collect($variantesSeleccionadas)->keyBy('kit_componente_id');
         $componentes = InvKitExplosionService::explotar($item->producto_id, $item->cantidad);
 
         // El comprador pidió el kit completo: si falta stock de algún componente,
@@ -83,11 +81,8 @@ class InvEntregaKitService
      * líneas listadas, en la cantidad pedida. Permite despachar un kit por partes
      * a medida que el estudiante retira o que llega el stock faltante.
      *
-     * @param InvEntregaKit $entregaKit
-     * @param int           $cajeroId
-     * @param array         $seleccion      [{kit_componente_id, producto_entregado_id?, cantidad?}]
-     * @param bool          $forzarParcial  Ignora la marca entrega_completa del ítem
-     * @return InvEntregaKit
+     * @param  array  $seleccion  [{kit_componente_id, producto_entregado_id?, cantidad?}]
+     * @param  bool  $forzarParcial  Ignora la marca entrega_completa del ítem
      */
     public static function entregarComponentes(
         InvEntregaKit $entregaKit,
@@ -138,11 +133,6 @@ class InvEntregaKitService
      * Se llama al quedar pagado el pedido para TODOS los ítems de tipo kit, incluso
      * los excluidos del despacho inmediato, para que la pantalla de Entregas
      * Pendientes siempre disponga del id de la entrega y de sus componentes.
-     *
-     * @param InvPedidoItem $item
-     * @param int           $cajeroId
-     * @param array         $variantesSeleccionadas
-     * @return InvEntregaKit
      */
     public static function prepararPendiente(
         InvPedidoItem $item,
@@ -169,10 +159,6 @@ class InvEntregaKitService
 
     /**
      * Obtiene la cabecera de entrega del kit o la crea si es el primer despacho.
-     *
-     * @param InvPedidoItem $item
-     * @param int           $cajeroId
-     * @return InvEntregaKit
      */
     private static function obtenerOCrearEntrega(InvPedidoItem $item, int $cajeroId): InvEntregaKit
     {
@@ -180,9 +166,9 @@ class InvEntregaKitService
             ['pedido_item_id' => $item->id],
             [
                 'kit_producto_id' => $item->producto_id,
-                'cantidad_kits'   => $item->cantidad,
-                'status'          => InvEntregaKit::STATUS_PENDIENTE,
-                'user_id'         => $cajeroId,
+                'cantidad_kits' => $item->cantidad,
+                'status' => InvEntregaKit::STATUS_PENDIENTE,
+                'user_id' => $cajeroId,
             ]
         );
     }
@@ -194,12 +180,8 @@ class InvEntregaKitService
      * componentes pendientes deben tener stock suficiente y variante resuelta. Sin
      * esa marca el despacho siempre procede y entrega lo que haya.
      *
-     * @param InvPedidoItem                  $item
-     * @param InvEntregaKit                  $entregaKit
-     * @param array                          $componentes    Componentes explotados del kit
-     * @param \Illuminate\Support\Collection $variantes      Variantes elegidas por kit_componente_id
-     * @param bool                           $forzarParcial
-     * @return bool
+     * @param  array  $componentes  Componentes explotados del kit
+     * @param  \Illuminate\Support\Collection  $variantes  Variantes elegidas por kit_componente_id
      */
     private static function puedeDespachar(
         InvPedidoItem $item,
@@ -219,7 +201,7 @@ class InvEntregaKitService
             ->keyBy('kit_componente_id');
 
         foreach ($componentes as $comp) {
-            $linea     = $lineas->get($comp['kit_componente_id']);
+            $linea = $lineas->get($comp['kit_componente_id']);
             $entregado = $linea->cantidad_entregada ?? 0;
             $pendiente = $comp['cantidad'] - $entregado;
 
@@ -228,7 +210,7 @@ class InvEntregaKitService
             }
 
             if ($comp['componente_tipo'] === 'grupo') {
-                $seleccion        = $variantes->get($comp['kit_componente_id']);
+                $seleccion = $variantes->get($comp['kit_componente_id']);
                 $productoEntregId = $seleccion['producto_entregado_id'] ?? $linea?->producto_entregado_id;
             } else {
                 $productoEntregId = $comp['componente_id'];
@@ -257,11 +239,7 @@ class InvEntregaKitService
      * Se usa cuando un kit de entrega completa todavía no puede despacharse: el
      * pedido debe reflejar qué falta y disparar la necesidad de compra igual.
      *
-     * @param InvEntregaKit                  $entregaKit
-     * @param InvPedidoItem                  $item
-     * @param array                          $componentes
-     * @param \Illuminate\Support\Collection $variantes
-     * @return void
+     * @param  \Illuminate\Support\Collection  $variantes
      */
     private static function registrarPendientes(
         InvEntregaKit $entregaKit,
@@ -274,14 +252,14 @@ class InvEntregaKitService
         foreach ($componentes as $comp) {
             $linea = InvEntregaKitComponente::firstOrCreate(
                 [
-                    'entrega_kit_id'    => $entregaKit->id,
+                    'entrega_kit_id' => $entregaKit->id,
                     'kit_componente_id' => $comp['kit_componente_id'],
                 ],
                 [
                     'producto_entregado_id' => null,
-                    'cantidad_solicitada'   => $comp['cantidad'],
-                    'cantidad_entregada'    => 0,
-                    'status'                => InvEntregaKitComponente::STATUS_PENDIENTE,
+                    'cantidad_solicitada' => $comp['cantidad'],
+                    'cantidad_entregada' => 0,
+                    'status' => InvEntregaKitComponente::STATUS_PENDIENTE,
                 ]
             );
 
@@ -290,7 +268,7 @@ class InvEntregaKitService
             }
 
             if ($comp['componente_tipo'] === 'grupo') {
-                $seleccion        = $variantes->get($comp['kit_componente_id']);
+                $seleccion = $variantes->get($comp['kit_componente_id']);
                 $productoEntregId = $seleccion['producto_entregado_id'] ?? $linea->producto_entregado_id;
             } else {
                 $productoEntregId = $comp['componente_id'];
@@ -321,14 +299,10 @@ class InvEntregaKitService
      * El documento de salida se crea de forma perezosa y se comparte entre todos
      * los componentes del mismo despacho, por lo que se recibe por referencia.
      *
-     * @param InvEntregaKit                 $entregaKit
-     * @param InvPedidoItem                 $item
-     * @param array                         $comp       Componente explotado
-     * @param \Illuminate\Support\Collection $variantes  Variantes elegidas, indexadas por kit_componente_id
-     * @param int                           $cajeroId
-     * @param int|null                      $cantidad   Cantidad a entregar ahora; null entrega todo lo posible
-     * @param InvDocumentoMovimiento|null   $documento  Documento de salida compartido
-     * @return void
+     * @param  array  $comp  Componente explotado
+     * @param  \Illuminate\Support\Collection  $variantes  Variantes elegidas, indexadas por kit_componente_id
+     * @param  int|null  $cantidad  Cantidad a entregar ahora; null entrega todo lo posible
+     * @param  InvDocumentoMovimiento|null  $documento  Documento de salida compartido
      */
     private static function procesarComponente(
         InvEntregaKit $entregaKit,
@@ -339,20 +313,20 @@ class InvEntregaKitService
         ?int $cantidad,
         ?InvDocumentoMovimiento &$documento
     ): void {
-        $pedido       = $item->pedido;
-        $almacenId    = $pedido->almacen_id;
+        $pedido = $item->pedido;
+        $almacenId = $pedido->almacen_id;
         $estudianteId = $pedido->estudiante_id;
 
         $linea = InvEntregaKitComponente::firstOrCreate(
             [
-                'entrega_kit_id'    => $entregaKit->id,
+                'entrega_kit_id' => $entregaKit->id,
                 'kit_componente_id' => $comp['kit_componente_id'],
             ],
             [
                 'producto_entregado_id' => null,
-                'cantidad_solicitada'   => $comp['cantidad'],
-                'cantidad_entregada'    => 0,
-                'status'                => InvEntregaKitComponente::STATUS_PENDIENTE,
+                'cantidad_solicitada' => $comp['cantidad'],
+                'cantidad_entregada' => 0,
+                'status' => InvEntregaKitComponente::STATUS_PENDIENTE,
             ]
         );
 
@@ -363,7 +337,7 @@ class InvEntregaKitService
         // Producto concreto que cubre el componente: la variante elegida si es grupo,
         // el propio componente si es simple. Se conserva la variante ya registrada.
         if ($comp['componente_tipo'] === 'grupo') {
-            $seleccion        = $variantes->get($comp['kit_componente_id']);
+            $seleccion = $variantes->get($comp['kit_componente_id']);
             $productoEntregId = $seleccion['producto_entregado_id'] ?? $linea->producto_entregado_id;
         } else {
             $productoEntregId = $comp['componente_id'];
@@ -406,24 +380,24 @@ class InvEntregaKitService
             if (! $documento) {
                 $documento = InvDocumentoMovimiento::create([
                     'numero_documento' => InvDocumentoMovimiento::generarNumero('salida'),
-                    'tipo_documento'   => InvDocumentoMovimiento::TIPO_SALIDA,
-                    'almacen_id'       => $almacenId,
-                    'pedido_id'        => $pedido->id,
-                    'motivo'           => "Entrega kit pedido #{$pedido->id}",
-                    'status'           => InvDocumentoMovimiento::STATUS_CONFIRMADO,
-                    'user_id'          => $cajeroId,
+                    'tipo_documento' => InvDocumentoMovimiento::TIPO_SALIDA,
+                    'almacen_id' => $almacenId,
+                    'pedido_id' => $pedido->id,
+                    'motivo' => "Entrega kit pedido #{$pedido->id}",
+                    'status' => InvDocumentoMovimiento::STATUS_CONFIRMADO,
+                    'user_id' => $cajeroId,
                 ]);
             }
 
             InvMovimiento::create([
-                'documento_id'    => $documento->id,
-                'almacen_id'      => $almacenId,
-                'producto_id'     => $productoEntregId,
+                'documento_id' => $documento->id,
+                'almacen_id' => $almacenId,
+                'producto_id' => $productoEntregId,
                 'tipo_movimiento' => 'salida',
-                'cantidad'        => $aEntregar,
+                'cantidad' => $aEntregar,
                 'referencia_type' => InvEntregaKitComponente::class,
-                'referencia_id'   => $linea->id,
-                'user_id'         => $cajeroId,
+                'referencia_id' => $linea->id,
+                'user_id' => $cajeroId,
             ]);
 
             InvStockService::decrementar($almacenId, $productoEntregId, $aEntregar);
@@ -432,11 +406,11 @@ class InvEntregaKitService
 
             $linea->update([
                 'cantidad_entregada' => $totalEntregado,
-                'status'             => $totalEntregado >= $comp['cantidad']
+                'status' => $totalEntregado >= $comp['cantidad']
                     ? InvEntregaKitComponente::STATUS_ENTREGADO
                     : InvEntregaKitComponente::STATUS_PARCIAL,
-                'fecha_entrega'      => now(),
-                'user_id'            => $cajeroId,
+                'fecha_entrega' => now(),
+                'user_id' => $cajeroId,
             ]);
         }
 

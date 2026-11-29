@@ -37,14 +37,14 @@ class CarteraGeneradorService
      * Genera los cargos de cartera para una matrícula activa.
      * Debe llamarse dentro de la transacción del hook created de Matricula.
      *
-     * @param  Matricula $matricula  debe tener lpPrecioProducto y ciclo cargados
+     * @param  Matricula  $matricula  debe tener lpPrecioProducto y ciclo cargados
      */
     public function generarParaMatricula(Matricula $matricula): void
     {
-        $lp             = $matricula->lpPrecioProducto;
-        $numeroCuotas   = (int) ($lp->numero_cuotas ?? 0);
+        $lp = $matricula->lpPrecioProducto;
+        $numeroCuotas = (int) ($lp->numero_cuotas ?? 0);
         $fechaMatricula = Carbon::parse($matricula->fecha_matricula);
-        $sedeId         = $matricula->sede_id;
+        $sedeId = $matricula->sede_id;
 
         if (! $matricula->relationLoaded('ciclo')) {
             $matricula->load('ciclo');
@@ -71,7 +71,7 @@ class CarteraGeneradorService
                 // Si el ciclo ya inició (o no hay ciclo), la primera cuota vence hoy (fecha matrícula).
                 // Si el ciclo aún no ha comenzado, la primera cuota vence en la fecha de inicio del ciclo.
                 $cicloYaInicio = $fechaInicioCiclo === null || $fechaInicioCiclo->lte($fechaMatricula);
-                $fechaCuota1   = $cicloYaInicio ? $fechaMatricula : $base;
+                $fechaCuota1 = $cicloYaInicio ? $fechaMatricula : $base;
 
                 $this->crearCuota($matricula, $sedeId, 1, $lp->valorDeCuota(1), $fechaCuota1);
 
@@ -95,16 +95,16 @@ class CarteraGeneradorService
         Carbon $fechaVencimiento
     ): Cartera {
         return Cartera::create([
-            'matricula_id'     => $matricula->id,
-            'sede_id'          => $sedeId,
-            'estudiante_id'    => $matricula->estudiante_id,
-            'numero_cuota'     => $numeroCuota,
-            'valor'            => $valor,
-            'saldo'            => $valor,
-            'abono'            => 0,
-            'descuento'        => 0,
+            'matricula_id' => $matricula->id,
+            'sede_id' => $sedeId,
+            'estudiante_id' => $matricula->estudiante_id,
+            'numero_cuota' => $numeroCuota,
+            'valor' => $valor,
+            'saldo' => $valor,
+            'abono' => 0,
+            'descuento' => 0,
             'fecha_vencimiento' => $fechaVencimiento->toDateString(),
-            'status'           => Cartera::getStatusKey('Activa'),
+            'status' => Cartera::getStatusKey('Activa'),
         ]);
     }
 }

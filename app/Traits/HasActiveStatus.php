@@ -28,7 +28,7 @@ trait HasActiveStatus
     /**
      * Obtiene el texto del estado basado en el número de estado.
      *
-     * @param int|null $status Número del estado
+     * @param  int|null  $status  Número del estado
      * @return string Descripción del estado
      */
     public static function getActiveStatusText(?int $status): string
@@ -51,7 +51,7 @@ trait HasActiveStatus
     /**
      * Scope para filtrar por estado activo.
      *
-     * @param \Illuminate\Database\Eloquent\Builder $query
+     * @param  \Illuminate\Database\Eloquent\Builder  $query
      * @return \Illuminate\Database\Eloquent\Builder
      */
     public function scopeActive($query)
@@ -62,12 +62,11 @@ trait HasActiveStatus
     /**
      * Scope para filtrar por estado inactivo.
      *
-     * @param \Illuminate\Database\Eloquent\Builder $query
+     * @param  \Illuminate\Database\Eloquent\Builder  $query
      * @return \Illuminate\Database\Eloquent\Builder
      */
     public function scopeInactive($query)
     {
         return $query->where('status', 0);
     }
-
 }

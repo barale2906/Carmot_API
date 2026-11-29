@@ -32,19 +32,18 @@ use Illuminate\Database\Eloquent\SoftDeletes;
  * @property \Carbon\Carbon $created_at Fecha de creación
  * @property \Carbon\Carbon $updated_at Fecha de última actualización
  * @property \Carbon\Carbon|null $deleted_at Fecha de eliminación lógica
- *
  * @property-read \App\Models\Configuracion\Sede|null $sede Sede a la que aplica
  */
 class DiaNoLaborable extends Model
 {
-    use HasFactory, SoftDeletes, HasActiveStatus, HasDiaNoLaborableFilterScopes, HasSortingScopes, HasRelationScopes;
+    use HasActiveStatus, HasDiaNoLaborableFilterScopes, HasFactory, HasRelationScopes, HasSortingScopes, SoftDeletes;
 
     /** Tipos de día no laborable admitidos. */
     public const TIPOS = [
-        'festivo'       => 'Festivo',
-        'vacaciones'    => 'Vacaciones',
+        'festivo' => 'Festivo',
+        'vacaciones' => 'Vacaciones',
         'institucional' => 'Institucional',
-        'otro'          => 'Otro',
+        'otro' => 'Otro',
     ];
 
     protected $table = 'dias_no_laborables';
@@ -52,15 +51,13 @@ class DiaNoLaborable extends Model
     protected $guarded = ['id', 'created_at', 'updated_at', 'deleted_at'];
 
     protected $casts = [
-        'fecha'   => 'date',
+        'fecha' => 'date',
         'sede_id' => 'integer',
-        'status'  => 'integer',
+        'status' => 'integer',
     ];
 
     /**
      * Relación con Sede (muchos a uno). NULL significa "todas las sedes".
-     *
-     * @return BelongsTo
      */
     public function sede(): BelongsTo
     {
@@ -72,10 +69,9 @@ class DiaNoLaborable extends Model
      * Reglas: no repetir la fecha para la misma sede (o para "todas"), y no
      * registrar un día de sede cuando ya existe como día general.
      *
-     * @param string   $fecha      Y-m-d
-     * @param int|null $sedeId     NULL = todas las sedes
-     * @param int|null $ignorarId  Registro a excluir (actualización)
-     * @return string|null
+     * @param  string  $fecha  Y-m-d
+     * @param  int|null  $sedeId  NULL = todas las sedes
+     * @param  int|null  $ignorarId  Registro a excluir (actualización)
      */
     public static function motivoDuplicado(string $fecha, ?int $sedeId, ?int $ignorarId = null): ?string
     {
@@ -97,8 +93,6 @@ class DiaNoLaborable extends Model
 
     /**
      * Obtiene los campos permitidos para ordenamiento.
-     *
-     * @return array
      */
     protected function getAllowedSortFields(): array
     {
@@ -107,8 +101,6 @@ class DiaNoLaborable extends Model
 
     /**
      * Obtiene las relaciones permitidas para este modelo.
-     *
-     * @return array
      */
     protected function getAllowedRelations(): array
     {
@@ -117,8 +109,6 @@ class DiaNoLaborable extends Model
 
     /**
      * Obtiene las relaciones por defecto a cargar.
-     *
-     * @return array
      */
     protected function getDefaultRelations(): array
     {
@@ -127,8 +117,6 @@ class DiaNoLaborable extends Model
 
     /**
      * Obtiene las relaciones que pueden ser contadas.
-     *
-     * @return array
      */
     protected function getCountableRelations(): array
     {

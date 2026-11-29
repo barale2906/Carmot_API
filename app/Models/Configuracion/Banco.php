@@ -22,12 +22,11 @@ use Illuminate\Database\Eloquent\SoftDeletes;
  * @property \Carbon\Carbon $created_at
  * @property \Carbon\Carbon $updated_at
  * @property \Carbon\Carbon|null $deleted_at
- *
  * @property-read \Illuminate\Database\Eloquent\Collection|\App\Models\Financiero\ReciboPago\ReciboPagoMedioPago[] $mediosPago
  */
 class Banco extends Model
 {
-    use HasFactory, SoftDeletes, HasActiveStatus, HasBancoFilterScopes, HasSortingScopes;
+    use HasActiveStatus, HasBancoFilterScopes, HasFactory, HasSortingScopes, SoftDeletes;
 
     protected $table = 'bancos';
 
@@ -39,8 +38,6 @@ class Banco extends Model
 
     /**
      * Medios de pago por transferencia que referencian este banco.
-     *
-     * @return HasMany
      */
     public function mediosPago(): HasMany
     {

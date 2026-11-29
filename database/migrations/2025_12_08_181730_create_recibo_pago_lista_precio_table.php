@@ -11,8 +11,6 @@ return new class extends Migration
      *
      * Crea la tabla pivot recibo_pago_lista_precio que relaciona
      * los recibos de pago con las listas de precios utilizadas.
-     *
-     * @return void
      */
     public function up(): void
     {
@@ -34,12 +32,9 @@ return new class extends Migration
      * Revierte las migraciones.
      *
      * Elimina la tabla recibo_pago_lista_precio si existe.
-     *
-     * @return void
      */
     public function down(): void
     {
         Schema::dropIfExists('recibo_pago_lista_precio');
     }
 };
-

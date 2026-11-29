@@ -29,7 +29,7 @@ class TestGrupoHorariosSeeder extends Seeder
 
         $this->command->info("Grupo creado: {$grupo->nombre}");
         $this->command->info("Horarios asignados: {$grupo->horarios()->count()}");
-        
+
         // Mostrar detalles de los horarios
         foreach ($grupo->horarios as $horario) {
             $this->command->info("- {$horario->dia} {$horario->hora->format('H:i')} ({$horario->duracion_horas}h) - Área: {$horario->area->nombre}");

@@ -18,27 +18,27 @@ use Illuminate\Database\Eloquent\SoftDeletes;
  * Una sede puede tener múltiples almacenes; cada cajero puede tener
  * acceso a uno o varios almacenes de su sede.
  *
- * @property int         $id
- * @property string      $nombre
+ * @property int $id
+ * @property string $nombre
  * @property string|null $descripcion
- * @property int         $sede_id
- * @property int         $status
+ * @property int $sede_id
+ * @property int $status
  */
 class InvAlmacen extends Model
 {
-    use HasFactory;
-    use SoftDeletes;
     use HasActiveStatus;
+    use HasFactory;
     use HasInvFilterScopes;
     use HasSortingScopes;
+    use SoftDeletes;
 
     protected $table = 'inv_almacenes';
 
     protected $guarded = ['id'];
 
     protected $casts = [
-        'sede_id'    => 'integer',
-        'status'     => 'integer',
+        'sede_id' => 'integer',
+        'status' => 'integer',
         'created_at' => 'datetime',
         'updated_at' => 'datetime',
         'deleted_at' => 'datetime',
@@ -46,8 +46,6 @@ class InvAlmacen extends Model
 
     /**
      * Sede propietaria del almacén.
-     *
-     * @return BelongsTo
      */
     public function sede(): BelongsTo
     {
@@ -56,8 +54,6 @@ class InvAlmacen extends Model
 
     /**
      * Usuarios (cajeros) con acceso a este almacén.
-     *
-     * @return BelongsToMany
      */
     public function usuarios(): BelongsToMany
     {

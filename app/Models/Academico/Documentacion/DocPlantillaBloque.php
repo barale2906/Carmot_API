@@ -13,18 +13,15 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
  * qué columnas imprime, en qué orden, con qué títulos y si lleva fila de resumen.
  * La consulta del bloque vive en su clase; aquí solo está su presentación.
  *
- * @property int         $id
- * @property int         $plantilla_id
- * @property string      $bloque_key
- * @property array       $columnas
- * @property array|null  $titulos
- * @property bool        $mostrar_resumen
+ * @property int $id
+ * @property int $plantilla_id
+ * @property string $bloque_key
+ * @property array $columnas
+ * @property array|null $titulos
+ * @property bool $mostrar_resumen
  * @property \Carbon\Carbon|null $created_at
  * @property \Carbon\Carbon|null $updated_at
- *
  * @property-read DocPlantilla $plantilla
- *
- * @package App\Models\Academico\Documentacion
  */
 class DocPlantillaBloque extends Model
 {
@@ -35,18 +32,16 @@ class DocPlantillaBloque extends Model
     protected $guarded = ['id'];
 
     protected $casts = [
-        'plantilla_id'    => 'integer',
-        'columnas'        => 'array',
-        'titulos'         => 'array',
+        'plantilla_id' => 'integer',
+        'columnas' => 'array',
+        'titulos' => 'array',
         'mostrar_resumen' => 'boolean',
-        'created_at'      => 'datetime',
-        'updated_at'      => 'datetime',
+        'created_at' => 'datetime',
+        'updated_at' => 'datetime',
     ];
 
     /**
      * Versión de plantilla a la que pertenece la configuración.
-     *
-     * @return BelongsTo
      */
     public function plantilla(): BelongsTo
     {

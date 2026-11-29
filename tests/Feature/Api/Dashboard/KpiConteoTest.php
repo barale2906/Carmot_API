@@ -113,7 +113,7 @@ class KpiConteoTest extends TestCase
         $this->getJson("/api/dashboard/kpis/{$kpi->id}/compute")
             ->assertOk()->assertJsonPath('data.numerator', 120000);
 
-        $this->getJson("/api/dashboard/kpis/{$kpi->id}/compute?filters[status]=" . ReciboPago::STATUS_ANULADO)
+        $this->getJson("/api/dashboard/kpis/{$kpi->id}/compute?filters[status]=".ReciboPago::STATUS_ANULADO)
             ->assertOk()->assertJsonPath('data.numerator', 50000);
     }
 }

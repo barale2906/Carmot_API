@@ -15,8 +15,6 @@ return new class extends Migration
      * con fecha_inicio/fecha_fin: al activar una versión nueva se cierra la
      * anterior, de modo que las ventanas no se solapan y siempre se puede
      * resolver qué contenido aplicaba en una fecha determinada.
-     *
-     * @return void
      */
     public function up(): void
     {
@@ -60,8 +58,6 @@ return new class extends Migration
      * Revierte las migraciones.
      *
      * Elimina la tabla doc_plantillas si existe.
-     *
-     * @return void
      */
     public function down(): void
     {

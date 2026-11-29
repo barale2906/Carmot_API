@@ -20,7 +20,7 @@ use Spatie\Translatable\HasTranslations;
 class Referido extends Model
 {
     use HasFactory, HasTranslations, SoftDeletes;
-    use HasFilterScopes, HasSortingScopes, HasRelationScopes, HasStatus;
+    use HasFilterScopes, HasRelationScopes, HasSortingScopes, HasStatus;
 
     /** Estado que solo asigna la conversión del lead en matrícula ({@see marcarMatriculado}). */
     public const ESTADO_MATRICULADO = 3;
@@ -51,22 +51,20 @@ class Referido extends Model
         return $this->hasMany(Agenda::class);
     }
 
-    //Aspirantes a cada curso
-    public function curso() : BelongsTo
+    // Aspirantes a cada curso
+    public function curso(): BelongsTo
     {
         return $this->BelongsTo(Curso::class);
     }
 
-    //Gestores que registran los referidos
-    public function gestor() : BelongsTo
+    // Gestores que registran los referidos
+    public function gestor(): BelongsTo
     {
         return $this->BelongsTo(User::class);
     }
 
     /**
      * Matrículas generadas a partir de este lead.
-     *
-     * @return HasMany
      */
     public function matriculas(): HasMany
     {
@@ -77,23 +75,20 @@ class Referido extends Model
      * Busca por nombre o celular: el asesor suele identificar al lead por su número.
      * Sobrescribe el scope genérico de HasFilterScopes, que solo busca por nombre.
      *
-     * @param \Illuminate\Database\Eloquent\Builder $query
-     * @param string $search
+     * @param  \Illuminate\Database\Eloquent\Builder  $query
+     * @param  string  $search
      * @return \Illuminate\Database\Eloquent\Builder
      */
     public function scopeSearch($query, $search)
     {
         return $query->where(function ($q) use ($search) {
-            $q->where('nombre', 'like', '%' . $search . '%')
-                ->orWhere('celular', 'like', '%' . $search . '%');
+            $q->where('nombre', 'like', '%'.$search.'%')
+                ->orWhere('celular', 'like', '%'.$search.'%');
         });
     }
 
     /**
      * Marca el lead como matriculado y deja constancia en su bitácora de seguimiento.
-     *
-     * @param Matricula $matricula
-     * @return void
      */
     public function marcarMatriculado(Matricula $matricula): void
     {
@@ -101,7 +96,7 @@ class Referido extends Model
 
         $this->seguimientos()->create([
             'seguidor_id' => $matricula->matriculado_por_id,
-            'fecha'       => now()->toDateString(),
+            'fecha' => now()->toDateString(),
             'seguimiento' => "MATRÍCULA: Convertido en la matrícula #{$matricula->id}.",
         ]);
     }
@@ -111,12 +106,11 @@ class Referido extends Model
      * deja programada la próxima acción, todo en la misma transacción: la gestión del asesor,
      * el estado resultante y lo que sigue van juntos.
      *
-     * @param int $seguidorId Usuario que hace el seguimiento
-     * @param string $fecha Fecha del seguimiento (Y-m-d)
-     * @param string $texto Detalle del seguimiento
-     * @param int|null $estado Nuevo estado del lead (uno de ESTADOS_ASIGNABLES); null lo deja igual
-     * @param array{tipo: string, fecha: string, hora: string, nota?: string|null}|null $proximaAccion
-     * @return Seguimiento
+     * @param  int  $seguidorId  Usuario que hace el seguimiento
+     * @param  string  $fecha  Fecha del seguimiento (Y-m-d)
+     * @param  string  $texto  Detalle del seguimiento
+     * @param  int|null  $estado  Nuevo estado del lead (uno de ESTADOS_ASIGNABLES); null lo deja igual
+     * @param  array{tipo: string, fecha: string, hora: string, nota?: string|null}|null  $proximaAccion
      */
     public function registrarSeguimiento(int $seguidorId, string $fecha, string $texto, ?int $estado = null, ?array $proximaAccion = null): Seguimiento
     {
@@ -127,7 +121,7 @@ class Referido extends Model
 
             $seguimiento = $this->seguimientos()->create([
                 'seguidor_id' => $seguidorId,
-                'fecha'       => $fecha,
+                'fecha' => $fecha,
                 'seguimiento' => $texto,
             ]);
 
@@ -143,28 +137,25 @@ class Referido extends Model
      * Programa en la agenda la próxima acción con el lead (llamada, visita, mensaje...).
      * La agenda deja su propia entrada en la bitácora ({@see Agenda::crearSeguimientoAutomatico}).
      *
-     * @param int $agendadorId Usuario que programa la acción
-     * @param array{tipo: string, fecha: string, hora: string, nota?: string|null} $accion
-     * @return Agenda
+     * @param  int  $agendadorId  Usuario que programa la acción
+     * @param  array{tipo: string, fecha: string, hora: string, nota?: string|null}  $accion
      */
     public function programarAccion(int $agendadorId, array $accion): Agenda
     {
         return $this->agendamientos()->create([
             'agendador_id' => $agendadorId,
-            'tipo'         => $accion['tipo'],
-            'fecha'        => $accion['fecha'],
-            'hora'         => $accion['hora'],
-            'jornada'      => Agenda::jornadaDeHora($accion['hora']),
-            'nota'         => $accion['nota'] ?? null,
+            'tipo' => $accion['tipo'],
+            'fecha' => $accion['fecha'],
+            'hora' => $accion['hora'],
+            'jornada' => Agenda::jornadaDeHora($accion['hora']),
+            'nota' => $accion['nota'] ?? null,
         ]);
     }
 
     /**
      * Leads con al menos un seguimiento en el rango de fechas indicado (extremos opcionales).
      *
-     * @param \Illuminate\Database\Eloquent\Builder $query
-     * @param string|null $desde
-     * @param string|null $hasta
+     * @param  \Illuminate\Database\Eloquent\Builder  $query
      * @return \Illuminate\Database\Eloquent\Builder
      */
     public function scopeConSeguimientoEntre($query, ?string $desde, ?string $hasta)
@@ -179,7 +170,7 @@ class Referido extends Model
      * Ordena los leads por la fecha de su seguimiento más reciente y, en la misma fecha, por
      * nombre; los que no tienen seguimientos van al final.
      *
-     * @param \Illuminate\Database\Eloquent\Builder $query
+     * @param  \Illuminate\Database\Eloquent\Builder  $query
      * @return \Illuminate\Database\Eloquent\Builder
      */
     public function scopeOrdenadoPorUltimoSeguimiento($query)
@@ -193,10 +184,6 @@ class Referido extends Model
     /**
      * Deja en la bitácora el cambio de asesor: el lead lo gestiona el asesor asignado hasta
      * matricularlo o hasta que lo reasignen (N07).
-     *
-     * @param int|null $gestorAnteriorId
-     * @param int $reasignadoPorId
-     * @return void
      */
     public function registrarReasignacion(?int $gestorAnteriorId, int $reasignadoPorId): void
     {
@@ -204,15 +191,13 @@ class Referido extends Model
 
         $this->seguimientos()->create([
             'seguidor_id' => $reasignadoPorId,
-            'fecha'       => now()->toDateString(),
-            'seguimiento' => 'REASIGNACIÓN: de ' . ($anterior ?? 'sin asesor') . " a {$this->gestor->name}.",
+            'fecha' => now()->toDateString(),
+            'seguimiento' => 'REASIGNACIÓN: de '.($anterior ?? 'sin asesor')." a {$this->gestor->name}.",
         ]);
     }
 
     /**
      * Determina si el referido está matriculado.
-     *
-     * @return bool
      */
     public function isMatriculado(): bool
     {
@@ -221,8 +206,6 @@ class Referido extends Model
 
     /**
      * Determina si el referido puede ser eliminado.
-     *
-     * @return bool
      */
     public function canBeDeleted(): bool
     {
@@ -231,8 +214,6 @@ class Referido extends Model
 
     /**
      * Obtiene los días transcurridos desde la creación.
-     *
-     * @return int
      */
     public function getDaysSinceCreated(): int
     {
@@ -241,8 +222,6 @@ class Referido extends Model
 
     /**
      * Obtiene el siguiente estado sugerido basado en el estado actual.
-     *
-     * @return int|null
      */
     public function getNextSuggestedStatus(): ?int
     {
@@ -256,20 +235,17 @@ class Referido extends Model
 
     /**
      * Obtiene el texto del siguiente estado sugerido.
-     *
-     * @return string|null
      */
     public function getNextSuggestedStatusText(): ?string
     {
         $nextStatus = $this->getNextSuggestedStatus();
+
         return $nextStatus ? self::getStatusText($nextStatus) : null;
     }
 
     /**
      * Obtiene las relaciones permitidas para este modelo.
      * Sobrescribe el método del trait HasRelationScopes.
-     *
-     * @return array
      */
     protected function getAllowedRelations(): array
     {
@@ -277,15 +253,13 @@ class Referido extends Model
             'curso',
             'gestor',
             'seguimientos',
-            'agendamientos'
+            'agendamientos',
         ];
     }
 
     /**
      * Obtiene las relaciones por defecto a cargar.
      * Sobrescribe el método del trait HasRelationScopes.
-     *
-     * @return array
      */
     protected function getDefaultRelations(): array
     {
@@ -295,12 +269,9 @@ class Referido extends Model
     /**
      * Obtiene las relaciones que pueden ser contadas.
      * Sobrescribe el método del trait HasRelationScopes.
-     *
-     * @return array
      */
     protected function getCountableRelations(): array
     {
         return ['seguimientos', 'agendamientos'];
     }
-
 }

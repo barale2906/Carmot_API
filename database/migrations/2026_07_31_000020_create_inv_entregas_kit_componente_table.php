@@ -11,8 +11,6 @@ return new class extends Migration
      *
      * Una fila por componente × entrega de kit.
      * Si el componente es tipo=grupo, el cajero elige la variante (producto_entregado_id).
-     *
-     * @return void
      */
     public function up(): void
     {
@@ -51,9 +49,6 @@ return new class extends Migration
         });
     }
 
-    /**
-     * @return void
-     */
     public function down(): void
     {
         Schema::dropIfExists('inv_entregas_kit_componente');

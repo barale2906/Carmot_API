@@ -11,8 +11,6 @@ return new class extends Migration
      *
      * Agrega los campos codigo_academico y codigo_inventario a la tabla sedes
      * para permitir la generación de números de recibo con prefijos por sede y origen.
-     *
-     * @return void
      */
     public function up(): void
     {
@@ -29,8 +27,6 @@ return new class extends Migration
      * Revierte las migraciones.
      *
      * Elimina los campos codigo_academico y codigo_inventario de la tabla sedes.
-     *
-     * @return void
      */
     public function down(): void
     {
@@ -41,4 +37,3 @@ return new class extends Migration
         });
     }
 };
-

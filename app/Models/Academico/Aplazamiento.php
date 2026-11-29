@@ -18,23 +18,22 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
  * Registra cada aplazamiento aplicado a un ciclo académico.
  * Ciclo de vida: Pendiente → Confirmado | Ampliado | Revertido | Interrumpido
  *
- * @property int              $id
- * @property int              $ciclo_id
- * @property int              $tipo_aplazamiento_id
- * @property int              $user_id
- * @property int|null         $aplazamiento_padre_id
- * @property \Carbon\Carbon   $fecha_aplazamiento
- * @property \Carbon\Carbon   $fecha_inicio_original
- * @property \Carbon\Carbon   $fecha_reinicio_probable
- * @property int              $dias_aplazamiento
+ * @property int $id
+ * @property int $ciclo_id
+ * @property int $tipo_aplazamiento_id
+ * @property int $user_id
+ * @property int|null $aplazamiento_padre_id
+ * @property \Carbon\Carbon $fecha_aplazamiento
+ * @property \Carbon\Carbon $fecha_inicio_original
+ * @property \Carbon\Carbon $fecha_reinicio_probable
+ * @property int $dias_aplazamiento
  * @property \Carbon\Carbon|null $fecha_reinicio_real
- * @property int|null         $dias_reales
- * @property bool             $mover_cartera
- * @property int              $clases_movidas
- * @property int              $carteras_movidas
- * @property string|null      $observaciones
- * @property int              $estado
- *
+ * @property int|null $dias_reales
+ * @property bool $mover_cartera
+ * @property int $clases_movidas
+ * @property int $carteras_movidas
+ * @property string|null $observaciones
+ * @property int $estado
  * @property-read Ciclo            $ciclo
  * @property-read TipoAplazamiento $tipoAplazamiento
  * @property-read User             $user
@@ -43,21 +42,21 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
  */
 class Aplazamiento extends Model
 {
-    use HasFactory, HasGenericScopes, HasFilterScopes, HasSortingScopes, HasAplazamientoEstado;
+    use HasAplazamientoEstado, HasFactory, HasFilterScopes, HasGenericScopes, HasSortingScopes;
 
     protected $guarded = ['id', 'created_at', 'updated_at'];
 
     protected $casts = [
-        'fecha_aplazamiento'      => 'date',
-        'fecha_inicio_original'   => 'date',
-        'fecha_reinicio_probable'  => 'date',
-        'fecha_reinicio_real'     => 'date',
-        'dias_aplazamiento'       => 'integer',
-        'dias_reales'             => 'integer',
-        'mover_cartera'           => 'boolean',
-        'clases_movidas'          => 'integer',
-        'carteras_movidas'        => 'integer',
-        'estado'                  => 'integer',
+        'fecha_aplazamiento' => 'date',
+        'fecha_inicio_original' => 'date',
+        'fecha_reinicio_probable' => 'date',
+        'fecha_reinicio_real' => 'date',
+        'dias_aplazamiento' => 'integer',
+        'dias_reales' => 'integer',
+        'mover_cartera' => 'boolean',
+        'clases_movidas' => 'integer',
+        'carteras_movidas' => 'integer',
+        'estado' => 'integer',
     ];
 
     /**
@@ -111,8 +110,6 @@ class Aplazamiento extends Model
     /**
      * Ampliación vigente de este aplazamiento: al ampliar, el original queda "Ampliado" y
      * la que se confirma, interrumpe o revierte es la última ampliación de la cadena (N25).
-     *
-     * @return Aplazamiento|null
      */
     public function ampliacionVigente(): ?Aplazamiento
     {

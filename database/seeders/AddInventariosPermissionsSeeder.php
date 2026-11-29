@@ -19,8 +19,8 @@ class AddInventariosPermissionsSeeder extends Seeder
         app()[\Spatie\Permission\PermissionRegistrar::class]->forgetCachedPermissions();
 
         $superusuario = Role::firstOrCreate(['name' => 'superusuario', 'guard_name' => 'web']);
-        $cajero       = Role::firstOrCreate(['name' => 'cajero',       'guard_name' => 'web']);
-        $coordinador  = Role::firstOrCreate(['name' => 'coordinador',  'guard_name' => 'web']);
+        $cajero = Role::firstOrCreate(['name' => 'cajero',       'guard_name' => 'web']);
+        $coordinador = Role::firstOrCreate(['name' => 'coordinador',  'guard_name' => 'web']);
 
         // ── Categorías ──────────────────────────────────────────────────────────
         Permission::firstOrCreate(['name' => 'inv_categorias'],

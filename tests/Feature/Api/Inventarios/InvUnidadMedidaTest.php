@@ -81,9 +81,9 @@ class InvUnidadMedidaTest extends TestCase
     {
         $this->actingAs($this->usuario)
             ->postJson(route('inv-unidades.store'), [
-                'nombre'      => 'Unidad',
+                'nombre' => 'Unidad',
                 'abreviatura' => 'UND',
-                'status'      => 1,
+                'status' => 1,
             ])
             ->assertCreated()
             ->assertJsonPath('data.nombre', 'Unidad')
@@ -193,7 +193,7 @@ class InvUnidadMedidaTest extends TestCase
     /** @test */
     public function trashed_retorna_solo_eliminadas(): void
     {
-        $activa    = InvUnidadMedida::factory()->create();
+        $activa = InvUnidadMedida::factory()->create();
         $eliminada = InvUnidadMedida::factory()->create();
         $eliminada->delete();
 

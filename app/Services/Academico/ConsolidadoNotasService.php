@@ -17,21 +17,17 @@ use Illuminate\Support\Collection;
  * Incluye matrículas cerradas (graduadas, reprobadas...) para consultar el histórico, pero
  * solo ofrece recuperar (`puede_recuperar`) a las vigentes. Los grupos cuyo módulo no tiene
  * esquema activo no producen filas: se informan aparte en `sin_esquema`.
- *
- * @package App\Services\Academico
  */
 class ConsolidadoNotasService
 {
-    public function __construct(private readonly SabanaNotasService $sabanaNotas)
-    {
-    }
+    public function __construct(private readonly SabanaNotasService $sabanaNotas) {}
 
     /**
      * Calcula el consolidado.
      *
-     * @param array<string, mixed> $filtros ciclo_id, grupo_id, profesor_id, estudiante_id, buscar,
-     *                                      estado (pendiente|aprobado|reprobado), por_recuperar
-     *                                      y sede_ids (sedes visibles; null = sin restricción).
+     * @param  array<string, mixed>  $filtros  ciclo_id, grupo_id, profesor_id, estudiante_id, buscar,
+     *                                         estado (pendiente|aprobado|reprobado), por_recuperar
+     *                                         y sede_ids (sedes visibles; null = sin restricción).
      * @return array{filas: Collection<int, array<string, mixed>>, sin_esquema: array<int, array<string, mixed>>}
      */
     public function consultar(array $filtros): array
@@ -46,7 +42,7 @@ class ConsolidadoNotasService
             ->orderBy('nombre')
             ->get();
 
-        $filas      = collect();
+        $filas = collect();
         $sinEsquema = [];
 
         foreach ($grupos as $grupo) {
@@ -58,11 +54,12 @@ class ConsolidadoNotasService
 
             $calculo = $this->sabanaNotas->resultadosGrupo($grupo, $matriculas->pluck('estudiante_id'));
 
-            if (!$calculo) {
+            if (! $calculo) {
                 $sinEsquema[] = [
-                    'grupo'  => ['id' => $grupo->id, 'nombre' => $grupo->nombre],
+                    'grupo' => ['id' => $grupo->id, 'nombre' => $grupo->nombre],
                     'modulo' => ['id' => $grupo->modulo->id, 'nombre' => $grupo->modulo->nombre],
                 ];
+
                 continue;
             }
 
@@ -74,20 +71,20 @@ class ConsolidadoNotasService
 
                 $filas->push([
                     'estudiante' => [
-                        'id'        => $matricula->estudiante->id,
-                        'name'      => $matricula->estudiante->name,
+                        'id' => $matricula->estudiante->id,
+                        'name' => $matricula->estudiante->name,
                         'documento' => $matricula->estudiante->documento,
                     ],
                     'ciclo' => [
-                        'id'             => $matricula->ciclo->id,
-                        'nombre'         => $matricula->ciclo->nombre,
+                        'id' => $matricula->ciclo->id,
+                        'nombre' => $matricula->ciclo->nombre,
                         'notas_cerradas' => $matricula->ciclo->notasCerradas(),
                     ],
-                    'grupo'    => ['id' => $grupo->id, 'nombre' => $grupo->nombre],
-                    'modulo'   => ['id' => $grupo->modulo->id, 'nombre' => $grupo->modulo->nombre],
+                    'grupo' => ['id' => $grupo->id, 'nombre' => $grupo->nombre],
+                    'modulo' => ['id' => $grupo->modulo->id, 'nombre' => $grupo->modulo->nombre],
                     'profesor' => $grupo->profesor ? ['id' => $grupo->profesor->id, 'name' => $grupo->profesor->name] : null,
                     'esquema_calificacion' => [
-                        'id'             => $calculo['esquema']->id,
+                        'id' => $calculo['esquema']->id,
                         'nombre_esquema' => $calculo['esquema']->nombre_esquema,
                     ],
                 ] + $resultado);
@@ -96,7 +93,7 @@ class ConsolidadoNotasService
 
         $filas = $filas
             ->when($filtros['estado'] ?? null, fn ($c, $estado) => $c->where('estado', $estado))
-            ->when($filtros['por_recuperar'] ?? false, fn ($c) => $c->filter(fn ($f) => $f['puede_recuperar'] && !$f['recuperacion']))
+            ->when($filtros['por_recuperar'] ?? false, fn ($c) => $c->filter(fn ($f) => $f['puede_recuperar'] && ! $f['recuperacion']))
             ->sortBy([['estudiante.name', 'asc'], ['modulo.nombre', 'asc']])
             ->values();
 
@@ -107,7 +104,7 @@ class ConsolidadoNotasService
      * Totales del consolidado: conteo por estado, recuperaciones pendientes y promedio
      * de las notas definitivas de los módulos completos.
      *
-     * @param Collection<int, array<string, mixed>> $filas
+     * @param  Collection<int, array<string, mixed>>  $filas
      * @return array<string, mixed>
      */
     public function resumen(Collection $filas): array
@@ -115,12 +112,12 @@ class ConsolidadoNotasService
         $definitivas = $filas->pluck('nota_definitiva')->filter(fn ($nota) => $nota !== null);
 
         return [
-            'total'         => $filas->count(),
-            'aprobados'     => $filas->where('estado', SabanaNotasService::ESTADO_APROBADO)->count(),
-            'reprobados'    => $filas->where('estado', SabanaNotasService::ESTADO_REPROBADO)->count(),
-            'pendientes'    => $filas->where('estado', SabanaNotasService::ESTADO_PENDIENTE)->count(),
-            'por_recuperar' => $filas->filter(fn ($f) => $f['puede_recuperar'] && !$f['recuperacion'])->count(),
-            'promedio'      => $definitivas->isNotEmpty() ? round($definitivas->avg(), 2) : null,
+            'total' => $filas->count(),
+            'aprobados' => $filas->where('estado', SabanaNotasService::ESTADO_APROBADO)->count(),
+            'reprobados' => $filas->where('estado', SabanaNotasService::ESTADO_REPROBADO)->count(),
+            'pendientes' => $filas->where('estado', SabanaNotasService::ESTADO_PENDIENTE)->count(),
+            'por_recuperar' => $filas->filter(fn ($f) => $f['puede_recuperar'] && ! $f['recuperacion'])->count(),
+            'promedio' => $definitivas->isNotEmpty() ? round($definitivas->avg(), 2) : null,
         ];
     }
 
@@ -129,8 +126,7 @@ class ConsolidadoNotasService
      * estudiante: si un grupo compartido aparece en dos ciclos del mismo estudiante, sus
      * notas son las mismas y basta una fila.
      *
-     * @param Grupo                $grupo
-     * @param array<string, mixed> $filtros
+     * @param  array<string, mixed>  $filtros
      * @return Collection<int, Matricula>
      */
     private function matriculasDelGrupo(Grupo $grupo, array $filtros): Collection

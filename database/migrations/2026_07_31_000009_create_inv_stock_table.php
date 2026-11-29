@@ -12,8 +12,6 @@ return new class extends Migration
      * cantidad_disponible = cantidad_total - cantidad_reservada.
      * La cantidad_reservada se incrementa en Sprint 3 cuando un pedido pagado
      * espera entrega, y se decrementa al despachar.
-     *
-     * @return void
      */
     public function up(): void
     {
@@ -49,9 +47,6 @@ return new class extends Migration
         });
     }
 
-    /**
-     * @return void
-     */
     public function down(): void
     {
         Schema::dropIfExists('inv_stock');

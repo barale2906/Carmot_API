@@ -37,7 +37,7 @@ trait HasProximaAccionValidation
     {
         return [
             'proxima_accion.prohibited' => 'No tiene permiso para programar acciones en la agenda.',
-            'proxima_accion.tipo.in' => 'El tipo de acción debe ser: ' . implode(', ', Agenda::TIPOS) . '.',
+            'proxima_accion.tipo.in' => 'El tipo de acción debe ser: '.implode(', ', Agenda::TIPOS).'.',
             'proxima_accion.fecha.after_or_equal' => 'La próxima acción no puede programarse en una fecha pasada.',
             'proxima_accion.hora.date_format' => 'La hora debe tener el formato HH:mm.',
         ];

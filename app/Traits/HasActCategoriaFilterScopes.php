@@ -9,7 +9,7 @@ trait HasActCategoriaFilterScopes
      */
     public function scopeSearch($query, string $search)
     {
-        return $query->where('nombre', 'like', '%' . $search . '%');
+        return $query->where('nombre', 'like', '%'.$search.'%');
     }
 
     /**

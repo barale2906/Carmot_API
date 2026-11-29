@@ -23,7 +23,6 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
  * @property string|null $descripcion Descripción del tipo de nota
  * @property \Carbon\Carbon $created_at Fecha de creación
  * @property \Carbon\Carbon $updated_at Fecha de última actualización
- *
  * @property-read \App\Models\Academico\EsquemaCalificacion $esquemaCalificacion Esquema al que pertenece
  * @property-read \Illuminate\Database\Eloquent\Collection|\App\Models\Academico\NotaEstudiante[] $notasEstudiantes Notas registradas de este tipo
  */
@@ -48,8 +47,6 @@ class TipoNotaEsquema extends Model
     /**
      * Relación con EsquemaCalificacion (muchos a uno).
      * Un tipo de nota pertenece a un esquema.
-     *
-     * @return BelongsTo
      */
     public function esquemaCalificacion(): BelongsTo
     {
@@ -59,8 +56,6 @@ class TipoNotaEsquema extends Model
     /**
      * Relación con NotaEstudiante (uno a muchos).
      * Un tipo de nota tiene múltiples notas de estudiantes.
-     *
-     * @return HasMany
      */
     public function notasEstudiantes(): HasMany
     {
@@ -70,8 +65,8 @@ class TipoNotaEsquema extends Model
     /**
      * Scope para filtrar por esquema.
      *
-     * @param \Illuminate\Database\Eloquent\Builder $query
-     * @param int $esquemaId
+     * @param  \Illuminate\Database\Eloquent\Builder  $query
+     * @param  int  $esquemaId
      * @return \Illuminate\Database\Eloquent\Builder
      */
     public function scopeByEsquema($query, $esquemaId)
@@ -82,7 +77,7 @@ class TipoNotaEsquema extends Model
     /**
      * Scope para ordenar por orden.
      *
-     * @param \Illuminate\Database\Eloquent\Builder $query
+     * @param  \Illuminate\Database\Eloquent\Builder  $query
      * @return \Illuminate\Database\Eloquent\Builder
      */
     public function scopeOrdered($query)
@@ -92,9 +87,6 @@ class TipoNotaEsquema extends Model
 
     /**
      * Verifica si una nota está dentro del rango permitido.
-     *
-     * @param float $nota
-     * @return bool
      */
     public function notaValida(float $nota): bool
     {

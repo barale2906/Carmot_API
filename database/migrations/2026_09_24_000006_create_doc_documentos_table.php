@@ -15,8 +15,6 @@ return new class extends Migration
      * es el HTML con las variables ya resueltas al momento de generar: queda
      * inmutable, de modo que el documento conserva su contenido exacto aunque
      * después cambien la plantilla o los datos de la entidad.
-     *
-     * @return void
      */
     public function up(): void
     {
@@ -71,8 +69,6 @@ return new class extends Migration
      * Revierte las migraciones.
      *
      * Elimina la tabla doc_documentos si existe.
-     *
-     * @return void
      */
     public function down(): void
     {

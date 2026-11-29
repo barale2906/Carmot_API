@@ -24,9 +24,13 @@ class GrupoHorarioCompartidoTest extends TestCase
     use RefreshDatabase;
 
     private User $usuario;
+
     private Sede $sede;
+
     private Modulo $modulo;
+
     private User $profesor;
+
     private Area $area;
 
     protected function setUp(): void
@@ -46,8 +50,8 @@ class GrupoHorarioCompartidoTest extends TestCase
             'aca_grupos', 'aca_grupoCrear', 'aca_grupoEditar', 'aca_grupoInactivar', 'co_horarios',
         ]);
 
-        $this->area   = Area::factory()->active()->create(['nombre' => 'Aula 101']);
-        $this->sede   = Sede::factory()->create();
+        $this->area = Area::factory()->active()->create(['nombre' => 'Aula 101']);
+        $this->sede = Sede::factory()->create();
         $this->sede->areas()->attach($this->area->id);
         $this->modulo = Modulo::factory()->withoutCursos()->create(['status' => 1]);
         $this->profesor = User::factory()->create();
@@ -137,14 +141,14 @@ class GrupoHorarioCompartidoTest extends TestCase
         // Crear el segundo grupo incluyendo los horarios en el cuerpo del POST /grupos
         $response = $this->actingAs($this->usuario)
             ->postJson(route('grupos.store'), [
-                'sede_id'    => $this->sede->id,
-                'modulo_id'  => $this->modulo->id,
+                'sede_id' => $this->sede->id,
+                'modulo_id' => $this->modulo->id,
                 'profesor_id' => $this->profesor->id,
-                'nombre'     => 'Grupo Nuevo',
-                'inscritos'  => 5,
-                'jornada'    => 1,
-                'status'     => 1,
-                'horarios'   => [
+                'nombre' => 'Grupo Nuevo',
+                'inscritos' => 5,
+                'jornada' => 1,
+                'status' => 1,
+                'horarios' => [
                     ['area_id' => $this->area->id, 'dia' => 'viernes', 'hora' => '14:00', 'duracion_horas' => 3],
                 ],
             ]);
@@ -166,16 +170,16 @@ class GrupoHorarioCompartidoTest extends TestCase
         // Horario compartido
         foreach ([$grupo1, $grupo2] as $grupo) {
             Horario::create([
-                'sede_id'       => $this->sede->id,
-                'area_id'       => $this->area->id,
-                'grupo_id'      => $grupo->id,
-                'grupo_nombre'  => $grupo->nombre,
-                'tipo'          => false,
-                'periodo'       => true,
-                'dia'           => 'miércoles',
-                'hora'          => '09:00',
+                'sede_id' => $this->sede->id,
+                'area_id' => $this->area->id,
+                'grupo_id' => $grupo->id,
+                'grupo_nombre' => $grupo->nombre,
+                'tipo' => false,
+                'periodo' => true,
+                'dia' => 'miércoles',
+                'hora' => '09:00',
                 'duracion_horas' => 2,
-                'status'        => 1,
+                'status' => 1,
             ]);
         }
 
@@ -252,16 +256,16 @@ class GrupoHorarioCompartidoTest extends TestCase
         foreach (['martes', 'jueves'] as $dia) {
             foreach (['06:00', '07:00', '08:00', '09:00'] as $hora) {
                 Horario::create([
-                    'sede_id'       => $this->sede->id,
-                    'area_id'       => $areaVieja->id,
-                    'grupo_id'      => $grupo->id,
-                    'grupo_nombre'  => $grupo->nombre,
-                    'tipo'          => false,
-                    'periodo'       => true,
-                    'dia'           => $dia,
-                    'hora'          => $hora,
+                    'sede_id' => $this->sede->id,
+                    'area_id' => $areaVieja->id,
+                    'grupo_id' => $grupo->id,
+                    'grupo_nombre' => $grupo->nombre,
+                    'tipo' => false,
+                    'periodo' => true,
+                    'dia' => $dia,
+                    'hora' => $hora,
                     'duracion_horas' => 1,
-                    'status'        => 1,
+                    'status' => 1,
                 ]);
             }
         }
@@ -297,7 +301,7 @@ class GrupoHorarioCompartidoTest extends TestCase
         $this->assertCount(12, $horariosGuardados);
 
         // Todos deben tener el área nueva
-        $this->assertTrue($horariosGuardados->every(fn($h) => $h->area_id === $areaNueva->id));
+        $this->assertTrue($horariosGuardados->every(fn ($h) => $h->area_id === $areaNueva->id));
 
         // Los tres días deben estar presentes
         $dias = $horariosGuardados->pluck('dia')->unique()->sort()->values()->all();
@@ -359,13 +363,13 @@ class GrupoHorarioCompartidoTest extends TestCase
     private function crearGrupo(string $nombre): Grupo
     {
         return Grupo::factory()->create([
-            'sede_id'    => $this->sede->id,
-            'modulo_id'  => $this->modulo->id,
+            'sede_id' => $this->sede->id,
+            'modulo_id' => $this->modulo->id,
             'profesor_id' => $this->profesor->id,
-            'nombre'     => $nombre,
-            'inscritos'  => 10,
-            'jornada'    => 0,
-            'status'     => 1,
+            'nombre' => $nombre,
+            'inscritos' => 10,
+            'jornada' => 0,
+            'status' => 1,
         ]);
     }
 }

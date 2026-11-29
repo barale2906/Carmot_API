@@ -20,8 +20,8 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 class ActMovimiento extends Model
 {
     public const TIPOS = [
-        'ingreso'       => 'Ingreso',
-        'traslado'      => 'Traslado',
+        'ingreso' => 'Ingreso',
+        'traslado' => 'Traslado',
         'cambio_estado' => 'Cambio de estado',
     ];
 
@@ -33,7 +33,7 @@ class ActMovimiento extends Model
      */
     public const ESTADOS_TRASLADO = [
         'pendiente' => 'Pendiente de recepción',
-        'recibido'  => 'Recibido',
+        'recibido' => 'Recibido',
         'cancelado' => 'Cancelado',
     ];
 
@@ -54,7 +54,7 @@ class ActMovimiento extends Model
     protected $guarded = ['id', 'created_at', 'updated_at'];
 
     protected $casts = [
-        'fecha'           => 'date',
+        'fecha' => 'date',
         'fecha_recepcion' => 'date',
     ];
 
@@ -106,8 +106,8 @@ class ActMovimiento extends Model
     /**
      * Traslados cuyo origen o destino es alguna de las sedes indicadas.
      *
-     * @param \Illuminate\Database\Eloquent\Builder $query
-     * @param array<int> $sedeIds
+     * @param  \Illuminate\Database\Eloquent\Builder  $query
+     * @param  array<int>  $sedeIds
      */
     public function scopeTrasladosDeSedes($query, array $sedeIds)
     {
@@ -121,9 +121,9 @@ class ActMovimiento extends Model
      * - direccion: entrantes (destino en mis sedes) | salientes (origen en mis sedes)
      * - search: ID exacto o nombre/serial del activo
      *
-     * @param \Illuminate\Database\Eloquent\Builder $query
-     * @param array<string, mixed> $filters
-     * @param array<int> $sedeIds Sedes del usuario, para resolver la dirección
+     * @param  \Illuminate\Database\Eloquent\Builder  $query
+     * @param  array<string, mixed>  $filters
+     * @param  array<int>  $sedeIds  Sedes del usuario, para resolver la dirección
      */
     public function scopeWithTrasladoFilters($query, array $filters, array $sedeIds)
     {

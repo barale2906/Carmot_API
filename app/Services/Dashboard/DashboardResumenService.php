@@ -35,19 +35,18 @@ class DashboardResumenService
     private array $sedes;
 
     /**
-     * @param User $usuario
      * @return array{tarjetas: array, alertas: array, actividad: array, eventos: array, retencion: array|null}
      */
     public function para(User $usuario): array
     {
         $this->usuario = $usuario;
-        $this->sedes   = $usuario->idsSedesAccesibles();
+        $this->sedes = $usuario->idsSedesAccesibles();
 
         return [
-            'tarjetas'  => $this->tarjetas(),
-            'alertas'   => $this->alertas(),
+            'tarjetas' => $this->tarjetas(),
+            'alertas' => $this->alertas(),
             'actividad' => $this->actividad(),
-            'eventos'   => $this->eventos(),
+            'eventos' => $this->eventos(),
             'retencion' => $this->usuario->can('aca_matriculas') ? $this->retencion() : null,
         ];
     }
@@ -66,46 +65,46 @@ class DashboardResumenService
                 ->count();
 
             $tarjetas[] = [
-                'clave'       => 'estudiantes_activos',
-                'titulo'      => 'Estudiantes activos',
-                'valor'       => Matricula::whereIn('sede_id', $this->sedes)
+                'clave' => 'estudiantes_activos',
+                'titulo' => 'Estudiantes activos',
+                'valor' => Matricula::whereIn('sede_id', $this->sedes)
                     ->vigentes()
                     ->where('estado_academico', Matricula::ESTADO_ACTIVO)
                     ->distinct('estudiante_id')
                     ->count('estudiante_id'),
                 'descripcion' => "{$nuevasMes} matrículas nuevas este mes",
-                'ruta'        => '/academico/matriculas',
+                'ruta' => '/academico/matriculas',
             ];
         }
 
         if ($this->usuario->can('crm_agendas')) {
             $tarjetas[] = [
-                'clave'       => 'citas_hoy',
-                'titulo'      => 'Citas pendientes hoy',
-                'valor'       => Agenda::hoy()->pendientes()->count(),
+                'clave' => 'citas_hoy',
+                'titulo' => 'Citas pendientes hoy',
+                'valor' => Agenda::hoy()->pendientes()->count(),
                 'descripcion' => 'Citas del CRM por atender hoy',
-                'ruta'        => '/crm/agendas',
+                'ruta' => '/crm/agendas',
             ];
         }
 
         if ($this->usuario->can('fin_carteras')) {
             $vencida = $this->carteraVencida();
             $tarjetas[] = [
-                'clave'       => 'cartera_vencida',
-                'titulo'      => 'Estudiantes en mora',
-                'valor'       => (clone $vencida)->distinct('estudiante_id')->count('estudiante_id'),
-                'descripcion' => 'Saldo vencido: $' . number_format((float) (clone $vencida)->sum('saldo'), 0, ',', '.'),
-                'ruta'        => '/financiero/cartera',
+                'clave' => 'cartera_vencida',
+                'titulo' => 'Estudiantes en mora',
+                'valor' => (clone $vencida)->distinct('estudiante_id')->count('estudiante_id'),
+                'descripcion' => 'Saldo vencido: $'.number_format((float) (clone $vencida)->sum('saldo'), 0, ',', '.'),
+                'ruta' => '/financiero/cartera',
             ];
         }
 
         if ($this->usuario->can('inv_stock')) {
             $tarjetas[] = [
-                'clave'       => 'bajo_stock',
-                'titulo'      => 'Inventario bajo stock',
-                'valor'       => InvStock::bajoStock()->count(),
+                'clave' => 'bajo_stock',
+                'titulo' => 'Inventario bajo stock',
+                'valor' => InvStock::bajoStock()->count(),
                 'descripcion' => 'Productos en o bajo su punto de reorden',
-                'ruta'        => '/inventario/stock',
+                'ruta' => '/inventario/stock',
             ];
         }
 
@@ -122,66 +121,66 @@ class DashboardResumenService
 
         if ($this->usuario->can('fin_reciboPagoAprobar')) {
             $alertas[] = [
-                'clave'       => 'transferencias_por_aprobar',
-                'titulo'      => 'Transferencias por aprobar',
+                'clave' => 'transferencias_por_aprobar',
+                'titulo' => 'Transferencias por aprobar',
                 'descripcion' => 'Pagos por transferencia esperando validación',
-                'cantidad'    => ReciboPago::whereIn('sede_id', $this->sedes)
+                'cantidad' => ReciboPago::whereIn('sede_id', $this->sedes)
                     ->where('status', ReciboPago::STATUS_PENDIENTE_APROBACION)
                     ->count(),
-                'variante'    => 'warning',
-                'ruta'        => '/financiero/transferencias-pendientes',
+                'variante' => 'warning',
+                'ruta' => '/financiero/transferencias-pendientes',
             ];
         }
 
         if ($this->usuario->can('fin_ldCierreAprobar')) {
             $alertas[] = [
-                'clave'       => 'cierres_por_aprobar',
-                'titulo'      => 'Cierres de caja por aprobar',
+                'clave' => 'cierres_por_aprobar',
+                'titulo' => 'Cierres de caja por aprobar',
                 'descripcion' => 'Turnos cerrados pendientes de revisión',
-                'cantidad'    => LdTurnoCaja::whereIn('sede_id', $this->sedes)
+                'cantidad' => LdTurnoCaja::whereIn('sede_id', $this->sedes)
                     ->where('status', LdTurnoCaja::STATUS_POR_APROBAR)
                     ->count(),
-                'variante'    => 'warning',
-                'ruta'        => '/financiero/turnos-caja',
+                'variante' => 'warning',
+                'ruta' => '/financiero/turnos-caja',
             ];
         }
 
         if ($this->usuario->can('fin_carteras')) {
             $alertas[] = [
-                'clave'       => 'cartera_vencida_30',
-                'titulo'      => 'Cartera vencida hace más de 30 días',
+                'clave' => 'cartera_vencida_30',
+                'titulo' => 'Cartera vencida hace más de 30 días',
                 'descripcion' => 'Estudiantes con cuotas vencidas hace más de un mes',
-                'cantidad'    => $this->carteraVencida()
+                'cantidad' => $this->carteraVencida()
                     ->where('fecha_vencimiento', '<', now()->subDays(30)->toDateString())
                     ->distinct('estudiante_id')
                     ->count('estudiante_id'),
-                'variante'    => 'danger',
-                'ruta'        => '/financiero/cartera',
+                'variante' => 'danger',
+                'ruta' => '/financiero/cartera',
             ];
 
             $alertas[] = [
-                'clave'       => 'acuerdos_pago',
-                'titulo'      => 'Acuerdos de pago vigentes',
+                'clave' => 'acuerdos_pago',
+                'titulo' => 'Acuerdos de pago vigentes',
                 'descripcion' => 'Cuotas con acuerdo de pago por cumplir',
-                'cantidad'    => Cartera::whereIn('sede_id', $this->sedes)
+                'cantidad' => Cartera::whereIn('sede_id', $this->sedes)
                     ->where('status', Cartera::getStatusKey('En Acuerdo'))
                     ->where('saldo', '>', 0)
                     ->count(),
-                'variante'    => 'info',
-                'ruta'        => '/financiero/cartera',
+                'variante' => 'info',
+                'ruta' => '/financiero/cartera',
             ];
         }
 
         if ($this->usuario->can('crm_referidos')) {
             $alertas[] = [
-                'clave'       => 'leads_sin_gestion',
-                'titulo'      => 'Leads sin gestionar',
-                'descripcion' => 'Leads en estado Creado hace más de ' . self::DIAS_LEAD_SIN_GESTION . ' días',
-                'cantidad'    => Referido::where('status', 0)
+                'clave' => 'leads_sin_gestion',
+                'titulo' => 'Leads sin gestionar',
+                'descripcion' => 'Leads en estado Creado hace más de '.self::DIAS_LEAD_SIN_GESTION.' días',
+                'cantidad' => Referido::where('status', 0)
                     ->where('created_at', '<', now()->subDays(self::DIAS_LEAD_SIN_GESTION))
                     ->count(),
-                'variante'    => 'info',
-                'ruta'        => '/crm/referidos',
+                'variante' => 'info',
+                'ruta' => '/crm/referidos',
             ];
         }
 
@@ -202,10 +201,10 @@ class DashboardResumenService
                 ->limit(5)
                 ->get()
                 ->each(fn (Matricula $m) => $items->push([
-                    'tipo'        => 'matricula',
-                    'titulo'      => $m->status === 2 ? 'Matrícula anulada' : 'Nueva matrícula',
-                    'descripcion' => trim(($m->estudiante?->name ?? 'Estudiante') . ' — ' . ($m->curso?->nombre ?? '')),
-                    'fecha'       => $m->created_at,
+                    'tipo' => 'matricula',
+                    'titulo' => $m->status === 2 ? 'Matrícula anulada' : 'Nueva matrícula',
+                    'descripcion' => trim(($m->estudiante?->name ?? 'Estudiante').' — '.($m->curso?->nombre ?? '')),
+                    'fecha' => $m->created_at,
                 ]));
         }
 
@@ -217,10 +216,10 @@ class DashboardResumenService
                 ->limit(5)
                 ->get()
                 ->each(fn (ReciboPago $r) => $items->push([
-                    'tipo'        => 'pago',
-                    'titulo'      => "Pago {$r->numero_recibo}",
-                    'descripcion' => trim(($r->estudiante?->name ?? 'Venta de inventario') . ' — $' . number_format((float) $r->valor_total, 0, ',', '.')),
-                    'fecha'       => $r->created_at,
+                    'tipo' => 'pago',
+                    'titulo' => "Pago {$r->numero_recibo}",
+                    'descripcion' => trim(($r->estudiante?->name ?? 'Venta de inventario').' — $'.number_format((float) $r->valor_total, 0, ',', '.')),
+                    'fecha' => $r->created_at,
                 ]));
         }
 
@@ -236,9 +235,9 @@ class DashboardResumenService
      */
     private function eventos(): array
     {
-        $desde  = now()->toDateString();
-        $hasta  = now()->addDays(self::DIAS_PROXIMOS_EVENTOS)->toDateString();
-        $items  = collect();
+        $desde = now()->toDateString();
+        $hasta = now()->addDays(self::DIAS_PROXIMOS_EVENTOS)->toDateString();
+        $items = collect();
 
         if ($this->usuario->can('aca_programaciones') || $this->usuario->can('aca_matriculas')) {
             Ciclo::whereIn('sede_id', $this->sedes)
@@ -247,10 +246,10 @@ class DashboardResumenService
                 ->with(['curso', 'sede'])
                 ->get()
                 ->each(fn (Ciclo $c) => $items->push([
-                    'tipo'      => 'inicio_ciclo',
-                    'fecha'     => $c->fecha_inicio,
-                    'titulo'    => "Inicio de {$c->nombre}",
-                    'subtitulo' => trim(($c->curso?->nombre ?? '') . ' — ' . ($c->sede?->nombre ?? '')),
+                    'tipo' => 'inicio_ciclo',
+                    'fecha' => $c->fecha_inicio,
+                    'titulo' => "Inicio de {$c->nombre}",
+                    'subtitulo' => trim(($c->curso?->nombre ?? '').' — '.($c->sede?->nombre ?? '')),
                 ]));
         }
 
@@ -263,10 +262,10 @@ class DashboardResumenService
 
         foreach ($this->agruparDiasConsecutivos($noLaborables) as $tramo) {
             $items->push([
-                'tipo'      => 'no_laborable',
-                'fecha'     => $tramo['desde'],
+                'tipo' => 'no_laborable',
+                'fecha' => $tramo['desde'],
                 'fecha_fin' => $tramo['hasta']->equalTo($tramo['desde']) ? null : $tramo['hasta']->toDateString(),
-                'titulo'    => $tramo['dia']->nombre,
+                'titulo' => $tramo['dia']->nombre,
                 'subtitulo' => $tramo['dia']->sede?->nombre ?? 'Todas las sedes',
             ]);
         }
@@ -282,7 +281,7 @@ class DashboardResumenService
      * Une en un solo tramo los días no laborables consecutivos con el mismo nombre y sede
      * (un cierre de una semana se registra día por día, pero es un único evento).
      *
-     * @param \Illuminate\Support\Collection<int, DiaNoLaborable> $dias Ordenados por fecha
+     * @param  \Illuminate\Support\Collection<int, DiaNoLaborable>  $dias  Ordenados por fecha
      * @return array<int, array{dia: DiaNoLaborable, desde: Carbon, hasta: Carbon}>
      */
     private function agruparDiasConsecutivos($dias): array
@@ -290,17 +289,18 @@ class DashboardResumenService
         $tramos = [];
 
         foreach ($dias as $dia) {
-            $clave  = $dia->nombre . '|' . $dia->sede_id;
+            $clave = $dia->nombre.'|'.$dia->sede_id;
             $ultimo = $tramos[$clave] ?? null;
 
             if ($ultimo && $ultimo['hasta']->copy()->addDay()->isSameDay($dia->fecha)) {
                 $tramos[$clave]['hasta'] = $dia->fecha->copy();
+
                 continue;
             }
 
             // Un tramo cerrado se conserva con una clave única antes de abrir el siguiente.
             if ($ultimo) {
-                $tramos[$clave . '|' . $ultimo['desde']->toDateString()] = $ultimo;
+                $tramos[$clave.'|'.$ultimo['desde']->toDateString()] = $ultimo;
             }
             $tramos[$clave] = ['dia' => $dia, 'desde' => $dia->fecha->copy(), 'hasta' => $dia->fecha->copy()];
         }
@@ -320,15 +320,15 @@ class DashboardResumenService
             ->where('status', '!=', 2)
             ->where('fecha_matricula', '>=', now()->subYear()->toDateString());
 
-        $total      = (clone $base)->count();
+        $total = (clone $base)->count();
         $desertados = (clone $base)->where('estado_academico', Matricula::ESTADO_DESERTADO)->count();
-        $retirados  = (clone $base)->where('estado_academico', Matricula::ESTADO_RETIRADO)->count();
+        $retirados = (clone $base)->where('estado_academico', Matricula::ESTADO_RETIRADO)->count();
 
         return [
-            'tasa'       => $total > 0 ? round(($total - $desertados - $retirados) / $total * 100, 1) : null,
+            'tasa' => $total > 0 ? round(($total - $desertados - $retirados) / $total * 100, 1) : null,
             'matriculas' => $total,
             'desertados' => $desertados,
-            'retirados'  => $retirados,
+            'retirados' => $retirados,
         ];
     }
 

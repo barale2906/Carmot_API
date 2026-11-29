@@ -219,16 +219,16 @@ class InvPrecioProductoTest extends TestCase
     /** @test */
     public function store_con_grupo_asigna_precio_a_sus_variantes_activas(): void
     {
-        $grupo     = InvProducto::factory()->grupo()->create(['nombre' => 'Camisas']);
+        $grupo = InvProducto::factory()->grupo()->create(['nombre' => 'Camisas']);
         $variante1 = InvProducto::factory()->create(['producto_padre_id' => $grupo->id, 'status' => 1]);
         $variante2 = InvProducto::factory()->create(['producto_padre_id' => $grupo->id, 'status' => 1]);
-        $inactiva  = InvProducto::factory()->create(['producto_padre_id' => $grupo->id, 'status' => 0]);
+        $inactiva = InvProducto::factory()->create(['producto_padre_id' => $grupo->id, 'status' => 0]);
 
         $this->actingAs($this->usuario)
             ->postJson(route('inv-precios.store'), [
                 'lista_precio_id' => $this->lista->id,
-                'producto_id'     => $grupo->id,
-                'precio'          => 45000,
+                'producto_id' => $grupo->id,
+                'precio' => 45000,
             ])
             ->assertCreated()
             ->assertJsonCount(2, 'data')
@@ -245,8 +245,8 @@ class InvPrecioProductoTest extends TestCase
     {
         $otroPrecio = InvPrecioProducto::factory()->create([
             'lista_precio_id' => $this->lista->id,
-            'producto_id'     => $this->producto->id,
-            'precio'          => 78000,
+            'producto_id' => $this->producto->id,
+            'precio' => 78000,
         ]);
         $grupo = InvProducto::factory()->grupo()->create();
         InvProducto::factory()->create(['producto_padre_id' => $grupo->id, 'status' => 1]);
@@ -254,8 +254,8 @@ class InvPrecioProductoTest extends TestCase
         $this->actingAs($this->usuario)
             ->postJson(route('inv-precios.store'), [
                 'lista_precio_id' => $this->lista->id,
-                'producto_id'     => $grupo->id,
-                'precio'          => 45000,
+                'producto_id' => $grupo->id,
+                'precio' => 45000,
             ])
             ->assertCreated();
 
@@ -318,8 +318,8 @@ class InvPrecioProductoTest extends TestCase
         $this->actingAs($this->usuario)
             ->postJson(route('inv-precios.store'), [
                 'lista_precio_id' => $this->lista->id,
-                'producto_id'     => $grupo->id,
-                'precio'          => 45000,
+                'producto_id' => $grupo->id,
+                'precio' => 45000,
             ])
             ->assertUnprocessable()
             ->assertJsonValidationErrors(['producto_id']);
@@ -359,7 +359,7 @@ class InvPrecioProductoTest extends TestCase
     /** @test */
     public function show_incluye_tipo_del_producto_para_identificar_kits(): void
     {
-        $kit    = InvProducto::factory()->kit()->create();
+        $kit = InvProducto::factory()->kit()->create();
         $precio = InvPrecioProducto::asignar($this->lista->id, $kit->id, 90000);
 
         $this->actingAs($this->usuario)
@@ -560,16 +560,14 @@ class InvPrecioProductoTest extends TestCase
 
     /**
      * Kit con 2 camisas (grupo con variantes a 40.000 y 50.000) y 1 cinturón (simple a 10.000).
-     *
-     * @return InvProducto
      */
     private function crearKitConPrecios(): InvProducto
     {
-        $camisas  = InvProducto::factory()->grupo()->create(['nombre' => 'Camisas']);
-        $camisaM  = InvProducto::factory()->create(['producto_padre_id' => $camisas->id, 'status' => 1]);
-        $camisaL  = InvProducto::factory()->create(['producto_padre_id' => $camisas->id, 'status' => 1]);
+        $camisas = InvProducto::factory()->grupo()->create(['nombre' => 'Camisas']);
+        $camisaM = InvProducto::factory()->create(['producto_padre_id' => $camisas->id, 'status' => 1]);
+        $camisaL = InvProducto::factory()->create(['producto_padre_id' => $camisas->id, 'status' => 1]);
         $cinturon = InvProducto::factory()->create(['nombre' => 'Cinturón']);
-        $kit      = InvProducto::factory()->kit()->create();
+        $kit = InvProducto::factory()->kit()->create();
 
         InvKitComponente::create(['kit_id' => $kit->id, 'grupo_producto_id' => $camisas->id, 'cantidad' => 2, 'orden' => 1]);
         InvKitComponente::create(['kit_id' => $kit->id, 'grupo_producto_id' => $cinturon->id, 'cantidad' => 1, 'orden' => 2]);
@@ -607,8 +605,8 @@ class InvPrecioProductoTest extends TestCase
     /** @test */
     public function desglose_kit_marca_incompleto_si_falta_precio_de_una_variante(): void
     {
-        $kit    = $this->crearKitConPrecios();
-        $grupo  = InvProducto::where('nombre', 'Camisas')->first();
+        $kit = $this->crearKitConPrecios();
+        $grupo = InvProducto::where('nombre', 'Camisas')->first();
         InvProducto::factory()->create(['producto_padre_id' => $grupo->id, 'status' => 1]);
 
         $this->actingAs($this->usuario)
@@ -632,7 +630,7 @@ class InvPrecioProductoTest extends TestCase
     public function desglose_kit_retorna_404_si_la_lista_no_es_de_inventario(): void
     {
         $listaAcademica = LpListaPrecio::factory()->create(['origen' => 1]);
-        $kit            = InvProducto::factory()->kit()->create();
+        $kit = InvProducto::factory()->kit()->create();
 
         $this->actingAs($this->usuario)
             ->getJson(route('inv-precios.desglose-kit', [$listaAcademica, $kit]))

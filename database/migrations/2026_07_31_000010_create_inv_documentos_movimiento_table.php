@@ -11,8 +11,6 @@ return new class extends Migration
      *
      * Un documento puede tener múltiples líneas (inv_movimientos).
      * Los documentos son inmutables una vez confirmados; solo se pueden anular.
-     *
-     * @return void
      */
     public function up(): void
     {
@@ -68,9 +66,6 @@ return new class extends Migration
         });
     }
 
-    /**
-     * @return void
-     */
     public function down(): void
     {
         Schema::dropIfExists('inv_documentos_movimiento');

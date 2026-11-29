@@ -21,7 +21,7 @@ class DebugGrupoSeeder extends Seeder
             Area::factory(1)->create();
         }
 
-        $this->command->info('Áreas disponibles: ' . Area::count());
+        $this->command->info('Áreas disponibles: '.Area::count());
 
         try {
             // Crear un grupo simple primero
@@ -61,8 +61,8 @@ class DebugGrupoSeeder extends Seeder
             $this->command->info("Horarios del grupo: {$horariosCount}");
 
         } catch (\Exception $e) {
-            $this->command->error("Error: " . $e->getMessage());
-            $this->command->error("Trace: " . $e->getTraceAsString());
+            $this->command->error('Error: '.$e->getMessage());
+            $this->command->error('Trace: '.$e->getTraceAsString());
         }
     }
 }

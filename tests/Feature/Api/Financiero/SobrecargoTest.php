@@ -44,16 +44,16 @@ class SobrecargoTest extends TestCase
     private function datosSobrecargo(array $overrides = []): array
     {
         return array_merge([
-            'tipo_movimiento'  => Descuento::MOVIMIENTO_SOBRECARGO,
-            'nombre'           => 'Recargo tarjeta crédito',
-            'tipo'             => Descuento::TIPO_PORCENTUAL,
-            'valor'            => 3.5,
-            'aplicacion'       => Descuento::APLICACION_VALOR_RECIBO,
-            'tipo_activacion'  => Descuento::ACTIVACION_MEDIO_PAGO,
-            'medios_pago'      => ['tarjeta_credito'],
+            'tipo_movimiento' => Descuento::MOVIMIENTO_SOBRECARGO,
+            'nombre' => 'Recargo tarjeta crédito',
+            'tipo' => Descuento::TIPO_PORCENTUAL,
+            'valor' => 3.5,
+            'aplicacion' => Descuento::APLICACION_VALOR_RECIBO,
+            'tipo_activacion' => Descuento::ACTIVACION_MEDIO_PAGO,
+            'medios_pago' => ['tarjeta_credito'],
             'permite_acumulacion' => false,
-            'fecha_inicio'     => now()->toDateString(),
-            'fecha_fin'        => now()->addMonths(6)->toDateString(),
+            'fecha_inicio' => now()->toDateString(),
+            'fecha_fin' => now()->addMonths(6)->toDateString(),
         ], $overrides);
     }
 
@@ -71,7 +71,7 @@ class SobrecargoTest extends TestCase
             ->assertJsonPath('data.nombre', 'Recargo tarjeta crédito');
 
         $this->assertDatabaseHas('descuentos', [
-            'nombre'          => 'Recargo tarjeta crédito',
+            'nombre' => 'Recargo tarjeta crédito',
             'tipo_movimiento' => Descuento::MOVIMIENTO_SOBRECARGO,
         ]);
     }
@@ -81,11 +81,11 @@ class SobrecargoTest extends TestCase
     {
         $response = $this->actingAs($this->usuario)
             ->postJson(route('descuentos.store'), $this->datosSobrecargo([
-                'nombre'          => 'Mora diaria',
-                'valor'           => 0.5,
-                'aplicacion'      => Descuento::APLICACION_SALDO_CARTERA,
+                'nombre' => 'Mora diaria',
+                'valor' => 0.5,
+                'aplicacion' => Descuento::APLICACION_SALDO_CARTERA,
                 'tipo_activacion' => Descuento::ACTIVACION_MORA_AUTOMATICA,
-                'medios_pago'     => null,
+                'medios_pago' => null,
             ]));
 
         $response->assertCreated()
@@ -112,7 +112,7 @@ class SobrecargoTest extends TestCase
     {
         $response = $this->actingAs($this->usuario)
             ->postJson(route('descuentos.store'), $this->datosSobrecargo([
-                'tipo'  => Descuento::TIPO_VALOR_FIJO,
+                'tipo' => Descuento::TIPO_VALOR_FIJO,
                 'valor' => 5000,
             ]));
 
@@ -121,7 +121,7 @@ class SobrecargoTest extends TestCase
             ->assertJsonPath('data.valor', 5000);
 
         $this->assertDatabaseHas('descuentos', [
-            'tipo'  => Descuento::TIPO_VALOR_FIJO,
+            'tipo' => Descuento::TIPO_VALOR_FIJO,
             'valor' => 5000,
         ]);
     }
@@ -143,8 +143,8 @@ class SobrecargoTest extends TestCase
         $this->actingAs($this->usuario)
             ->postJson(route('descuentos.store'), $this->datosSobrecargo([
                 'tipo_activacion' => Descuento::ACTIVACION_MORA_AUTOMATICA,
-                'aplicacion'      => Descuento::APLICACION_VALOR_RECIBO, // debe ser saldo_cartera
-                'medios_pago'     => null,
+                'aplicacion' => Descuento::APLICACION_VALOR_RECIBO, // debe ser saldo_cartera
+                'medios_pago' => null,
             ]))
             ->assertUnprocessable()
             ->assertJsonValidationErrors(['aplicacion']);

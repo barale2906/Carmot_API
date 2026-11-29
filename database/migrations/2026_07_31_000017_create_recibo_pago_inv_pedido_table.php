@@ -8,8 +8,6 @@ return new class extends Migration
 {
     /**
      * Crea la tabla recibo_pago_inv_pedido — vincula cada recibo/abono al pedido de inventario.
-     *
-     * @return void
      */
     public function up(): void
     {
@@ -33,9 +31,6 @@ return new class extends Migration
         });
     }
 
-    /**
-     * @return void
-     */
     public function down(): void
     {
         Schema::dropIfExists('recibo_pago_inv_pedido');

@@ -34,14 +34,13 @@ use Illuminate\Database\Eloquent\SoftDeletes;
  * @property \Carbon\Carbon $created_at Fecha de creación
  * @property \Carbon\Carbon $updated_at Fecha de última actualización
  * @property \Carbon\Carbon|null $deleted_at Fecha de eliminación (soft delete)
- *
  * @property-read \Illuminate\Database\Eloquent\Collection<int, \App\Models\Configuracion\Poblacion> $poblaciones Poblaciones donde aplica la lista
  * @property-read \Illuminate\Database\Eloquent\Collection<int, \App\Models\Financiero\Lp\LpPrecioProducto> $preciosProductos Precios de productos en esta lista
  * @property-read \Illuminate\Database\Eloquent\Collection<int, \App\Models\Financiero\Lp\LpProducto> $productos Productos incluidos en esta lista
  */
 class LpListaPrecio extends Model
 {
-    use HasFactory, SoftDeletes, HasFilterScopes, HasGenericScopes, HasSortingScopes, HasRelationScopes, HasListaPrecioStatus;
+    use HasFactory, HasFilterScopes, HasGenericScopes, HasListaPrecioStatus, HasRelationScopes, HasSortingScopes, SoftDeletes;
 
     /**
      * Constante para el estado Inactiva.
@@ -69,8 +68,6 @@ class LpListaPrecio extends Model
     /**
      * Indica si los precios de la lista ya no se pueden agregar, editar ni eliminar:
      * una vez aprobada o activa, un cambio entraría en vigor sin pasar por aprobación.
-     *
-     * @return bool
      */
     public function preciosBloqueados(): bool
     {
@@ -106,20 +103,16 @@ class LpListaPrecio extends Model
      * Relación con Poblacion (muchos a muchos).
      * Una lista de precios puede aplicarse a múltiples poblaciones (ciudades).
      * La relación se establece a través de la tabla pivot lp_lista_precio_poblacion.
-     *
-     * @return BelongsToMany
      */
     public function poblaciones(): BelongsToMany
     {
         return $this->belongsToMany(Poblacion::class, 'lp_lista_precio_poblacion', 'lista_precio_id', 'poblacion_id')
-                    ->withTimestamps();
+            ->withTimestamps();
     }
 
     /**
      * Relación con LpPrecioProducto (uno a muchos).
      * Una lista de precios puede tener múltiples precios de productos.
-     *
-     * @return HasMany
      */
     public function preciosProductos(): HasMany
     {
@@ -129,8 +122,6 @@ class LpListaPrecio extends Model
     /**
      * Relación con InvPrecioProducto (uno a muchos).
      * Precios de productos de inventario asociados a esta lista (origen=0).
-     *
-     * @return HasMany
      */
     public function preciosInventario(): HasMany
     {
@@ -141,26 +132,25 @@ class LpListaPrecio extends Model
      * Relación con LpProducto (muchos a muchos).
      * Una lista de precios puede incluir múltiples productos.
      * La relación se establece a través de la tabla pivot lp_precios_producto.
-     *
-     * @return BelongsToMany
      */
     public function productos(): BelongsToMany
     {
         return $this->belongsToMany(LpProducto::class, 'lp_precios_producto', 'lista_precio_id', 'producto_id')
-                    ->withPivot(['precio_contado', 'precio_total', 'matricula', 'numero_cuotas', 'valor_cuota', 'observaciones'])
-                    ->withTimestamps();
+            ->withPivot(['precio_contado', 'precio_total', 'matricula', 'numero_cuotas', 'valor_cuota', 'observaciones'])
+            ->withTimestamps();
     }
 
     /**
      * Verifica si la lista está vigente en una fecha específica.
      * Una lista está vigente si está activa (status = 3) y la fecha está dentro del rango de vigencia.
      *
-     * @param Carbon|null $fecha Fecha a verificar. Si es null, usa la fecha actual
+     * @param  Carbon|null  $fecha  Fecha a verificar. Si es null, usa la fecha actual
      * @return bool True si la lista está vigente, false en caso contrario
      */
     public function estaVigente(?Carbon $fecha = null): bool
     {
         $fecha = $fecha ?? Carbon::now();
+
         return $fecha->between($this->fecha_inicio, $this->fecha_fin)
             && $this->status === self::STATUS_ACTIVA;
     }
@@ -169,16 +159,17 @@ class LpListaPrecio extends Model
      * Scope para filtrar listas vigentes.
      * Solo retorna listas que están activas y cuya fecha está dentro del rango de vigencia.
      *
-     * @param \Illuminate\Database\Eloquent\Builder $query
-     * @param Carbon|null $fecha Fecha a verificar. Si es null, usa la fecha actual
+     * @param  \Illuminate\Database\Eloquent\Builder  $query
+     * @param  Carbon|null  $fecha  Fecha a verificar. Si es null, usa la fecha actual
      * @return \Illuminate\Database\Eloquent\Builder
      */
     public function scopeVigentes($query, ?Carbon $fecha = null)
     {
         $fecha = $fecha ?? Carbon::now();
+
         return $query->where('fecha_inicio', '<=', $fecha)
-                    ->where('fecha_fin', '>=', $fecha)
-                    ->where('status', self::STATUS_ACTIVA);
+            ->where('fecha_fin', '>=', $fecha)
+            ->where('status', self::STATUS_ACTIVA);
     }
 
     /**
@@ -187,8 +178,8 @@ class LpListaPrecio extends Model
      * Usa `today()` y no `now()`: las fechas de la lista son de tipo date, y comparar
      * `fecha_fin` contra la hora actual excluiría la lista durante su último día.
      *
-     * @param \Illuminate\Database\Eloquent\Builder $query
-     * @param int|null $poblacionId Población de la sede; null = cualquier población
+     * @param  \Illuminate\Database\Eloquent\Builder  $query
+     * @param  int|null  $poblacionId  Población de la sede; null = cualquier población
      * @return \Illuminate\Database\Eloquent\Builder
      */
     public function scopeVentaInventario($query, ?int $poblacionId = null)
@@ -205,45 +196,46 @@ class LpListaPrecio extends Model
      * Scope para filtrar listas aprobadas que deben activarse automáticamente.
      * Retorna listas que están en estado "Aprobada" y cuya fecha de inicio ya llegó o pasó.
      *
-     * @param \Illuminate\Database\Eloquent\Builder $query
-     * @param Carbon|null $fecha Fecha a verificar. Si es null, usa la fecha actual
+     * @param  \Illuminate\Database\Eloquent\Builder  $query
+     * @param  Carbon|null  $fecha  Fecha a verificar. Si es null, usa la fecha actual
      * @return \Illuminate\Database\Eloquent\Builder
      */
     public function scopeAprobadasParaActivar($query, ?Carbon $fecha = null)
     {
         $fecha = $fecha ?? Carbon::now();
+
         return $query->where('status', self::STATUS_APROBADA)
-                    ->where('fecha_inicio', '<=', $fecha);
+            ->where('fecha_inicio', '<=', $fecha);
     }
 
     /**
      * Scope para filtrar listas activas que deben inactivarse por pérdida de vigencia.
      * Retorna listas que están activas pero cuya fecha de fin ya pasó.
      *
-     * @param \Illuminate\Database\Eloquent\Builder $query
-     * @param Carbon|null $fecha Fecha a verificar. Si es null, usa la fecha actual
+     * @param  \Illuminate\Database\Eloquent\Builder  $query
+     * @param  Carbon|null  $fecha  Fecha a verificar. Si es null, usa la fecha actual
      * @return \Illuminate\Database\Eloquent\Builder
      */
     public function scopeActivasParaInactivar($query, ?Carbon $fecha = null)
     {
         $fecha = $fecha ?? Carbon::now();
+
         return $query->where('status', self::STATUS_ACTIVA)
-                    ->where('fecha_fin', '<', $fecha);
+            ->where('fecha_fin', '<', $fecha);
     }
 
     /**
      * Activa automáticamente las listas aprobadas cuando inicia su vigencia.
      * Este método debe ejecutarse mediante un comando programado (cron).
      *
-     * @param Carbon|null $fecha Fecha a verificar. Si es null, usa la fecha actual
-     * @return void
+     * @param  Carbon|null  $fecha  Fecha a verificar. Si es null, usa la fecha actual
      */
     public static function activarListasAprobadas(?Carbon $fecha = null): void
     {
         $fecha = $fecha ?? Carbon::now();
 
         static::aprobadasParaActivar($fecha)->update([
-            'status' => self::STATUS_ACTIVA
+            'status' => self::STATUS_ACTIVA,
         ]);
     }
 
@@ -251,15 +243,14 @@ class LpListaPrecio extends Model
      * Inactiva automáticamente las listas activas que han perdido su vigencia.
      * Este método debe ejecutarse mediante un comando programado (cron).
      *
-     * @param Carbon|null $fecha Fecha a verificar. Si es null, usa la fecha actual
-     * @return void
+     * @param  Carbon|null  $fecha  Fecha a verificar. Si es null, usa la fecha actual
      */
     public static function inactivarListasVencidas(?Carbon $fecha = null): void
     {
         $fecha = $fecha ?? Carbon::now();
 
         static::activasParaInactivar($fecha)->update([
-            'status' => self::STATUS_INACTIVA
+            'status' => self::STATUS_INACTIVA,
         ]);
     }
 
@@ -277,7 +268,7 @@ class LpListaPrecio extends Model
             'fecha_fin',
             'status',
             'created_at',
-            'updated_at'
+            'updated_at',
         ];
     }
 
@@ -285,8 +276,6 @@ class LpListaPrecio extends Model
      * Relación con RecibosPago (muchos a muchos).
      * Una lista de precios puede estar en múltiples recibos de pago.
      * La relación se establece a través de la tabla pivot recibo_pago_lista_precio.
-     *
-     * @return BelongsToMany
      */
     public function recibosPago(): BelongsToMany
     {
@@ -311,7 +300,7 @@ class LpListaPrecio extends Model
             'productos',
             'preciosProductos.producto',
             'preciosProductos.producto.tipoProducto',
-            'recibosPago'
+            'recibosPago',
         ];
     }
 

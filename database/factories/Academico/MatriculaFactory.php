@@ -91,7 +91,7 @@ class MatriculaFactory extends Factory
     /**
      * Estado para crear una matrícula con curso específico.
      *
-     * @param int $cursoId ID del curso
+     * @param  int  $cursoId  ID del curso
      * @return \Illuminate\Database\Eloquent\Factories\Factory
      */
     public function conCurso(int $cursoId): static
@@ -106,7 +106,7 @@ class MatriculaFactory extends Factory
     /**
      * Estado para crear una matrícula con ciclo específico.
      *
-     * @param int $cicloId ID del ciclo
+     * @param  int  $cicloId  ID del ciclo
      * @return \Illuminate\Database\Eloquent\Factories\Factory
      */
     public function conCiclo(int $cicloId): static
@@ -121,7 +121,7 @@ class MatriculaFactory extends Factory
     /**
      * Estado para crear una matrícula con estudiante específico.
      *
-     * @param int $estudianteId ID del estudiante
+     * @param  int  $estudianteId  ID del estudiante
      * @return \Illuminate\Database\Eloquent\Factories\Factory
      */
     public function conEstudiante(int $estudianteId): static
@@ -136,7 +136,7 @@ class MatriculaFactory extends Factory
     /**
      * Estado para crear una matrícula con monto específico.
      *
-     * @param float $monto Monto de la matrícula
+     * @param  float  $monto  Monto de la matrícula
      * @return \Illuminate\Database\Eloquent\Factories\Factory
      */
     public function conMonto(float $monto): static
@@ -151,8 +151,8 @@ class MatriculaFactory extends Factory
     /**
      * Estado para crear una matrícula con fechas específicas.
      *
-     * @param string $fechaMatricula Fecha de matrícula (Y-m-d)
-     * @param string $fechaInicio Fecha de inicio (Y-m-d)
+     * @param  string  $fechaMatricula  Fecha de matrícula (Y-m-d)
+     * @param  string  $fechaInicio  Fecha de inicio (Y-m-d)
      * @return \Illuminate\Database\Eloquent\Factories\Factory
      */
     public function conFechas(string $fechaMatricula, string $fechaInicio): static
@@ -207,33 +207,33 @@ class MatriculaFactory extends Factory
     public function conDatosPersonales(): static
     {
         return $this->state(fn (array $attributes) => [
-            'tipo_identificacion'      => 'CC',
-            'departamento_expedicion'  => 'Antioquia',
-            'ciudad_expedicion'        => 'Medellín',
-            'fecha_nacimiento'         => '1990-05-15',
-            'genero'                   => 'M',
-            'estado_civil'             => 'SO',
-            'grupo_sanguineo'          => 'O',
-            'rh'                       => 'P',
-            'direccion'                => 'Calle 10 # 20-30',
-            'celular'                  => '3001234567',
-            'telefono'                 => '6042345678',
-            'nivel_educacion'          => 'TC',
-            'ocupacion'                => 'Electricista',
-            'empresa'                  => 'Empresa S.A.',
-            'estrato'                  => 3,
-            'regimen_salud'            => 'CO',
-            'enfermedad_prioritaria'   => false,
-            'discapacidad'             => false,
-            'conocimiento_curso'       => true,
-            'como_entero_curso'        => 'Referido',
-            'talla_overol'             => 'M',
-            'talla_botas'              => '42',
-            'nombre_contacto'          => 'María Pérez',
-            'telefono_contacto'        => '3109876543',
-            'correo_contacto'          => 'maria@email.com',
-            'aprueba_uso_imagen'       => true,
-            'multiculturalidad'        => 'Mestizo',
+            'tipo_identificacion' => 'CC',
+            'departamento_expedicion' => 'Antioquia',
+            'ciudad_expedicion' => 'Medellín',
+            'fecha_nacimiento' => '1990-05-15',
+            'genero' => 'M',
+            'estado_civil' => 'SO',
+            'grupo_sanguineo' => 'O',
+            'rh' => 'P',
+            'direccion' => 'Calle 10 # 20-30',
+            'celular' => '3001234567',
+            'telefono' => '6042345678',
+            'nivel_educacion' => 'TC',
+            'ocupacion' => 'Electricista',
+            'empresa' => 'Empresa S.A.',
+            'estrato' => 3,
+            'regimen_salud' => 'CO',
+            'enfermedad_prioritaria' => false,
+            'discapacidad' => false,
+            'conocimiento_curso' => true,
+            'como_entero_curso' => 'Referido',
+            'talla_overol' => 'M',
+            'talla_botas' => '42',
+            'nombre_contacto' => 'María Pérez',
+            'telefono_contacto' => '3109876543',
+            'correo_contacto' => 'maria@email.com',
+            'aprueba_uso_imagen' => true,
+            'multiculturalidad' => 'Mestizo',
         ]);
     }
 
@@ -244,19 +244,19 @@ class MatriculaFactory extends Factory
     {
         return $this->afterMaking(function ($matricula) {
             // Solo crear nuevas relaciones si no existen datos en la BD
-            if (!$matricula->curso_id && Curso::count() === 0) {
+            if (! $matricula->curso_id && Curso::count() === 0) {
                 $matricula->curso_id = Curso::factory();
             }
-            if (!$matricula->ciclo_id && Ciclo::count() === 0) {
+            if (! $matricula->ciclo_id && Ciclo::count() === 0) {
                 $matricula->ciclo_id = Ciclo::factory();
             }
-            if (!$matricula->estudiante_id && User::count() === 0) {
+            if (! $matricula->estudiante_id && User::count() === 0) {
                 $matricula->estudiante_id = User::factory();
             }
-            if (!$matricula->matriculado_por_id && User::count() === 0) {
+            if (! $matricula->matriculado_por_id && User::count() === 0) {
                 $matricula->matriculado_por_id = User::factory();
             }
-            if (!$matricula->comercial_id && User::count() === 0) {
+            if (! $matricula->comercial_id && User::count() === 0) {
                 $matricula->comercial_id = User::factory();
             }
         });

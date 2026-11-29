@@ -11,8 +11,6 @@ return new class extends Migration
      *
      * cantidad_recibida se incrementa cada vez que se registra una recepción parcial.
      * Cuando cantidad_recibida >= cantidad_solicitada el ítem se considera completo.
-     *
-     * @return void
      */
     public function up(): void
     {
@@ -38,9 +36,6 @@ return new class extends Migration
         });
     }
 
-    /**
-     * @return void
-     */
     public function down(): void
     {
         Schema::dropIfExists('inv_orden_compra_items');

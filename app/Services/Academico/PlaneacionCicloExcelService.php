@@ -28,13 +28,11 @@ class PlaneacionCicloExcelService
     /** Primera columna de días en la hoja Gantt (A = etiqueta, B = inicio, C = fin). */
     private const COLUMNA_INICIAL_DIAS = 4;
 
-    public function __construct(private readonly PlaneacionCicloService $planeacionCiclo)
-    {
-    }
+    public function __construct(private readonly PlaneacionCicloService $planeacionCiclo) {}
 
     public function generar(Ciclo $ciclo): Spreadsheet
     {
-        $planeacion  = $this->planeacionCiclo->planeacion($ciclo);
+        $planeacion = $this->planeacionCiclo->planeacion($ciclo);
         $spreadsheet = new Spreadsheet;
 
         $this->hojaPlaneacion($spreadsheet->getActiveSheet(), $planeacion['grupos']);
@@ -92,12 +90,12 @@ class PlaneacionCicloExcelService
         }
 
         [$desde, $hasta] = $rango;
-        $totalDias       = $desde->diffInDays($hasta) + 1;
+        $totalDias = $desde->diffInDays($hasta) + 1;
 
         for ($i = 0; $i < $totalDias; $i++) {
             $columna = Coordinate::stringFromColumnIndex(self::COLUMNA_INICIAL_DIAS + $i);
-            $dia     = $desde->copy()->addDays($i);
-            $celda   = $hoja->getCell("{$columna}1");
+            $dia = $desde->copy()->addDays($i);
+            $celda = $hoja->getCell("{$columna}1");
             $celda->setValue($dia->format('d/m'));
             $hoja->getColumnDimension($columna)->setWidth(5);
             $hoja->getStyle("{$columna}1")->applyFromArray($this->estiloEncabezado());
@@ -116,7 +114,7 @@ class PlaneacionCicloExcelService
 
             if ($item['inicio'] && $item['fin']) {
                 $primera = Coordinate::stringFromColumnIndex(self::COLUMNA_INICIAL_DIAS + $desde->diffInDays(Carbon::parse($item['inicio'])));
-                $ultima  = Coordinate::stringFromColumnIndex(self::COLUMNA_INICIAL_DIAS + $desde->diffInDays(Carbon::parse($item['fin'])));
+                $ultima = Coordinate::stringFromColumnIndex(self::COLUMNA_INICIAL_DIAS + $desde->diffInDays(Carbon::parse($item['fin'])));
                 $hoja->getStyle("{$primera}{$fila}:{$ultima}{$fila}")->getFill()
                     ->setFillType(Fill::FILL_SOLID)
                     ->getStartColor()->setRGB($item['esGrupo'] ? self::COLOR_GRUPO : self::COLOR_TEMA);
@@ -139,18 +137,18 @@ class PlaneacionCicloExcelService
         foreach ($grupos as $grupo) {
             $filas[] = [
                 'etiqueta' => $grupo['orden'].'. '.($grupo['modulo']['nombre'] ?? $grupo['grupo_nombre']),
-                'esGrupo'  => true,
-                'inicio'   => $grupo['fecha_inicio_grupo'],
-                'fin'      => $grupo['fecha_fin_grupo'],
+                'esGrupo' => true,
+                'inicio' => $grupo['fecha_inicio_grupo'],
+                'fin' => $grupo['fecha_fin_grupo'],
             ];
 
             foreach ($grupo['topicos'] as $topico) {
                 foreach ($topico['temas'] as $tema) {
                     $filas[] = [
                         'etiqueta' => $tema['nombre'],
-                        'esGrupo'  => false,
-                        'inicio'   => $tema['fecha_inicio'],
-                        'fin'      => $tema['fecha_fin'] ?? $tema['fecha_inicio'],
+                        'esGrupo' => false,
+                        'inicio' => $tema['fecha_inicio'],
+                        'fin' => $tema['fecha_fin'] ?? $tema['fecha_inicio'],
                     ];
                 }
             }
@@ -183,8 +181,8 @@ class PlaneacionCicloExcelService
     private function estiloEncabezado(): array
     {
         return [
-            'font'      => ['bold' => true, 'color' => ['rgb' => 'FFFFFF']],
-            'fill'      => ['fillType' => Fill::FILL_SOLID, 'startColor' => ['rgb' => self::COLOR_ENCABEZADO]],
+            'font' => ['bold' => true, 'color' => ['rgb' => 'FFFFFF']],
+            'fill' => ['fillType' => Fill::FILL_SOLID, 'startColor' => ['rgb' => self::COLOR_ENCABEZADO]],
             'alignment' => ['horizontal' => Alignment::HORIZONTAL_CENTER],
         ];
     }

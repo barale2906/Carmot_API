@@ -7,35 +7,32 @@ trait HasEpsFilterScopes
     /**
      * Scope para búsqueda por nombre o dirección.
      *
-     * @param \Illuminate\Database\Eloquent\Builder $query
-     * @param string $search
+     * @param  \Illuminate\Database\Eloquent\Builder  $query
      * @return \Illuminate\Database\Eloquent\Builder
      */
     public function scopeSearch($query, string $search)
     {
         return $query->where(function ($q) use ($search) {
-            $q->where('nombre', 'like', '%' . $search . '%')
-              ->orWhere('direccion', 'like', '%' . $search . '%');
+            $q->where('nombre', 'like', '%'.$search.'%')
+                ->orWhere('direccion', 'like', '%'.$search.'%');
         });
     }
 
     /**
      * Scope para filtrar por nombre exacto (like).
      *
-     * @param \Illuminate\Database\Eloquent\Builder $query
-     * @param string $nombre
+     * @param  \Illuminate\Database\Eloquent\Builder  $query
      * @return \Illuminate\Database\Eloquent\Builder
      */
     public function scopeByNombre($query, string $nombre)
     {
-        return $query->where('nombre', 'like', '%' . $nombre . '%');
+        return $query->where('nombre', 'like', '%'.$nombre.'%');
     }
 
     /**
      * Scope para filtrar por status.
      *
-     * @param \Illuminate\Database\Eloquent\Builder $query
-     * @param int $status
+     * @param  \Illuminate\Database\Eloquent\Builder  $query
      * @return \Illuminate\Database\Eloquent\Builder
      */
     public function scopeByStatus($query, int $status)
@@ -46,8 +43,7 @@ trait HasEpsFilterScopes
     /**
      * Scope para aplicar múltiples filtros de manera dinámica.
      *
-     * @param \Illuminate\Database\Eloquent\Builder $query
-     * @param array $filters
+     * @param  \Illuminate\Database\Eloquent\Builder  $query
      * @return \Illuminate\Database\Eloquent\Builder
      */
     public function scopeWithFilters($query, array $filters)

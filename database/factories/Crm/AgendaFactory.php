@@ -19,19 +19,17 @@ class AgendaFactory extends Factory
     public function definition(): array
     {
         return [
-            'referido_id'   => Referido::all()->random()->id,
-            'agendador_id'  => User::all()->random()->id,
-            'fecha'         => fake()->date(),
-            'hora'          => fake()->time(),
-            'jornada'       => fake()->randomElement(['am', 'pm']),
-            'status'        => fake()->randomElement([0, 1, 2, 3, 4]),
+            'referido_id' => Referido::all()->random()->id,
+            'agendador_id' => User::all()->random()->id,
+            'fecha' => fake()->date(),
+            'hora' => fake()->time(),
+            'jornada' => fake()->randomElement(['am', 'pm']),
+            'status' => fake()->randomElement([0, 1, 2, 3, 4]),
         ];
     }
 
     /**
      * Indica que la agenda está eliminada suavemente.
-     *
-     * @return static
      */
     public function deleted(): static
     {
@@ -42,8 +40,6 @@ class AgendaFactory extends Factory
 
     /**
      * Indica que la agenda fue eliminada recientemente.
-     *
-     * @return static
      */
     public function recentlyDeleted(): static
     {
@@ -54,8 +50,6 @@ class AgendaFactory extends Factory
 
     /**
      * Indica que la agenda fue eliminada hace mucho tiempo.
-     *
-     * @return static
      */
     public function oldDeleted(): static
     {

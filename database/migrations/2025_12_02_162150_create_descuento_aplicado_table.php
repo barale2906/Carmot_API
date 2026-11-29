@@ -2,8 +2,8 @@
 
 use Illuminate\Database\Migrations\Migration;
 use Illuminate\Database\Schema\Blueprint;
-use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Schema;
 
 return new class extends Migration
 {
@@ -12,8 +12,6 @@ return new class extends Migration
      *
      * Crea la tabla descuento_aplicado que registra el historial
      * de descuentos aplicados a diferentes conceptos de pago.
-     *
-     * @return void
      */
     public function up(): void
     {
@@ -43,24 +41,24 @@ return new class extends Migration
 
             // Foreign keys
             $table->foreign('descuento_id')
-                  ->references('id')
-                  ->on('descuentos')
-                  ->onDelete('restrict');
+                ->references('id')
+                ->on('descuentos')
+                ->onDelete('restrict');
 
             $table->foreign('producto_id')
-                  ->references('id')
-                  ->on('lp_productos')
-                  ->onDelete('set null');
+                ->references('id')
+                ->on('lp_productos')
+                ->onDelete('set null');
 
             $table->foreign('lista_precio_id')
-                  ->references('id')
-                  ->on('lp_listas_precios')
-                  ->onDelete('set null');
+                ->references('id')
+                ->on('lp_listas_precios')
+                ->onDelete('set null');
 
             $table->foreign('sede_id')
-                  ->references('id')
-                  ->on('sedes')
-                  ->onDelete('set null');
+                ->references('id')
+                ->on('sedes')
+                ->onDelete('set null');
 
             // Índices
             $table->index('descuento_id', 'idx_descuento');
@@ -87,12 +85,9 @@ return new class extends Migration
      * Revierte las migraciones.
      *
      * Elimina la tabla descuento_aplicado si existe.
-     *
-     * @return void
      */
     public function down(): void
     {
         Schema::dropIfExists('descuento_aplicado');
     }
 };
-

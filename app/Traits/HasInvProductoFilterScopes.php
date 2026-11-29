@@ -13,23 +13,21 @@ trait HasInvProductoFilterScopes
     /**
      * Búsqueda por nombre o código.
      *
-     * @param \Illuminate\Database\Eloquent\Builder $query
-     * @param string $search
+     * @param  \Illuminate\Database\Eloquent\Builder  $query
      * @return \Illuminate\Database\Eloquent\Builder
      */
     public function scopeSearch($query, string $search)
     {
         return $query->where(function ($q) use ($search) {
-            $q->where('nombre', 'like', '%' . $search . '%')
-              ->orWhere('codigo', 'like', '%' . $search . '%');
+            $q->where('nombre', 'like', '%'.$search.'%')
+                ->orWhere('codigo', 'like', '%'.$search.'%');
         });
     }
 
     /**
      * Filtro exacto por status.
      *
-     * @param \Illuminate\Database\Eloquent\Builder $query
-     * @param int $status
+     * @param  \Illuminate\Database\Eloquent\Builder  $query
      * @return \Illuminate\Database\Eloquent\Builder
      */
     public function scopeByStatus($query, int $status)
@@ -40,8 +38,7 @@ trait HasInvProductoFilterScopes
     /**
      * Filtro por tipo de producto (simple, kit, grupo).
      *
-     * @param \Illuminate\Database\Eloquent\Builder $query
-     * @param string $tipo
+     * @param  \Illuminate\Database\Eloquent\Builder  $query
      * @return \Illuminate\Database\Eloquent\Builder
      */
     public function scopeByTipo($query, string $tipo)
@@ -52,8 +49,7 @@ trait HasInvProductoFilterScopes
     /**
      * Filtro por categoría.
      *
-     * @param \Illuminate\Database\Eloquent\Builder $query
-     * @param int $categoriaId
+     * @param  \Illuminate\Database\Eloquent\Builder  $query
      * @return \Illuminate\Database\Eloquent\Builder
      */
     public function scopeByCategoria($query, int $categoriaId)
@@ -64,8 +60,7 @@ trait HasInvProductoFilterScopes
     /**
      * Filtro por grupo padre: devuelve solo las variantes del grupo indicado.
      *
-     * @param \Illuminate\Database\Eloquent\Builder $query
-     * @param int $productoPadreId
+     * @param  \Illuminate\Database\Eloquent\Builder  $query
      * @return \Illuminate\Database\Eloquent\Builder
      */
     public function scopeByProductoPadre($query, int $productoPadreId)
@@ -76,8 +71,7 @@ trait HasInvProductoFilterScopes
     /**
      * Aplica todos los filtros disponibles para productos.
      *
-     * @param \Illuminate\Database\Eloquent\Builder $query
-     * @param array $filters
+     * @param  \Illuminate\Database\Eloquent\Builder  $query
      * @return \Illuminate\Database\Eloquent\Builder
      */
     public function scopeWithFilters($query, array $filters)

@@ -17,12 +17,12 @@ class PoblacionFactory extends Factory
     public function definition(): array
     {
         return [
-            'pais'      => 'Colombia',
+            'pais' => 'Colombia',
             'provincia' => fake()->randomElement(['Antioquia', 'Cundinamarca', 'Boyacá', 'Valle del Cauca', 'Santander']),
-            'nombre'    => fake()->city(),
-            'latitud'   => fake()->latitude(-4.23, 12.44),
-            'longitud'  => fake()->longitude(-81.73, -66.87),
-            'status'    => 1,
+            'nombre' => fake()->city(),
+            'latitud' => fake()->latitude(-4.23, 12.44),
+            'longitud' => fake()->longitude(-81.73, -66.87),
+            'status' => 1,
         ];
     }
 

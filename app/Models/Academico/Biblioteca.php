@@ -18,26 +18,23 @@ use Illuminate\Database\Eloquent\SoftDeletes;
  * una relación muchos a muchos con los cursos a los que pertenecen.
  * Implementa soft delete y scopes de filtrado avanzado.
  *
- * @property int         $id
- * @property string      $nombre               Nombre descriptivo del documento.
- * @property string|null $ruta                 Ruta relativa en el disco público.
- * @property string|null $tipo_archivo         Extensión del archivo (pdf, docx, …).
- * @property int|null    $tamanio              Tamaño en bytes.
- * @property int         $status               Estado del documento (1=activo, 0=inactivo).
- * @property \Carbon\Carbon|null $fecha_carga         Fecha en que se subió el documento.
+ * @property int $id
+ * @property string $nombre Nombre descriptivo del documento.
+ * @property string|null $ruta Ruta relativa en el disco público.
+ * @property string|null $tipo_archivo Extensión del archivo (pdf, docx, …).
+ * @property int|null $tamanio Tamaño en bytes.
+ * @property int $status Estado del documento (1=activo, 0=inactivo).
+ * @property \Carbon\Carbon|null $fecha_carga Fecha en que se subió el documento.
  * @property \Carbon\Carbon|null $fecha_obsolescencia Fecha a partir de la cual el documento es obsoleto.
  * @property \Carbon\Carbon|null $created_at
  * @property \Carbon\Carbon|null $updated_at
  * @property \Carbon\Carbon|null $deleted_at
- *
  * @property-read \Illuminate\Database\Eloquent\Collection<int, \App\Models\Academico\Curso> $cursos
  * @property-read int|null $cursos_count
- *
- * @package App\Models\Academico
  */
 class Biblioteca extends Model
 {
-    use HasFactory, SoftDeletes, HasFilterScopes, HasSortingScopes, HasRelationScopes, HasActiveStatus;
+    use HasActiveStatus, HasFactory, HasFilterScopes, HasRelationScopes, HasSortingScopes, SoftDeletes;
 
     protected $table = 'biblioteca';
 
@@ -46,10 +43,10 @@ class Biblioteca extends Model
     protected $dates = ['deleted_at', 'fecha_carga', 'fecha_obsolescencia'];
 
     protected $casts = [
-        'fecha_carga'          => 'date',
-        'fecha_obsolescencia'  => 'date',
-        'tamanio'              => 'integer',
-        'status'               => 'integer',
+        'fecha_carga' => 'date',
+        'fecha_obsolescencia' => 'date',
+        'tamanio' => 'integer',
+        'status' => 'integer',
     ];
 
     // -------------------------------------------------------------------------
@@ -62,7 +59,7 @@ class Biblioteca extends Model
     public function cursos(): BelongsToMany
     {
         return $this->belongsToMany(Curso::class, 'biblioteca_curso')
-                    ->withTimestamps();
+            ->withTimestamps();
     }
 
     // -------------------------------------------------------------------------
@@ -74,7 +71,7 @@ class Biblioteca extends Model
      */
     public function scopeSearch($query, string $search)
     {
-        return $query->where('nombre', 'like', '%' . $search . '%');
+        return $query->where('nombre', 'like', '%'.$search.'%');
     }
 
     /**
@@ -84,7 +81,7 @@ class Biblioteca extends Model
     {
         return $query->where(function ($q) {
             $q->whereNull('fecha_obsolescencia')
-              ->orWhere('fecha_obsolescencia', '>=', now()->toDateString());
+                ->orWhere('fecha_obsolescencia', '>=', now()->toDateString());
         });
     }
 
@@ -94,7 +91,7 @@ class Biblioteca extends Model
     public function scopeObsoletos($query)
     {
         return $query->whereNotNull('fecha_obsolescencia')
-                     ->where('fecha_obsolescencia', '<', now()->toDateString());
+            ->where('fecha_obsolescencia', '<', now()->toDateString());
     }
 
     /**

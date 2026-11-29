@@ -23,21 +23,20 @@ use Illuminate\Support\Collection;
  *
  * Lo consumen los endpoints de sábana y consolidado, la evaluación de cierre de la
  * matrícula y el bloque de documentos que la imprime, para que todos calculen lo mismo.
- *
- * @package App\Services\Academico
  */
 class SabanaNotasService
 {
     public const ESTADO_PENDIENTE = 'pendiente';
-    public const ESTADO_APROBADO  = 'aprobado';
+
+    public const ESTADO_APROBADO = 'aprobado';
+
     public const ESTADO_REPROBADO = 'reprobado';
 
     /**
      * Calcula la sábana de notas de un estudiante.
      *
-     * @param int      $estudianteId
-     * @param int|null $cicloId Restringe la matrícula a un ciclo.
-     * @param int|null $cursoId Restringe la matrícula a un curso.
+     * @param  int|null  $cicloId  Restringe la matrícula a un ciclo.
+     * @param  int|null  $cursoId  Restringe la matrícula a un curso.
      * @return array<string, mixed>|null Null si el estudiante no tiene matrícula activa.
      */
     public function porEstudiante(int $estudianteId, ?int $cicloId = null, ?int $cursoId = null): ?array
@@ -57,7 +56,7 @@ class SabanaNotasService
 
         $matricula = $matriculaQuery->with(['curso', 'ciclo'])->first();
 
-        if (!$matricula) {
+        if (! $matricula) {
             return null;
         }
 
@@ -67,14 +66,13 @@ class SabanaNotasService
     /**
      * Calcula la sábana de notas a partir de una matrícula.
      *
-     * @param Matricula $matricula
      * @return array<string, mixed>|null Null si la matrícula no tiene estudiante o ciclo.
      */
     public function porMatricula(Matricula $matricula): ?array
     {
         $matricula->loadMissing(['curso', 'ciclo', 'estudiante']);
 
-        if (!$matricula->estudiante || !$matricula->ciclo) {
+        if (! $matricula->estudiante || ! $matricula->ciclo) {
             return null;
         }
 
@@ -84,7 +82,6 @@ class SabanaNotasService
     /**
      * Sábana grupal: el resultado de cada estudiante con matrícula activa en algún ciclo del grupo.
      *
-     * @param Grupo $grupo
      * @return array<string, mixed>|null Null si el módulo del grupo no tiene esquema activo.
      */
     public function porGrupo(Grupo $grupo): ?array
@@ -99,7 +96,7 @@ class SabanaNotasService
 
         $calculo = $this->resultadosGrupo($grupo, $matriculas->pluck('estudiante_id'));
 
-        if (!$calculo) {
+        if (! $calculo) {
             return null;
         }
 
@@ -108,11 +105,11 @@ class SabanaNotasService
         ] + $calculo['resultados'][$matricula->estudiante_id])->values();
 
         return [
-            'grupo'                 => ['id' => $grupo->id, 'nombre' => $grupo->nombre],
-            'modulo'                => ['id' => $grupo->modulo->id, 'nombre' => $grupo->modulo->nombre],
-            'esquema_calificacion'  => $calculo['esquema']->load(['modulo', 'grupo', 'profesor', 'tiposNota']),
-            'estudiantes'           => $estudiantes->all(),
-            'total_estudiantes'     => $estudiantes->count(),
+            'grupo' => ['id' => $grupo->id, 'nombre' => $grupo->nombre],
+            'modulo' => ['id' => $grupo->modulo->id, 'nombre' => $grupo->modulo->nombre],
+            'esquema_calificacion' => $calculo['esquema']->load(['modulo', 'grupo', 'profesor', 'tiposNota']),
+            'estudiantes' => $estudiantes->all(),
+            'total_estudiantes' => $estudiantes->count(),
             'estudiantes_con_notas' => $estudiantes->where('completo', true)->count(),
         ];
     }
@@ -121,10 +118,9 @@ class SabanaNotasService
      * Resultado del módulo del grupo para cada estudiante indicado, con tres consultas
      * (esquema, notas y recuperaciones) sin importar cuántos estudiantes sean.
      *
-     * @param Grupo                $grupo
-     * @param Collection<int, int> $estudianteIds
+     * @param  Collection<int, int>  $estudianteIds
      * @return array{esquema: EsquemaCalificacion, resultados: array<int, array<string, mixed>>}|null
-     *         Null si el módulo del grupo no tiene esquema activo.
+     *                                                                                                Null si el módulo del grupo no tiene esquema activo.
      */
     public function resultadosGrupo(Grupo $grupo, Collection $estudianteIds): ?array
     {
@@ -132,7 +128,7 @@ class SabanaNotasService
             ->with(['tiposNota' => fn ($q) => $q->orderBy('orden')])
             ->first();
 
-        if (!$esquema) {
+        if (! $esquema) {
             return null;
         }
 
@@ -150,7 +146,7 @@ class SabanaNotasService
             ->get()
             ->keyBy('estudiante_id');
 
-        $cerrados        = $grupo->idsEstudiantesConNotasCerradas();
+        $cerrados = $grupo->idsEstudiantesConNotasCerradas();
         $notaAprobatoria = (float) config('academico.nota_aprobatoria');
 
         $resultados = [];
@@ -170,27 +166,25 @@ class SabanaNotasService
     /**
      * Resultado de un estudiante en un módulo.
      *
-     * @param Collection<int, \App\Models\Academico\TipoNotaEsquema> $tipos
-     * @param Collection<int, NotaEstudiante>                        $notas Notas del estudiante en el esquema.
-     * @param RecuperacionNota|null                                  $recuperacion
-     * @param bool                                                   $cerrado Notas cerradas por el ciclo.
-     * @param float                                                  $notaAprobatoria
+     * @param  Collection<int, \App\Models\Academico\TipoNotaEsquema>  $tipos
+     * @param  Collection<int, NotaEstudiante>  $notas  Notas del estudiante en el esquema.
+     * @param  bool  $cerrado  Notas cerradas por el ciclo.
      * @return array<string, mixed>
      */
     private function resultado(Collection $tipos, Collection $notas, ?RecuperacionNota $recuperacion, bool $cerrado, float $notaAprobatoria): array
     {
-        $porTipo   = $notas->keyBy('tipo_nota_esquema_id');
+        $porTipo = $notas->keyBy('tipo_nota_esquema_id');
         $notaFinal = round((float) $notas->sum('nota_ponderada'), 2);
-        $completo  = $tipos->isNotEmpty() && $tipos->every(fn ($tipo) => $porTipo->has($tipo->id));
+        $completo = $tipos->isNotEmpty() && $tipos->every(fn ($tipo) => $porTipo->has($tipo->id));
 
         $apruebaPorNotas = $completo && $notaFinal >= $notaAprobatoria;
-        $reprobadoNotas  = $completo && !$apruebaPorNotas;
+        $reprobadoNotas = $completo && ! $apruebaPorNotas;
         $cuentaRecuperar = $reprobadoNotas && $recuperacion !== null;
 
         $notaDefinitiva = match (true) {
             $cuentaRecuperar => (float) $recuperacion->nota,
-            $completo        => $notaFinal,
-            default          => null,
+            $completo => $notaFinal,
+            default => null,
         };
         $aprobado = $apruebaPorNotas || ($cuentaRecuperar && $notaDefinitiva >= $notaAprobatoria);
 
@@ -199,53 +193,51 @@ class SabanaNotasService
                 $nota = $porTipo->get($tipo->id);
 
                 return [
-                    'id'             => $tipo->id,
-                    'nombre_tipo'    => $tipo->nombre_tipo,
-                    'peso'           => (float) $tipo->peso,
-                    'nota'           => $nota ? (float) $nota->nota : null,
+                    'id' => $tipo->id,
+                    'nombre_tipo' => $tipo->nombre_tipo,
+                    'peso' => (float) $tipo->peso,
+                    'nota' => $nota ? (float) $nota->nota : null,
                     'nota_ponderada' => $nota ? (float) $nota->nota_ponderada : null,
-                    'pendiente'      => !$nota,
+                    'pendiente' => ! $nota,
                 ];
             })->values()->all(),
-            'nota_final'      => $notaFinal,
-            'completo'        => $completo,
-            'recuperacion'    => $recuperacion ? [
-                'id'             => $recuperacion->id,
-                'nota'           => (float) $recuperacion->nota,
+            'nota_final' => $notaFinal,
+            'completo' => $completo,
+            'recuperacion' => $recuperacion ? [
+                'id' => $recuperacion->id,
+                'nota' => (float) $recuperacion->nota,
                 'fecha_registro' => $recuperacion->fecha_registro?->format('Y-m-d'),
-                'observaciones'  => $recuperacion->observaciones,
+                'observaciones' => $recuperacion->observaciones,
             ] : null,
             'nota_definitiva' => $notaDefinitiva,
-            'aprobado'        => $aprobado,
-            'estado'          => match (true) {
-                !$completo => self::ESTADO_PENDIENTE,
-                $aprobado  => self::ESTADO_APROBADO,
-                default    => self::ESTADO_REPROBADO,
+            'aprobado' => $aprobado,
+            'estado' => match (true) {
+                ! $completo => self::ESTADO_PENDIENTE,
+                $aprobado => self::ESTADO_APROBADO,
+                default => self::ESTADO_REPROBADO,
             },
-            'puede_recuperar' => $reprobadoNotas && !$cerrado,
-            'notas_cerradas'  => $cerrado,
+            'puede_recuperar' => $reprobadoNotas && ! $cerrado,
+            'notas_cerradas' => $cerrado,
         ];
     }
 
     /**
      * Arma la estructura de la sábana para un estudiante y su matrícula.
      *
-     * @param User      $estudiante
-     * @param Matricula $matricula
      * @return array<string, mixed>
      */
     private function construir(User $estudiante, Matricula $matricula): array
     {
-        $grupos           = $matricula->ciclo->grupos()->with('modulo')->get();
-        $estudianteIds    = collect([$estudiante->id]);
-        $modulosData      = [];
-        $sumaDefinitivas  = 0;
+        $grupos = $matricula->ciclo->grupos()->with('modulo')->get();
+        $estudianteIds = collect([$estudiante->id]);
+        $modulosData = [];
+        $sumaDefinitivas = 0;
         $modulosCompletos = 0;
 
         foreach ($grupos as $grupo) {
             $calculo = $this->resultadosGrupo($grupo, $estudianteIds);
 
-            if (!$calculo) {
+            if (! $calculo) {
                 continue;
             }
 
@@ -258,15 +250,15 @@ class SabanaNotasService
 
             $modulosData[] = [
                 'modulo' => [
-                    'id'     => $grupo->modulo->id,
+                    'id' => $grupo->modulo->id,
                     'nombre' => $grupo->modulo->nombre,
                 ],
                 'grupo' => [
-                    'id'     => $grupo->id,
+                    'id' => $grupo->id,
                     'nombre' => $grupo->nombre,
                 ],
                 'esquema_calificacion' => [
-                    'id'             => $calculo['esquema']->id,
+                    'id' => $calculo['esquema']->id,
                     'nombre_esquema' => $calculo['esquema']->nombre_esquema,
                 ],
             ] + $fila;
@@ -275,17 +267,17 @@ class SabanaNotasService
         return [
             'estudiante' => $this->datosEstudiante($estudiante),
             'curso' => [
-                'id'     => $matricula->curso->id,
+                'id' => $matricula->curso->id,
                 'nombre' => $matricula->curso->nombre,
             ],
             'ciclo' => [
-                'id'             => $matricula->ciclo->id,
-                'nombre'         => $matricula->ciclo->nombre,
+                'id' => $matricula->ciclo->id,
+                'nombre' => $matricula->ciclo->nombre,
                 'notas_cerradas' => $matricula->ciclo->notasCerradas(),
             ],
-            'modulos'           => $modulosData,
-            'promedio_general'  => $modulosCompletos > 0 ? round($sumaDefinitivas / $modulosCompletos, 2) : null,
-            'total_modulos'     => count($modulosData),
+            'modulos' => $modulosData,
+            'promedio_general' => $modulosCompletos > 0 ? round($sumaDefinitivas / $modulosCompletos, 2) : null,
+            'total_modulos' => count($modulosData),
             'modulos_completos' => $modulosCompletos,
         ];
     }
@@ -293,15 +285,14 @@ class SabanaNotasService
     /**
      * Datos de identificación del estudiante que viajan en las sábanas.
      *
-     * @param User $estudiante
      * @return array<string, mixed>
      */
     private function datosEstudiante(User $estudiante): array
     {
         return [
-            'id'        => $estudiante->id,
-            'name'      => $estudiante->name,
-            'email'     => $estudiante->email,
+            'id' => $estudiante->id,
+            'name' => $estudiante->name,
+            'email' => $estudiante->email,
             'documento' => $estudiante->documento,
         ];
     }

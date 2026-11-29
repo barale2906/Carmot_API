@@ -97,7 +97,7 @@ class DocPlantillaVersionResolverTest extends TestCase
     {
         $tipo = DocTipoDocumento::factory()->conformaMatricula()->create();
 
-        $matricula                  = new Matricula();
+        $matricula = new Matricula;
         $matricula->fecha_matricula = '2024-05-20';
 
         $this->assertSame(
@@ -110,7 +110,7 @@ class DocPlantillaVersionResolverTest extends TestCase
     public function un_tipo_sin_campo_de_fecha_usa_la_fecha_de_impresion(): void
     {
         $tipo = DocTipoDocumento::factory()->create([
-            'conforma_matricula'     => true,
+            'conforma_matricula' => true,
             'campo_fecha_referencia' => null,
         ]);
 
@@ -125,6 +125,6 @@ class DocPlantillaVersionResolverTest extends TestCase
     {
         $tipo = DocTipoDocumento::factory()->sinFecha()->create();
 
-        $this->assertNull($this->resolver->fechaReferencia($tipo, new Matricula()));
+        $this->assertNull($this->resolver->fechaReferencia($tipo, new Matricula));
     }
 }

@@ -12,8 +12,6 @@ return new class extends Migration
      * Elimina `pdf_path` de doc_documentos. Los PDF se arman en el momento en que
      * se solicitan a partir de `contenido_renderizado`, así que guardar el archivo
      * y su ruta era una copia redundante de información que el documento ya tiene.
-     *
-     * @return void
      */
     public function up(): void
     {
@@ -26,8 +24,6 @@ return new class extends Migration
      * Revierte las migraciones.
      *
      * Restituye la columna `pdf_path`.
-     *
-     * @return void
      */
     public function down(): void
     {

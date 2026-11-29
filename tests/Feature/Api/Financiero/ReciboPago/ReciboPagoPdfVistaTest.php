@@ -27,8 +27,8 @@ class ReciboPagoPdfVistaTest extends TestCase
         $recibo->load(['sede', 'estudiante', 'cajero', 'matricula.curso', 'conceptosPago', 'mediosPago']);
 
         return view('recibos-pago.pdf', [
-            'recibo'          => $recibo,
-            'logoBase64'      => null,
+            'recibo' => $recibo,
+            'logoBase64' => null,
             'itemsInventario' => collect(),
         ])->render();
     }
@@ -36,20 +36,20 @@ class ReciboPagoPdfVistaTest extends TestCase
     private function crearRecibo(): ReciboPago
     {
         $estudiante = User::factory()->create(['documento' => '1098765432']);
-        $cajero     = User::factory()->create();
-        $curso      = Curso::factory()->create(['nombre' => 'Electricidad Automotriz Básica']);
-        $matricula  = Matricula::factory()->create([
-            'estudiante_id'         => $estudiante->id,
-            'curso_id'              => $curso->id,
+        $cajero = User::factory()->create();
+        $curso = Curso::factory()->create(['nombre' => 'Electricidad Automotriz Básica']);
+        $matricula = Matricula::factory()->create([
+            'estudiante_id' => $estudiante->id,
+            'curso_id' => $curso->id,
             'lp_precio_producto_id' => null,
         ]);
 
         return ReciboPago::factory()->create([
-            'sede_id'       => Sede::factory()->create(['codigo_academico' => 'TEST'])->id,
+            'sede_id' => Sede::factory()->create(['codigo_academico' => 'TEST'])->id,
             'estudiante_id' => $estudiante->id,
-            'cajero_id'     => $cajero->id,
-            'matricula_id'  => $matricula->id,
-            'origen'        => ReciboPago::ORIGEN_ACADEMICO,
+            'cajero_id' => $cajero->id,
+            'matricula_id' => $matricula->id,
+            'origen' => ReciboPago::ORIGEN_ACADEMICO,
         ]);
     }
 
@@ -81,8 +81,8 @@ class ReciboPagoPdfVistaTest extends TestCase
 
         $html = $this->renderizar($recibo);
 
-        $posMedios       = strpos($html, 'Medios de pago</div>');
-        $posResponsable  = strpos($html, 'Responsable: <strong>' . e($recibo->cajero->name));
+        $posMedios = strpos($html, 'Medios de pago</div>');
+        $posResponsable = strpos($html, 'Responsable: <strong>'.e($recibo->cajero->name));
 
         $this->assertNotFalse($posMedios);
         $this->assertNotFalse($posResponsable);

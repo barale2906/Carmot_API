@@ -34,7 +34,7 @@ class ImportarDemoWebTest extends TestCase
             $table->string('nombre');
         });
 
-        $this->volcado = sys_get_temp_dir() . '/demo_web_' . uniqid() . '.sql';
+        $this->volcado = sys_get_temp_dir().'/demo_web_'.uniqid().'.sql';
         $this->artisan('demo:exportar', ['--file' => $this->volcado])->assertSuccessful();
     }
 

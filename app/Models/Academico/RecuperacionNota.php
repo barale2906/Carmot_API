@@ -29,7 +29,6 @@ use Illuminate\Database\Eloquent\SoftDeletes;
  * @property \Carbon\Carbon $created_at
  * @property \Carbon\Carbon $updated_at
  * @property \Carbon\Carbon|null $deleted_at
- *
  * @property-read User $estudiante
  * @property-read Grupo $grupo
  * @property-read Modulo $modulo
@@ -37,7 +36,7 @@ use Illuminate\Database\Eloquent\SoftDeletes;
  */
 class RecuperacionNota extends Model
 {
-    use SoftDeletes, HasFilterScopes, HasGenericScopes, HasSortingScopes, HasRelationScopes;
+    use HasFilterScopes, HasGenericScopes, HasRelationScopes, HasSortingScopes, SoftDeletes;
 
     protected $guarded = ['id', 'created_at', 'updated_at'];
 
@@ -47,14 +46,12 @@ class RecuperacionNota extends Model
      * @var array
      */
     protected $casts = [
-        'nota'           => 'decimal:2',
+        'nota' => 'decimal:2',
         'fecha_registro' => 'date',
     ];
 
     /**
      * Estudiante que presenta la recuperación.
-     *
-     * @return BelongsTo
      */
     public function estudiante(): BelongsTo
     {
@@ -63,8 +60,6 @@ class RecuperacionNota extends Model
 
     /**
      * Grupo donde el estudiante cursó el módulo.
-     *
-     * @return BelongsTo
      */
     public function grupo(): BelongsTo
     {
@@ -73,8 +68,6 @@ class RecuperacionNota extends Model
 
     /**
      * Módulo que se recupera.
-     *
-     * @return BelongsTo
      */
     public function modulo(): BelongsTo
     {
@@ -83,8 +76,6 @@ class RecuperacionNota extends Model
 
     /**
      * Usuario que registró la recuperación.
-     *
-     * @return BelongsTo
      */
     public function registradoPor(): BelongsTo
     {
@@ -93,8 +84,6 @@ class RecuperacionNota extends Model
 
     /**
      * Obtiene los campos permitidos para ordenamiento.
-     *
-     * @return array
      */
     protected function getAllowedSortFields(): array
     {
@@ -103,8 +92,6 @@ class RecuperacionNota extends Model
 
     /**
      * Obtiene las relaciones permitidas para este modelo.
-     *
-     * @return array
      */
     protected function getAllowedRelations(): array
     {
@@ -113,8 +100,6 @@ class RecuperacionNota extends Model
 
     /**
      * Obtiene las relaciones por defecto a cargar.
-     *
-     * @return array
      */
     protected function getDefaultRelations(): array
     {
@@ -123,8 +108,6 @@ class RecuperacionNota extends Model
 
     /**
      * Obtiene las relaciones que pueden ser contadas.
-     *
-     * @return array
      */
     protected function getCountableRelations(): array
     {
@@ -134,8 +117,8 @@ class RecuperacionNota extends Model
     /**
      * Scope para aplicar múltiples filtros de manera dinámica.
      *
-     * @param \Illuminate\Database\Eloquent\Builder $query
-     * @param array $filters estudiante_id, grupo_id, modulo_id, include_trashed, only_trashed
+     * @param  \Illuminate\Database\Eloquent\Builder  $query
+     * @param  array  $filters  estudiante_id, grupo_id, modulo_id, include_trashed, only_trashed
      * @return \Illuminate\Database\Eloquent\Builder
      */
     public function scopeWithFilters($query, array $filters)

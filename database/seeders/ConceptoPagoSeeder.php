@@ -27,89 +27,89 @@ class ConceptoPagoSeeder extends Seeder
             // ── Tipo 0: Cartera ───────────────────────────────────────────────
             [
                 'nombre' => ConceptoPago::MATRICULA,          // 'Matrícula'
-                'tipo'   => 0,
-                'valor'  => 0.00,
+                'tipo' => 0,
+                'valor' => 0.00,
             ],
             [
                 'nombre' => ConceptoPago::MENSUALIDAD,        // 'Pago de mensualidad'
-                'tipo'   => 0,
-                'valor'  => 0.00,
+                'tipo' => 0,
+                'valor' => 0.00,
             ],
             [
                 'nombre' => ConceptoPago::INICIAL_ACUERDO,    // 'Inicial Acuerdo'
-                'tipo'   => 0,
-                'valor'  => 0.00,
+                'tipo' => 0,
+                'valor' => 0.00,
             ],
             [
                 'nombre' => ConceptoPago::CUOTA_ACUERDO,      // 'Cuota Acuerdo'
-                'tipo'   => 0,
-                'valor'  => 0.00,
+                'tipo' => 0,
+                'valor' => 0.00,
             ],
             [
                 'nombre' => ConceptoPago::DESCUENTO,          // 'Descuento pronto pago'
-                'tipo'   => 0,
-                'valor'  => 0.00,
+                'tipo' => 0,
+                'valor' => 0.00,
             ],
 
             // ── Tipo 1: Financiero ────────────────────────────────────────────
             [
                 'nombre' => 'Recargo por pago con tarjeta',
-                'tipo'   => 1,
-                'valor'  => 5000.00,
+                'tipo' => 1,
+                'valor' => 5000.00,
             ],
             [
                 'nombre' => 'Recargo por mora',
-                'tipo'   => 1,
-                'valor'  => 10000.00,
+                'tipo' => 1,
+                'valor' => 10000.00,
             ],
             [
                 'nombre' => 'Cobro por reposición de clase',
-                'tipo'   => 1,
-                'valor'  => 50000.00,
+                'tipo' => 1,
+                'valor' => 50000.00,
             ],
 
             // ── Tipo 2: Inventario ────────────────────────────────────────────
             [
                 'nombre' => 'Cobro adicional por material',
-                'tipo'   => 2,
-                'valor'  => 0.00,
+                'tipo' => 2,
+                'valor' => 0.00,
             ],
             [
                 'nombre' => 'Pago de uniforme',
-                'tipo'   => 2,
-                'valor'  => 0.00,
+                'tipo' => 2,
+                'valor' => 0.00,
             ],
             [
                 'nombre' => 'Cobro por material didáctico',
-                'tipo'   => 2,
-                'valor'  => 0.00,
+                'tipo' => 2,
+                'valor' => 0.00,
             ],
 
             // ── Tipo 3: Otro ──────────────────────────────────────────────────
             [
                 'nombre' => 'Pago de certificado',
-                'tipo'   => 3,
-                'valor'  => 25000.00,
+                'tipo' => 3,
+                'valor' => 25000.00,
             ],
             [
                 'nombre' => 'Diploma',
-                'tipo'   => 3,
-                'valor'  => 30000.00,
+                'tipo' => 3,
+                'valor' => 30000.00,
             ],
             [
                 'nombre' => 'Sábana de notas',
-                'tipo'   => 3,
-                'valor'  => 15000.00,
+                'tipo' => 3,
+                'valor' => 15000.00,
             ],
             [
                 'nombre' => 'Exámenes médicos',
-                'tipo'   => 3,
-                'valor'  => 0.00,
+                'tipo' => 3,
+                'valor' => 0.00,
             ],
             [
                 'nombre' => 'Recuperación de módulo',
-                'tipo'   => 3,
-                'valor'  => 0.00,
+                'tipo' => 3,
+                'valor' => 0.00,
             ],
         ];
 

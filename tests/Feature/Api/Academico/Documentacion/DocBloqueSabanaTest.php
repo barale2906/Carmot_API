@@ -13,7 +13,6 @@ use App\Models\Academico\TipoNotaEsquema;
 use App\Models\User;
 use App\Services\Academico\Documentacion\DocGeneracionService;
 use App\Services\Academico\SabanaNotasService;
-use Carbon\Carbon;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Spatie\Permission\Models\Permission;
 use Tests\TestCase;
@@ -45,7 +44,7 @@ class DocBloqueSabanaTest extends TestCase
         $this->usuario->givePermissionTo(['aca_notas', 'aca_docPlantillas']);
 
         $this->tipo = DocTipoDocumento::factory()->conformaMatricula()->create([
-            'nombre'         => 'Certificado de notas',
+            'nombre' => 'Certificado de notas',
         ]);
 
         $this->matricula = $this->matriculaConNotas();
@@ -53,14 +52,12 @@ class DocBloqueSabanaTest extends TestCase
 
     /**
      * Arma una matrícula con un ciclo, un grupo, su esquema y dos notas registradas.
-     *
-     * @return Matricula
      */
     private function matriculaConNotas(): Matricula
     {
         $matricula = Matricula::factory()->create([
             'fecha_matricula' => '2024-06-15',
-            'status'          => 1,
+            'status' => 1,
         ]);
 
         $grupo = Grupo::factory()->create(['status' => 1]);
@@ -68,11 +65,11 @@ class DocBloqueSabanaTest extends TestCase
         $ciclo->grupos()->attach($grupo->id, ['orden' => 1]);
 
         $esquema = EsquemaCalificacion::create([
-            'modulo_id'      => $grupo->modulo_id,
-            'grupo_id'       => $grupo->id,
-            'profesor_id'    => $grupo->profesor_id,
+            'modulo_id' => $grupo->modulo_id,
+            'grupo_id' => $grupo->id,
+            'profesor_id' => $grupo->profesor_id,
             'nombre_esquema' => 'Esquema Estándar',
-            'status'         => 1,
+            'status' => 1,
         ]);
 
         $tipos = collect([
@@ -81,11 +78,11 @@ class DocBloqueSabanaTest extends TestCase
         ])->map(function (array $definicion) use ($esquema) {
             $tipo = TipoNotaEsquema::create([
                 'esquema_calificacion_id' => $esquema->id,
-                'nombre_tipo'             => $definicion['nombre_tipo'],
-                'peso'                    => $definicion['peso'],
-                'orden'                   => $definicion['orden'],
-                'nota_minima'             => 0,
-                'nota_maxima'             => 5,
+                'nombre_tipo' => $definicion['nombre_tipo'],
+                'peso' => $definicion['peso'],
+                'orden' => $definicion['orden'],
+                'nota_minima' => 0,
+                'nota_maxima' => 5,
             ]);
 
             return ['tipo' => $tipo, 'nota' => $definicion['nota'], 'peso' => $definicion['peso']];
@@ -93,16 +90,16 @@ class DocBloqueSabanaTest extends TestCase
 
         foreach ($tipos as $registro) {
             NotaEstudiante::create([
-                'estudiante_id'           => $matricula->estudiante_id,
-                'grupo_id'                => $grupo->id,
-                'modulo_id'               => $grupo->modulo_id,
+                'estudiante_id' => $matricula->estudiante_id,
+                'grupo_id' => $grupo->id,
+                'modulo_id' => $grupo->modulo_id,
                 'esquema_calificacion_id' => $esquema->id,
-                'tipo_nota_esquema_id'    => $registro['tipo']->id,
-                'nota'                    => $registro['nota'],
-                'nota_ponderada'          => $registro['nota'] * $registro['peso'] / 100,
-                'fecha_registro'          => '2024-08-01',
-                'registrado_por_id'       => $this->usuario->id,
-                'status'                  => 1,
+                'tipo_nota_esquema_id' => $registro['tipo']->id,
+                'nota' => $registro['nota'],
+                'nota_ponderada' => $registro['nota'] * $registro['peso'] / 100,
+                'fecha_registro' => '2024-08-01',
+                'registrado_por_id' => $this->usuario->id,
+                'status' => 1,
             ]);
         }
 
@@ -147,11 +144,11 @@ class DocBloqueSabanaTest extends TestCase
     {
         $plantilla = DocPlantilla::factory()->activa('2020-01-01')->create([
             'tipo_documento_id' => $this->tipo->id,
-            'contenido_html'    => '<p>Resultados:</p>{{ bloque.sabana_notas }}',
+            'contenido_html' => '<p>Resultados:</p>{{ bloque.sabana_notas }}',
         ]);
         $plantilla->bloques()->create([
-            'bloque_key'      => 'sabana_notas',
-            'columnas'        => ['modulo', 'detalle_notas', 'nota_final'],
+            'bloque_key' => 'sabana_notas',
+            'columnas' => ['modulo', 'detalle_notas', 'nota_final'],
             'mostrar_resumen' => true,
         ]);
 

@@ -32,10 +32,7 @@ class InvDespachoService
      * evalúa sobre la variante concreta y no se abre una a nombre del grupo (que
      * nunca tiene stock) cuando la variante sí está disponible.
      *
-     * @param InvPedido $pedido
-     * @param int       $cajeroId
-     * @param array     $variantesKit  [{pedido_item_id, componentes: [{kit_componente_id, producto_entregado_id}]}]
-     * @return void
+     * @param  array  $variantesKit  [{pedido_item_id, componentes: [{kit_componente_id, producto_entregado_id}]}]
      */
     public static function prepararEntregas(InvPedido $pedido, int $cajeroId, array $variantesKit = []): void
     {
@@ -59,11 +56,10 @@ class InvDespachoService
     /**
      * Despacha los ítems de un pedido pagado.
      *
-     * @param InvPedido        $pedido          Pedido con status='pagado'
-     * @param int              $cajeroId        Usuario que ejecuta el despacho
-     * @param array            $variantesKit    Variantes para ítems de kit: [{pedido_item_id, componentes: [{kit_componente_id, producto_entregado_id}]}]
-     * @param array<int,int>|null $itemsAEntregar  IDs de inv_pedido_items a despachar ahora; null despacha todos
-     * @return void
+     * @param  InvPedido  $pedido  Pedido con status='pagado'
+     * @param  int  $cajeroId  Usuario que ejecuta el despacho
+     * @param  array  $variantesKit  Variantes para ítems de kit: [{pedido_item_id, componentes: [{kit_componente_id, producto_entregado_id}]}]
+     * @param  array<int,int>|null  $itemsAEntregar  IDs de inv_pedido_items a despachar ahora; null despacha todos
      */
     public static function despacharPedido(
         InvPedido $pedido,
@@ -84,7 +80,7 @@ class InvDespachoService
             }
 
             if ($item->producto->tipo === 'kit') {
-                $variantes   = $variantesIndexadas->get($item->id, []);
+                $variantes = $variantesIndexadas->get($item->id, []);
                 $componentes = $variantes['componentes'] ?? [];
                 InvEntregaKitService::iniciarEntrega($item, $cajeroId, $componentes);
             } else {
@@ -102,9 +98,6 @@ class InvDespachoService
      *
      * Solo pasa a 'entregado' cuando todos los ítems están completamente entregados;
      * una entrega parcial mantiene el pedido en 'entregando'.
-     *
-     * @param InvPedido $pedido
-     * @return void
      */
     public static function actualizarStatusPedido(InvPedido $pedido): void
     {

@@ -22,12 +22,12 @@ class ActActivoFactory extends Factory
     public function definition(): array
     {
         return [
-            'nombre'        => fake()->randomElement(['Taladro', 'Compresor', 'Computador portátil', 'Escritorio', 'Soldador MIG', 'Elevador hidráulico']),
-            'categoria_id'  => ActCategoria::factory(),
-            'sede_id'       => Sede::factory(),
+            'nombre' => fake()->randomElement(['Taladro', 'Compresor', 'Computador portátil', 'Escritorio', 'Soldador MIG', 'Elevador hidráulico']),
+            'categoria_id' => ActCategoria::factory(),
+            'sede_id' => Sede::factory(),
             'fecha_ingreso' => fake()->dateTimeBetween('-3 years', 'now')->format('Y-m-d'),
-            'valor'         => fake()->randomFloat(2, 100000, 20000000),
-            'estado'        => 'operativo',
+            'valor' => fake()->randomFloat(2, 100000, 20000000),
+            'estado' => 'operativo',
         ];
     }
 }

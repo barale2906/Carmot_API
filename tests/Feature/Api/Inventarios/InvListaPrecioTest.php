@@ -19,6 +19,7 @@ class InvListaPrecioTest extends TestCase
     use RefreshDatabase;
 
     private User $usuario;
+
     private Poblacion $poblacion;
 
     protected function setUp(): void
@@ -31,7 +32,7 @@ class InvListaPrecioTest extends TestCase
         Permission::create(['name' => 'inv_listasCrear',    'descripcion' => 'crear listas']);
         Permission::create(['name' => 'inv_listasEditar',   'descripcion' => 'editar listas']);
         Permission::create(['name' => 'inv_listasAprobar',  'descripcion' => 'aprobar listas']);
-        Permission::create(['name' => 'inv_listasInactivar','descripcion' => 'inactivar listas']);
+        Permission::create(['name' => 'inv_listasInactivar', 'descripcion' => 'inactivar listas']);
         Permission::create(['name' => 'inv_listasClonar',   'descripcion' => 'clonar listas']);
 
         $this->usuario = User::factory()->create();
@@ -83,8 +84,8 @@ class InvListaPrecioTest extends TestCase
     /** @test */
     public function index_filtra_por_vigencia(): void
     {
-        $vigente  = $this->listaInv(['fecha_inicio' => now()->subMonth(), 'fecha_fin' => now()->addMonth()]);
-        $vencida  = $this->listaInv(['fecha_inicio' => now()->subMonths(3), 'fecha_fin' => now()->subDay()]);
+        $vigente = $this->listaInv(['fecha_inicio' => now()->subMonth(), 'fecha_fin' => now()->addMonth()]);
+        $vencida = $this->listaInv(['fecha_inicio' => now()->subMonths(3), 'fecha_fin' => now()->subDay()]);
         $inactiva = $this->listaInv(['status' => LpListaPrecio::STATUS_INACTIVA, 'fecha_inicio' => now()->subMonth(), 'fecha_fin' => now()->addMonth()]);
 
         $ids = fn (string $vigencia) => collect(
@@ -101,8 +102,8 @@ class InvListaPrecioTest extends TestCase
     public function index_busca_por_nombre_de_lista_o_de_producto(): void
     {
         $uniformes = $this->listaInv(['nombre' => 'Uniformes 2026']);
-        $libros    = $this->listaInv(['nombre' => 'Libros 2026']);
-        $camisa    = InvProducto::factory()->create(['nombre' => 'Camisa polo']);
+        $libros = $this->listaInv(['nombre' => 'Libros 2026']);
+        $camisa = InvProducto::factory()->create(['nombre' => 'Camisa polo']);
         InvPrecioProducto::asignar($libros->id, $camisa->id, 50000);
 
         $buscar = fn (string $texto) => collect(
@@ -145,11 +146,11 @@ class InvListaPrecioTest extends TestCase
     public function store_crea_lista_con_origen_cero_forzado(): void
     {
         $payload = [
-            'nombre'       => 'Lista Uniformes 2026',
+            'nombre' => 'Lista Uniformes 2026',
             'fecha_inicio' => '2026-09-01',
-            'fecha_fin'    => '2026-12-31',
-            'descripcion'  => 'Precios del segundo semestre',
-            'poblaciones'  => [$this->poblacion->id],
+            'fecha_fin' => '2026-12-31',
+            'descripcion' => 'Precios del segundo semestre',
+            'poblaciones' => [$this->poblacion->id],
         ];
 
         $response = $this->actingAs($this->usuario)
@@ -158,7 +159,7 @@ class InvListaPrecioTest extends TestCase
             ->assertJsonFragment(['nombre' => 'Lista Uniformes 2026']);
 
         $this->assertDatabaseHas('lp_listas_precios', [
-            'id'     => $response->json('data.id'),
+            'id' => $response->json('data.id'),
             'origen' => 0,
             'status' => LpListaPrecio::STATUS_EN_PROCESO,
         ]);
@@ -173,10 +174,10 @@ class InvListaPrecioTest extends TestCase
     {
         $this->actingAs($this->usuario)
             ->postJson(route('inv-listas-precios.store'), [
-                'nombre'       => 'Sin Poblaciones',
+                'nombre' => 'Sin Poblaciones',
                 'fecha_inicio' => '2026-09-01',
-                'fecha_fin'    => '2026-12-31',
-                'poblaciones'  => [],
+                'fecha_fin' => '2026-12-31',
+                'poblaciones' => [],
             ])
             ->assertUnprocessable()
             ->assertJsonValidationErrors(['poblaciones']);
@@ -187,10 +188,10 @@ class InvListaPrecioTest extends TestCase
     {
         $this->actingAs($this->usuario)
             ->postJson(route('inv-listas-precios.store'), [
-                'nombre'       => 'Fechas invertidas',
+                'nombre' => 'Fechas invertidas',
                 'fecha_inicio' => '2026-12-01',
-                'fecha_fin'    => '2026-09-01',
-                'poblaciones'  => [$this->poblacion->id],
+                'fecha_fin' => '2026-09-01',
+                'poblaciones' => [$this->poblacion->id],
             ])
             ->assertUnprocessable()
             ->assertJsonValidationErrors(['fecha_fin']);
@@ -211,7 +212,7 @@ class InvListaPrecioTest extends TestCase
     /** @test */
     public function show_retorna_lista_con_precios_y_poblaciones(): void
     {
-        $lista    = $this->listaInv();
+        $lista = $this->listaInv();
         $lista->poblaciones()->attach($this->poblacion->id);
         $producto = InvProducto::factory()->create(['tipo' => 'simple']);
         InvPrecioProducto::create(['lista_precio_id' => $lista->id, 'producto_id' => $producto->id, 'precio' => 50000]);
@@ -244,7 +245,7 @@ class InvListaPrecioTest extends TestCase
 
         $this->actingAs($this->usuario)
             ->putJson(route('inv-listas-precios.update', $lista), [
-                'nombre'      => 'Lista Modificada',
+                'nombre' => 'Lista Modificada',
                 'poblaciones' => [$nuevaPoblacion->id],
             ])
             ->assertOk()
@@ -357,16 +358,16 @@ class InvListaPrecioTest extends TestCase
     /** @test */
     public function clonar_duplica_lista_y_precios(): void
     {
-        $lista    = $this->listaInv();
+        $lista = $this->listaInv();
         $lista->poblaciones()->attach($this->poblacion->id);
         $producto = InvProducto::factory()->create(['tipo' => 'simple']);
         InvPrecioProducto::create(['lista_precio_id' => $lista->id, 'producto_id' => $producto->id, 'precio' => 75000]);
 
         $response = $this->actingAs($this->usuario)
             ->postJson(route('inv-listas-precios.clonar', $lista), [
-                'nombre'       => 'Lista Clonada',
+                'nombre' => 'Lista Clonada',
                 'fecha_inicio' => '2027-01-01',
-                'fecha_fin'    => '2027-06-30',
+                'fecha_fin' => '2027-06-30',
             ])
             ->assertCreated()
             ->assertJsonFragment(['precios_copiados' => 1]);
@@ -374,30 +375,30 @@ class InvListaPrecioTest extends TestCase
         $nuevaId = $response->json('data.id');
 
         $this->assertDatabaseHas('lp_listas_precios', [
-            'id'     => $nuevaId,
+            'id' => $nuevaId,
             'origen' => 0,
             'status' => LpListaPrecio::STATUS_EN_PROCESO,
         ]);
 
         $this->assertDatabaseHas('inv_precios_producto', [
             'lista_precio_id' => $nuevaId,
-            'producto_id'     => $producto->id,
-            'precio'          => 75000,
+            'producto_id' => $producto->id,
+            'precio' => 75000,
         ]);
     }
 
     /** @test */
     public function clonar_sin_precios_cuando_copiar_precios_false(): void
     {
-        $lista    = $this->listaInv();
+        $lista = $this->listaInv();
         $producto = InvProducto::factory()->create(['tipo' => 'simple']);
         InvPrecioProducto::create(['lista_precio_id' => $lista->id, 'producto_id' => $producto->id, 'precio' => 75000]);
 
         $response = $this->actingAs($this->usuario)
             ->postJson(route('inv-listas-precios.clonar', $lista), [
-                'nombre'         => 'Clon vacío',
-                'fecha_inicio'   => '2027-01-01',
-                'fecha_fin'      => '2027-06-30',
+                'nombre' => 'Clon vacío',
+                'fecha_inicio' => '2027-01-01',
+                'fecha_fin' => '2027-06-30',
                 'copiar_precios' => false,
             ])
             ->assertCreated()

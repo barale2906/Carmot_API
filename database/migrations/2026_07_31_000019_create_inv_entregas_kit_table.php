@@ -11,8 +11,6 @@ return new class extends Migration
      *
      * Agrupa el despacho de todos los componentes del kit para un ítem de pedido.
      * Una fila por cada inv_pedido_item de tipo kit.
-     *
-     * @return void
      */
     public function up(): void
     {
@@ -42,9 +40,6 @@ return new class extends Migration
         });
     }
 
-    /**
-     * @return void
-     */
     public function down(): void
     {
         Schema::dropIfExists('inv_entregas_kit');

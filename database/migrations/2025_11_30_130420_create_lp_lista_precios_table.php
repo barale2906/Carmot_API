@@ -2,8 +2,8 @@
 
 use Illuminate\Database\Migrations\Migration;
 use Illuminate\Database\Schema\Blueprint;
-use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Schema;
 
 return new class extends Migration
 {
@@ -12,8 +12,6 @@ return new class extends Migration
      *
      * Crea la tabla lp_listas_precios que define las listas de precios
      * con su vigencia y alcance geográfico.
-     *
-     * @return void
      */
     public function up(): void
     {
@@ -44,8 +42,6 @@ return new class extends Migration
      * Revierte las migraciones.
      *
      * Elimina la tabla lp_listas_precios si existe.
-     *
-     * @return void
      */
     public function down(): void
     {

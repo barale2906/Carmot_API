@@ -11,8 +11,6 @@ return new class extends Migration
      *
      * Cada fila registra el movimiento de un producto específico.
      * Es un log inmutable; nunca se eliminan ni editan registros.
-     *
-     * @return void
      */
     public function up(): void
     {
@@ -67,9 +65,6 @@ return new class extends Migration
         });
     }
 
-    /**
-     * @return void
-     */
     public function down(): void
     {
         Schema::dropIfExists('inv_movimientos');

@@ -7,8 +7,6 @@ namespace App\Traits\Financiero;
  *
  * Este trait proporciona métodos y scopes para trabajar con los estados
  * de las listas de precios: Inactiva, En Proceso, Aprobada y Activa.
- *
- * @package App\Traits\Financiero
  */
 trait HasListaPrecioStatus
 {
@@ -36,7 +34,7 @@ trait HasListaPrecioStatus
     /**
      * Obtiene el texto del estado basado en el número de estado.
      *
-     * @param int|null $status Número del estado
+     * @param  int|null  $status  Número del estado
      * @return string Descripción del estado o 'Desconocido' si no existe
      */
     public static function getStatusText(?int $status): string
@@ -70,7 +68,8 @@ trait HasListaPrecioStatus
     public static function getStatusValidationRule(): string
     {
         $statuses = array_keys(self::getStatusOptions());
-        return 'sometimes|integer|in:' . implode(',', $statuses);
+
+        return 'sometimes|integer|in:'.implode(',', $statuses);
     }
 
     /**
@@ -92,14 +91,14 @@ trait HasListaPrecioStatus
 
         return [
             'status.integer' => 'El estado debe ser un número entero.',
-            'status.in' => 'El estado debe ser uno de los valores válidos: ' . implode(', ', $statusList) . '.',
+            'status.in' => 'El estado debe ser uno de los valores válidos: '.implode(', ', $statusList).'.',
         ];
     }
 
     /**
      * Scope para filtrar por estado "Inactiva".
      *
-     * @param \Illuminate\Database\Eloquent\Builder $query
+     * @param  \Illuminate\Database\Eloquent\Builder  $query
      * @return \Illuminate\Database\Eloquent\Builder
      */
     public function scopeInactiva($query)
@@ -110,7 +109,7 @@ trait HasListaPrecioStatus
     /**
      * Scope para filtrar por estado "En Proceso".
      *
-     * @param \Illuminate\Database\Eloquent\Builder $query
+     * @param  \Illuminate\Database\Eloquent\Builder  $query
      * @return \Illuminate\Database\Eloquent\Builder
      */
     public function scopeEnProceso($query)
@@ -121,7 +120,7 @@ trait HasListaPrecioStatus
     /**
      * Scope para filtrar por estado "Aprobada".
      *
-     * @param \Illuminate\Database\Eloquent\Builder $query
+     * @param  \Illuminate\Database\Eloquent\Builder  $query
      * @return \Illuminate\Database\Eloquent\Builder
      */
     public function scopeAprobada($query)
@@ -132,7 +131,7 @@ trait HasListaPrecioStatus
     /**
      * Scope para filtrar por estado "Activa".
      *
-     * @param \Illuminate\Database\Eloquent\Builder $query
+     * @param  \Illuminate\Database\Eloquent\Builder  $query
      * @return \Illuminate\Database\Eloquent\Builder
      */
     public function scopeActiva($query)
@@ -140,4 +139,3 @@ trait HasListaPrecioStatus
         return $query->where('status', 3);
     }
 }
-

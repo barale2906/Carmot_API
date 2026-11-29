@@ -18,7 +18,7 @@ use Spatie\Translatable\HasTranslations;
 
 class Modulo extends Model
 {
-    use HasFactory, HasTranslations, SoftDeletes, HasFilterScopes, HasGenericScopes, HasSortingScopes, HasRelationScopes, HasActiveStatus;
+    use HasActiveStatus, HasFactory, HasFilterScopes, HasGenericScopes, HasRelationScopes, HasSortingScopes, HasTranslations, SoftDeletes;
 
     protected $guarded = ['id', 'created_at', 'updated_at'];
 
@@ -30,7 +30,7 @@ class Modulo extends Model
     public function cursos(): BelongsToMany
     {
         return $this->belongsToMany(Curso::class, 'modulo_curso')
-                    ->withTimestamps();
+            ->withTimestamps();
     }
 
     /**
@@ -39,7 +39,7 @@ class Modulo extends Model
     public function topicos(): BelongsToMany
     {
         return $this->belongsToMany(Topico::class, 'topico_modulo')
-                    ->withTimestamps();
+            ->withTimestamps();
     }
 
     /**
@@ -82,8 +82,6 @@ class Modulo extends Model
      * Productos LP vinculados a este módulo (muchos a muchos).
      * Un módulo puede aparecer en uno o más productos del catálogo LP.
      * La relación se establece a través de lp_producto_referencias.
-     *
-     * @return BelongsToMany
      */
     public function productosLp(): BelongsToMany
     {
@@ -93,7 +91,7 @@ class Modulo extends Model
             'referencia_id',
             'lp_producto_id'
         )->wherePivot('referencia_tipo', LpProductoReferencia::TIPO_MODULO)
-         ->withTimestamps();
+            ->withTimestamps();
     }
 
     /**
@@ -101,7 +99,7 @@ class Modulo extends Model
      */
     public function scopeSearch($query, $search)
     {
-        return $query->where('nombre', 'like', '%' . $search . '%');
+        return $query->where('nombre', 'like', '%'.$search.'%');
     }
 
     /**
@@ -133,7 +131,7 @@ class Modulo extends Model
             'nombre',
             'status',
             'created_at',
-            'updated_at'
+            'updated_at',
         ];
     }
 

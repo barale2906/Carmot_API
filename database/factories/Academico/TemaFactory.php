@@ -44,13 +44,13 @@ class TemaFactory extends Factory
     /**
      * Estado para crear un tema con tópicos específicos.
      *
-     * @param array $topicoIds IDs de los tópicos a asociar
+     * @param  array  $topicoIds  IDs de los tópicos a asociar
      * @return \Illuminate\Database\Eloquent\Factories\Factory
      */
     public function withTopicos(array $topicoIds = [])
     {
         return $this->afterCreating(function ($tema) use ($topicoIds) {
-            if (!empty($topicoIds)) {
+            if (! empty($topicoIds)) {
                 $tema->topicos()->attach($topicoIds);
             }
         });

@@ -7,9 +7,9 @@ trait HasSortingScopes
     /**
      * Scope para ordenamiento dinámico con campos permitidos.
      *
-     * @param \Illuminate\Database\Eloquent\Builder $query
-     * @param string $sortBy
-     * @param string $sortDirection
+     * @param  \Illuminate\Database\Eloquent\Builder  $query
+     * @param  string  $sortBy
+     * @param  string  $sortDirection
      * @return \Illuminate\Database\Eloquent\Builder
      */
     public function scopeWithSorting($query, $sortBy = 'created_at', $sortDirection = 'desc')
@@ -27,8 +27,6 @@ trait HasSortingScopes
     /**
      * Obtiene los campos permitidos para ordenamiento.
      * Este método puede ser sobrescrito en el modelo para personalizar los campos.
-     *
-     * @return array
      */
     protected function getAllowedSortFields(): array
     {
@@ -37,14 +35,14 @@ trait HasSortingScopes
             'ciudad',
             'status',
             'created_at',
-            'updated_at'
+            'updated_at',
         ];
     }
 
     /**
      * Scope para ordenamiento por nombre ascendente.
      *
-     * @param \Illuminate\Database\Eloquent\Builder $query
+     * @param  \Illuminate\Database\Eloquent\Builder  $query
      * @return \Illuminate\Database\Eloquent\Builder
      */
     public function scopeOrderByName($query)
@@ -55,7 +53,7 @@ trait HasSortingScopes
     /**
      * Scope para ordenamiento por fecha de creación descendente.
      *
-     * @param \Illuminate\Database\Eloquent\Builder $query
+     * @param  \Illuminate\Database\Eloquent\Builder  $query
      * @return \Illuminate\Database\Eloquent\Builder
      */
     public function scopeOrderByCreated($query)
@@ -66,7 +64,7 @@ trait HasSortingScopes
     /**
      * Scope para ordenamiento por fecha de actualización descendente.
      *
-     * @param \Illuminate\Database\Eloquent\Builder $query
+     * @param  \Illuminate\Database\Eloquent\Builder  $query
      * @return \Illuminate\Database\Eloquent\Builder
      */
     public function scopeOrderByUpdated($query)

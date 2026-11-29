@@ -2,11 +2,11 @@
 
 namespace Tests\Feature\Api\Academico;
 
+use App\Models\Academico\AsistenciaClaseProgramada;
 use App\Models\Academico\Ciclo;
 use App\Models\Academico\Curso;
 use App\Models\Academico\Grupo;
 use App\Models\Academico\Modulo;
-use App\Models\Academico\AsistenciaClaseProgramada;
 use App\Models\Configuracion\Sede;
 use App\Models\User;
 use Carbon\Carbon;
@@ -20,11 +20,17 @@ class CalendarioGrupoTest extends TestCase
     use RefreshDatabase;
 
     private User $usuario;
+
     private Sede $sede;
+
     private Curso $curso;
+
     private Modulo $moduloA;
+
     private Modulo $moduloB;
+
     private Grupo $grupoA;
+
     private Grupo $grupoB;
 
     protected function setUp(): void
@@ -62,14 +68,14 @@ class CalendarioGrupoTest extends TestCase
 
         // Un grupo por módulo con horarios (lunes 2 h/semana → 5 semanas para 10 h)
         $this->grupoA = Grupo::factory()->create([
-            'sede_id'   => $this->sede->id,
+            'sede_id' => $this->sede->id,
             'modulo_id' => $this->moduloA->id,
-            'status'    => 1,
+            'status' => 1,
         ]);
         $this->grupoB = Grupo::factory()->create([
-            'sede_id'   => $this->sede->id,
+            'sede_id' => $this->sede->id,
             'modulo_id' => $this->moduloB->id,
-            'status'    => 1,
+            'status' => 1,
         ]);
 
         $this->crearHorario($this->grupoA, 'lunes', '08:00:00', 2);
@@ -87,7 +93,7 @@ class CalendarioGrupoTest extends TestCase
 
         $response = $this->actingAs($this->usuario)
             ->getJson(route('ciclos.previsualizar', [
-                'curso_id'    => $this->curso->id,
+                'curso_id' => $this->curso->id,
                 'fecha_inicio' => $fechaInicio,
             ]));
 
@@ -114,12 +120,12 @@ class CalendarioGrupoTest extends TestCase
         // Ciclo de referencia que le asigna fechas activas al grupoA
         // Fechas relativas a hoy: el slot debe seguir activo (fecha_fin >= hoy)
         $refInicio = Carbon::now()->subDays(30)->toDateString();
-        $refFin    = Carbon::now()->addDays(30)->toDateString();
-        $cicloRef  = $this->crearCicloConFechasGrupo($this->grupoA, $refInicio, $refFin);
+        $refFin = Carbon::now()->addDays(30)->toDateString();
+        $cicloRef = $this->crearCicloConFechasGrupo($this->grupoA, $refInicio, $refFin);
 
         $response = $this->actingAs($this->usuario)
             ->getJson(route('ciclos.previsualizar', [
-                'curso_id'    => $this->curso->id,
+                'curso_id' => $this->curso->id,
                 'fecha_inicio' => Carbon::now()->addDays(10)->toDateString(),
             ]));
 
@@ -159,18 +165,18 @@ class CalendarioGrupoTest extends TestCase
     public function store_usa_fechas_existentes_cuando_grupo_tiene_ejecucion_activa(): void
     {
         $refInicio = Carbon::now()->subDays(30)->toDateString();
-        $refFin    = Carbon::now()->addDays(30)->toDateString();
+        $refFin = Carbon::now()->addDays(30)->toDateString();
         $this->crearCicloConFechasGrupo($this->grupoA, $refInicio, $refFin);
 
         $response = $this->actingAs($this->usuario)
             ->postJson(route('ciclos.store'), [
-                'sede_id'             => $this->sede->id,
-                'curso_id'            => $this->curso->id,
-                'nombre'              => 'Ciclo Nuevo',
-                'fecha_inicio'        => Carbon::now()->addWeekdays(2)->toDateString(),
+                'sede_id' => $this->sede->id,
+                'curso_id' => $this->curso->id,
+                'nombre' => 'Ciclo Nuevo',
+                'fecha_inicio' => Carbon::now()->addWeekdays(2)->toDateString(),
                 'fecha_fin_automatica' => true,
-                'status'              => 1,
-                'grupos'              => [$this->grupoA->id],
+                'status' => 1,
+                'grupos' => [$this->grupoA->id],
             ]);
 
         $response->assertCreated();
@@ -194,13 +200,13 @@ class CalendarioGrupoTest extends TestCase
 
         $response = $this->actingAs($this->usuario)
             ->postJson(route('ciclos.store'), [
-                'sede_id'             => $this->sede->id,
-                'curso_id'            => $this->curso->id,
-                'nombre'              => 'Ciclo Bootstrap',
-                'fecha_inicio'        => $fechaInicio,
+                'sede_id' => $this->sede->id,
+                'curso_id' => $this->curso->id,
+                'nombre' => 'Ciclo Bootstrap',
+                'fecha_inicio' => $fechaInicio,
                 'fecha_fin_automatica' => true,
-                'status'              => 1,
-                'grupos'              => [$this->grupoA->id],
+                'status' => 1,
+                'grupos' => [$this->grupoA->id],
             ]);
 
         $response->assertCreated();
@@ -228,20 +234,20 @@ class CalendarioGrupoTest extends TestCase
     {
         // grupoA tiene fechas activas, grupoB está entre ejecuciones
         $refInicio = Carbon::now()->subDays(30)->toDateString();
-        $refFin    = Carbon::now()->addDays(30)->toDateString();
+        $refFin = Carbon::now()->addDays(30)->toDateString();
         $this->crearCicloConFechasGrupo($this->grupoA, $refInicio, $refFin);
 
         $fechaInicio = Carbon::now()->addWeekdays(2)->toDateString();
 
         $response = $this->actingAs($this->usuario)
             ->postJson(route('ciclos.store'), [
-                'sede_id'             => $this->sede->id,
-                'curso_id'            => $this->curso->id,
-                'nombre'              => 'Ciclo Mixto',
-                'fecha_inicio'        => $fechaInicio,
+                'sede_id' => $this->sede->id,
+                'curso_id' => $this->curso->id,
+                'nombre' => 'Ciclo Mixto',
+                'fecha_inicio' => $fechaInicio,
                 'fecha_fin_automatica' => true,
-                'status'              => 1,
-                'grupos'              => [$this->grupoA->id, $this->grupoB->id],
+                'status' => 1,
+                'grupos' => [$this->grupoA->id, $this->grupoB->id],
             ]);
 
         $response->assertCreated();
@@ -279,21 +285,21 @@ class CalendarioGrupoTest extends TestCase
     {
         // Crear ciclo con fechas en el pivot (una semana, lunes y miércoles)
         $ciclo = Ciclo::factory()->create([
-            'sede_id'      => $this->sede->id,
-            'curso_id'     => $this->curso->id,
+            'sede_id' => $this->sede->id,
+            'curso_id' => $this->curso->id,
             'fecha_inicio' => '2026-08-03', // lunes
-            'status'       => 1,
+            'status' => 1,
         ]);
 
         // Asignar grupoA con fechas que cubren lunes 4-ago y lunes 11-ago
         DB::table('ciclo_grupo')->insert([
-            'ciclo_id'           => $ciclo->id,
-            'grupo_id'           => $this->grupoA->id,
-            'orden'              => 1,
+            'ciclo_id' => $ciclo->id,
+            'grupo_id' => $this->grupoA->id,
+            'orden' => 1,
             'fecha_inicio_grupo' => '2026-08-03',
-            'fecha_fin_grupo'    => '2026-08-17', // 2 lunes: 10-ago y 17-ago también
-            'created_at'         => now(),
-            'updated_at'         => now(),
+            'fecha_fin_grupo' => '2026-08-17', // 2 lunes: 10-ago y 17-ago también
+            'created_at' => now(),
+            'updated_at' => now(),
         ]);
 
         $response = $this->actingAs($this->usuario)
@@ -307,12 +313,12 @@ class CalendarioGrupoTest extends TestCase
 
         $this->assertDatabaseCount('asistencia_clases_programadas', 3);
         $this->assertDatabaseHas('asistencia_clases_programadas', [
-            'grupo_id'   => $this->grupoA->id,
-            'ciclo_id'   => $ciclo->id,
+            'grupo_id' => $this->grupoA->id,
+            'ciclo_id' => $ciclo->id,
             'fecha_clase' => '2026-08-03',
             'hora_inicio' => '08:00:00',
-            'hora_fin'   => '10:00:00',
-            'estado'     => 'programada',
+            'hora_fin' => '10:00:00',
+            'estado' => 'programada',
         ]);
     }
 
@@ -323,23 +329,23 @@ class CalendarioGrupoTest extends TestCase
 
         // Rango que solo cubre un lunes (3-ago), así la pre-existente cubre todo el rango
         DB::table('ciclo_grupo')->insert([
-            'ciclo_id'           => $ciclo->id,
-            'grupo_id'           => $this->grupoA->id,
-            'orden'              => 1,
+            'ciclo_id' => $ciclo->id,
+            'grupo_id' => $this->grupoA->id,
+            'orden' => 1,
             'fecha_inicio_grupo' => '2026-08-03',
-            'fecha_fin_grupo'    => '2026-08-09', // solo llega al domingo, 1 solo lunes
-            'created_at'         => now(),
-            'updated_at'         => now(),
+            'fecha_fin_grupo' => '2026-08-09', // solo llega al domingo, 1 solo lunes
+            'created_at' => now(),
+            'updated_at' => now(),
         ]);
 
         // Clase pre-existente para el único lunes del rango (3-ago)
         AsistenciaClaseProgramada::factory()->create([
-            'grupo_id'    => $this->grupoA->id,
-            'ciclo_id'    => $ciclo->id,
+            'grupo_id' => $this->grupoA->id,
+            'ciclo_id' => $ciclo->id,
             'fecha_clase' => '2026-08-03',
             'hora_inicio' => '08:00:00',
-            'hora_fin'    => '10:00:00',
-            'estado'      => 'programada',
+            'hora_fin' => '10:00:00',
+            'estado' => 'programada',
         ]);
 
         $response = $this->actingAs($this->usuario)
@@ -361,9 +367,9 @@ class CalendarioGrupoTest extends TestCase
 
         // Asignar grupo sin fechas en el pivot
         DB::table('ciclo_grupo')->insert([
-            'ciclo_id'   => $ciclo->id,
-            'grupo_id'   => $this->grupoA->id,
-            'orden'      => 1,
+            'ciclo_id' => $ciclo->id,
+            'grupo_id' => $this->grupoA->id,
+            'orden' => 1,
             'created_at' => now(),
             'updated_at' => now(),
         ]);
@@ -379,7 +385,7 @@ class CalendarioGrupoTest extends TestCase
     }
 
     /** @test */
-    public function generar_automaticas_requiere_permiso_aca_claseProgramar(): void
+    public function generar_automaticas_requiere_permiso_aca_clase_programar(): void
     {
         $sinPermiso = User::factory()->create();
 
@@ -398,18 +404,18 @@ class CalendarioGrupoTest extends TestCase
     private function crearHorario(Grupo $grupo, string $dia, string $hora, int $duracionHoras): void
     {
         DB::table('horarios')->insert([
-            'sede_id'        => $this->sede->id,
-            'area_id'        => $this->areaId(),
-            'grupo_id'       => $grupo->id,
-            'grupo_nombre'   => $grupo->nombre,
-            'tipo'           => false,
-            'periodo'        => true,
-            'dia'            => $dia,
-            'hora'           => $hora,
+            'sede_id' => $this->sede->id,
+            'area_id' => $this->areaId(),
+            'grupo_id' => $grupo->id,
+            'grupo_nombre' => $grupo->nombre,
+            'tipo' => false,
+            'periodo' => true,
+            'dia' => $dia,
+            'hora' => $hora,
             'duracion_horas' => $duracionHoras,
-            'status'         => 1,
-            'created_at'     => now(),
-            'updated_at'     => now(),
+            'status' => 1,
+            'created_at' => now(),
+            'updated_at' => now(),
         ]);
     }
 
@@ -419,8 +425,8 @@ class CalendarioGrupoTest extends TestCase
     {
         if ($this->cachedAreaId === null) {
             $this->cachedAreaId = DB::table('areas')->insertGetId([
-                'nombre'     => 'Área Test',
-                'status'     => 1,
+                'nombre' => 'Área Test',
+                'status' => 1,
                 'created_at' => now(),
                 'updated_at' => now(),
             ]);
@@ -432,21 +438,21 @@ class CalendarioGrupoTest extends TestCase
     private function crearCicloConFechasGrupo(Grupo $grupo, string $fechaInicio, string $fechaFin): Ciclo
     {
         $ciclo = Ciclo::factory()->create([
-            'sede_id'      => $this->sede->id,
-            'curso_id'     => $this->curso->id,
+            'sede_id' => $this->sede->id,
+            'curso_id' => $this->curso->id,
             'fecha_inicio' => $fechaInicio,
-            'fecha_fin'    => $fechaFin,
-            'status'       => 1,
+            'fecha_fin' => $fechaFin,
+            'status' => 1,
         ]);
 
         DB::table('ciclo_grupo')->insert([
-            'ciclo_id'           => $ciclo->id,
-            'grupo_id'           => $grupo->id,
-            'orden'              => 1,
+            'ciclo_id' => $ciclo->id,
+            'grupo_id' => $grupo->id,
+            'orden' => 1,
             'fecha_inicio_grupo' => $fechaInicio,
-            'fecha_fin_grupo'    => $fechaFin,
-            'created_at'         => now(),
-            'updated_at'         => now(),
+            'fecha_fin_grupo' => $fechaFin,
+            'created_at' => now(),
+            'updated_at' => now(),
         ]);
 
         return $ciclo;

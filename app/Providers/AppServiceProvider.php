@@ -9,8 +9,6 @@ class AppServiceProvider extends ServiceProvider
 {
     /**
      * Registra los servicios de la aplicación en el contenedor IoC.
-     *
-     * @return void
      */
     public function register(): void
     {
@@ -26,8 +24,6 @@ class AppServiceProvider extends ServiceProvider
      * La resolución de la entidad académica se realiza mediante BelongsToMany con
      * wherePivot() y el accessor LpProductoReferencia::getReferenciaModelAttribute(),
      * por lo que no se requiere registrar ningún morph map aquí.
-     *
-     * @return void
      */
     public function boot(): void
     {

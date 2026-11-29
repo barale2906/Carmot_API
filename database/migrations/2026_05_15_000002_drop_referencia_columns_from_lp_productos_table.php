@@ -16,8 +16,6 @@ return new class extends Migration
      * PREREQUISITO: Esta migración debe ejecutarse DESPUÉS de
      * 2026_05_15_000001_create_lp_producto_referencias_table.php
      * y de haber migrado los datos existentes si los hubiera.
-     *
-     * @return void
      */
     public function up(): void
     {
@@ -33,19 +31,17 @@ return new class extends Migration
      * Revierte las migraciones.
      *
      * Restaura las columnas referencia_id y referencia_tipo en lp_productos.
-     *
-     * @return void
      */
     public function down(): void
     {
         Schema::table('lp_productos', function (Blueprint $table) {
             $table->unsignedBigInteger('referencia_id')
-                  ->nullable()
-                  ->comment('ID del curso o módulo relacionado (si aplica)');
+                ->nullable()
+                ->comment('ID del curso o módulo relacionado (si aplica)');
 
             $table->enum('referencia_tipo', ['curso', 'modulo'])
-                  ->nullable()
-                  ->comment('Tipo de referencia');
+                ->nullable()
+                ->comment('Tipo de referencia');
 
             $table->index(['referencia_id', 'referencia_tipo'], 'idx_referencia');
         });

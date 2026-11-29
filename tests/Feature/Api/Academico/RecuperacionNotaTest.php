@@ -14,7 +14,7 @@ use Tests\TestCase;
  */
 class RecuperacionNotaTest extends TestCase
 {
-    use RefreshDatabase, CreaEscenarioNotas;
+    use CreaEscenarioNotas, RefreshDatabase;
 
     protected function setUp(): void
     {
@@ -27,15 +27,14 @@ class RecuperacionNotaTest extends TestCase
     /**
      * Payload de una recuperación del estudiante del escenario.
      *
-     * @param float $nota
      * @return array<string, mixed>
      */
     private function payload(float $nota): array
     {
         return [
             'estudiante_id' => $this->estudiante->id,
-            'grupo_id'      => $this->grupo->id,
-            'nota'          => $nota,
+            'grupo_id' => $this->grupo->id,
+            'nota' => $nota,
         ];
     }
 

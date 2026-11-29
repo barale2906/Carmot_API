@@ -7,7 +7,6 @@ use App\Models\Financiero\Lp\LpPrecioProducto;
 use App\Models\Financiero\Lp\LpProducto;
 use Exception;
 use Illuminate\Database\Seeder;
-use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
 
 /**
@@ -15,16 +14,12 @@ use Illuminate\Support\Facades\Log;
  *
  * Seeder para crear precios de productos en listas de precios.
  * Asigna precios a productos en diferentes listas de precios.
- *
- * @package Database\Seeders
  */
 class LpPrecioProductoSeeder extends Seeder
 {
     /**
      * Ejecuta el seeder.
      * Crea precios de productos en las listas de precios existentes.
-     *
-     * @return void
      */
     public function run(): void
     {
@@ -55,7 +50,7 @@ class LpPrecioProductoSeeder extends Seeder
 
             // Obtener productos que aún no tienen precio en esta lista
             $productosSinPrecio = $productos->filter(function ($producto) use ($listaPrecio) {
-                return !LpPrecioProducto::where('lista_precio_id', $listaPrecio->id)
+                return ! LpPrecioProducto::where('lista_precio_id', $listaPrecio->id)
                     ->where('producto_id', $producto->id)
                     ->exists();
             });
@@ -100,7 +95,7 @@ class LpPrecioProductoSeeder extends Seeder
                     }
 
                     $creados++;
-                    $this->command->comment("  Precio creado para: {$producto->nombre} - Contado: $" . number_format($precioProducto->precio_contado, 2));
+                    $this->command->comment("  Precio creado para: {$producto->nombre} - Contado: $".number_format($precioProducto->precio_contado, 2));
                 } catch (Exception $exception) {
                     $errores++;
                     $mensajeError = "Error al crear precio para producto '{$producto->nombre}' en lista '{$listaPrecio->nombre}': {$exception->getMessage()}";
@@ -135,6 +130,7 @@ class LpPrecioProductoSeeder extends Seeder
                     // Crear precios financiables solo para productos disponibles
                     $productosFinanciables = $productosDisponibles->filter(function ($producto) {
                         $producto->load('tipoProducto');
+
                         return $producto->esFinanciable();
                     })->take(5);
 
@@ -162,7 +158,8 @@ class LpPrecioProductoSeeder extends Seeder
                     // Crear precios no financiables solo para productos disponibles
                     $productosNoFinanciables = $productosDisponibles->filter(function ($producto) {
                         $producto->load('tipoProducto');
-                        return !$producto->esFinanciable();
+
+                        return ! $producto->esFinanciable();
                     })->take(3);
 
                     foreach ($productosNoFinanciables as $producto) {

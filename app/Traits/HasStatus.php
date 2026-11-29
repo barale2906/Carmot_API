@@ -23,7 +23,7 @@ trait HasStatus
     /**
      * Obtiene el texto del estado basado en el número de estado.
      *
-     * @param int|null $status Número del estado
+     * @param  int|null  $status  Número del estado
      * @return string Descripción del estado
      */
     public static function getStatusText(?int $status): string

@@ -7,8 +7,7 @@ trait HasRelationScopes
     /**
      * Scope para cargar relaciones específicas con validación.
      *
-     * @param \Illuminate\Database\Eloquent\Builder $query
-     * @param array $relations
+     * @param  \Illuminate\Database\Eloquent\Builder  $query
      * @return \Illuminate\Database\Eloquent\Builder
      */
     public function scopeWithRelations($query, array $relations = [])
@@ -25,13 +24,12 @@ trait HasRelationScopes
     /**
      * Scope para incluir contadores cuando sea necesario.
      *
-     * @param \Illuminate\Database\Eloquent\Builder $query
-     * @param bool $includeCount
+     * @param  \Illuminate\Database\Eloquent\Builder  $query
      * @return \Illuminate\Database\Eloquent\Builder
      */
     public function scopeWithCounts($query, bool $includeCount = false)
     {
-        if (!$includeCount) {
+        if (! $includeCount) {
             return $query;
         }
 
@@ -43,9 +41,7 @@ trait HasRelationScopes
     /**
      * Scope para cargar relaciones y contadores en una sola llamada.
      *
-     * @param \Illuminate\Database\Eloquent\Builder $query
-     * @param array $relations
-     * @param bool $includeCounts
+     * @param  \Illuminate\Database\Eloquent\Builder  $query
      * @return \Illuminate\Database\Eloquent\Builder
      */
     public function scopeWithRelationsAndCounts($query, array $relations = [], bool $includeCounts = false)
@@ -58,23 +54,19 @@ trait HasRelationScopes
     /**
      * Obtiene las relaciones permitidas para este modelo.
      * Este método puede ser sobrescrito en el modelo.
-     *
-     * @return array
      */
     protected function getAllowedRelations(): array
     {
         return [
             'curso',
             'gestor',
-            'seguimientos'
+            'seguimientos',
         ];
     }
 
     /**
      * Obtiene las relaciones por defecto a cargar.
      * Este método puede ser sobrescrito en el modelo.
-     *
-     * @return array
      */
     protected function getDefaultRelations(): array
     {
@@ -84,8 +76,6 @@ trait HasRelationScopes
     /**
      * Obtiene las relaciones que pueden ser contadas.
      * Este método puede ser sobrescrito en el modelo.
-     *
-     * @return array
      */
     protected function getCountableRelations(): array
     {

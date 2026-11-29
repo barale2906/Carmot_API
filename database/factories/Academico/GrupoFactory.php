@@ -3,9 +3,9 @@
 namespace Database\Factories\Academico;
 
 use App\Models\Academico\Modulo;
-use App\Models\Configuracion\Sede;
 use App\Models\Configuracion\Area;
 use App\Models\Configuracion\Horario;
+use App\Models\Configuracion\Sede;
 use App\Models\User;
 use Illuminate\Database\Eloquent\Factories\Factory;
 
@@ -30,7 +30,7 @@ class GrupoFactory extends Factory
             'Base de Datos I', 'Base de Datos II',
             'Inglés Básico', 'Inglés Intermedio', 'Inglés Avanzado',
             'Grupo Mañana', 'Grupo Tarde', 'Grupo Noche',
-            'Grupo Fin de Semana', 'Grupo Intensivo'
+            'Grupo Fin de Semana', 'Grupo Intensivo',
         ];
 
         return [
@@ -312,13 +312,13 @@ class GrupoFactory extends Factory
     {
         return $this->afterMaking(function ($grupo) {
             // Solo crear nuevas relaciones si no existen datos en la BD
-            if (!$grupo->sede_id && Sede::count() === 0) {
+            if (! $grupo->sede_id && Sede::count() === 0) {
                 $grupo->sede_id = Sede::factory();
             }
-            if (!$grupo->modulo_id && Modulo::count() === 0) {
+            if (! $grupo->modulo_id && Modulo::count() === 0) {
                 $grupo->modulo_id = Modulo::factory();
             }
-            if (!$grupo->profesor_id && User::count() === 0) {
+            if (! $grupo->profesor_id && User::count() === 0) {
                 $grupo->profesor_id = User::factory();
             }
         });

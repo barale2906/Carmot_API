@@ -19,10 +19,10 @@ class SeguimientoFactory extends Factory
     public function definition(): array
     {
         return [
-            'referido_id'   => Referido::all()->random()->id,
-            'seguidor_id'   => User::all()->random()->id,
-            'fecha'         => fake()->date(),
-            'seguimiento'   => fake()->paragraph(),
+            'referido_id' => Referido::all()->random()->id,
+            'seguidor_id' => User::all()->random()->id,
+            'fecha' => fake()->date(),
+            'seguimiento' => fake()->paragraph(),
         ];
     }
 

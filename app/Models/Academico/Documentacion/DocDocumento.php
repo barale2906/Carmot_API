@@ -29,40 +29,38 @@ use Illuminate\Database\Eloquent\SoftDeletes;
  * `descripcion` con que se subió. El archivo vive en el disco privado
  * (`archivo_path`, relativo a storage/app) y solo se descarga con sesión.
  *
- * @property int         $id
- * @property int|null    $tipo_documento_id Null en archivos subidos sin tipo.
- * @property int|null    $plantilla_id   Versión de plantilla con la que se imprimió.
+ * @property int $id
+ * @property int|null $tipo_documento_id Null en archivos subidos sin tipo.
+ * @property int|null $plantilla_id Versión de plantilla con la que se imprimió.
  * @property string|null $entidad_type
- * @property int|null    $entidad_id
- * @property int         $origen         0=Impresión generada, 1=Archivo subido.
- * @property string|null $descripcion    Qué documento es un archivo subido sin tipo.
+ * @property int|null $entidad_id
+ * @property int $origen 0=Impresión generada, 1=Archivo subido.
+ * @property string|null $descripcion Qué documento es un archivo subido sin tipo.
  * @property \Carbon\Carbon|null $fecha_referencia Fecha con la que se resolvió la versión.
  * @property string|null $google_drive_file_id
  * @property string|null $google_drive_url
  * @property string|null $nombre_original
  * @property string|null $mime_type
- * @property int|null    $tamano_bytes
- * @property string|null $archivo_path   Ruta del archivo subido en el disco privado.
- * @property int|null    $generado_por
+ * @property int|null $tamano_bytes
+ * @property string|null $archivo_path Ruta del archivo subido en el disco privado.
+ * @property int|null $generado_por
  * @property \Carbon\Carbon|null $created_at
  * @property \Carbon\Carbon|null $updated_at
  * @property \Carbon\Carbon|null $deleted_at
- *
  * @property-read DocTipoDocumento|null $tipoDocumento
  * @property-read DocPlantilla|null $plantilla
  * @property-read Model|null $entidad
  * @property-read User|null $generador
- *
- * @package App\Models\Academico\Documentacion
  */
 class DocDocumento extends Model
 {
     use HasFactory;
-    use SoftDeletes;
     use HasSortingScopes;
+    use SoftDeletes;
 
     public const ORIGEN_GENERADO = 0;
-    public const ORIGEN_SUBIDO   = 1;
+
+    public const ORIGEN_SUBIDO = 1;
 
     /** Descripción con que se sube el escaneado de la hoja de matrícula, que no tiene tipo. */
     public const DESCRIPCION_HOJA_MATRICULA = 'Hoja de matrícula';
@@ -76,15 +74,15 @@ class DocDocumento extends Model
 
     protected $casts = [
         'tipo_documento_id' => 'integer',
-        'plantilla_id'      => 'integer',
-        'entidad_id'        => 'integer',
-        'origen'            => 'integer',
-        'fecha_referencia'  => 'date',
-        'tamano_bytes'      => 'integer',
-        'generado_por'      => 'integer',
-        'created_at'        => 'datetime',
-        'updated_at'        => 'datetime',
-        'deleted_at'        => 'datetime',
+        'plantilla_id' => 'integer',
+        'entidad_id' => 'integer',
+        'origen' => 'integer',
+        'fecha_referencia' => 'date',
+        'tamano_bytes' => 'integer',
+        'generado_por' => 'integer',
+        'created_at' => 'datetime',
+        'updated_at' => 'datetime',
+        'deleted_at' => 'datetime',
     ];
 
     /**
@@ -96,15 +94,12 @@ class DocDocumento extends Model
     {
         return [
             self::ORIGEN_GENERADO => 'Impresión generada',
-            self::ORIGEN_SUBIDO   => 'Archivo subido',
+            self::ORIGEN_SUBIDO => 'Archivo subido',
         ];
     }
 
     /**
      * Texto del origen.
-     *
-     * @param int|null $origen
-     * @return string
      */
     public static function getOrigenText(?int $origen): string
     {
@@ -113,8 +108,6 @@ class DocDocumento extends Model
 
     /**
      * Tipo de documento al que corresponde.
-     *
-     * @return BelongsTo
      */
     public function tipoDocumento(): BelongsTo
     {
@@ -123,8 +116,6 @@ class DocDocumento extends Model
 
     /**
      * Versión de plantilla con la que se imprimió.
-     *
-     * @return BelongsTo
      */
     public function plantilla(): BelongsTo
     {
@@ -133,8 +124,6 @@ class DocDocumento extends Model
 
     /**
      * Registro del sistema al que corresponde el documento.
-     *
-     * @return MorphTo
      */
     public function entidad(): MorphTo
     {
@@ -143,8 +132,6 @@ class DocDocumento extends Model
 
     /**
      * Usuario que imprimió o subió el documento.
-     *
-     * @return BelongsTo
      */
     public function generador(): BelongsTo
     {
@@ -153,8 +140,6 @@ class DocDocumento extends Model
 
     /**
      * Nombre legible del documento: el de su tipo o, si no tiene, su descripción.
-     *
-     * @return string|null
      */
     public function getNombreDocumentoAttribute(): ?string
     {
@@ -163,9 +148,6 @@ class DocDocumento extends Model
 
     /**
      * Scope de las impresiones de documentos generados.
-     *
-     * @param Builder $query
-     * @return Builder
      */
     public function scopeGenerados(Builder $query): Builder
     {
@@ -174,9 +156,6 @@ class DocDocumento extends Model
 
     /**
      * Scope de los archivos subidos al repositorio.
-     *
-     * @param Builder $query
-     * @return Builder
      */
     public function scopeSubidos(Builder $query): Builder
     {
@@ -186,9 +165,7 @@ class DocDocumento extends Model
     /**
      * Scope para aplicar los filtros del listado.
      *
-     * @param Builder              $query
-     * @param array<string, mixed> $filters
-     * @return Builder
+     * @param  array<string, mixed>  $filters
      */
     public function scopeWithFilters(Builder $query, array $filters): Builder
     {
@@ -196,8 +173,8 @@ class DocDocumento extends Model
             ->when(
                 isset($filters['search']) && $filters['search'],
                 fn (Builder $q) => $q->where(fn (Builder $w) => $w
-                    ->where('nombre_original', 'like', '%' . $filters['search'] . '%')
-                    ->orWhere('descripcion', 'like', '%' . $filters['search'] . '%'))
+                    ->where('nombre_original', 'like', '%'.$filters['search'].'%')
+                    ->orWhere('descripcion', 'like', '%'.$filters['search'].'%'))
             )
             ->when(
                 isset($filters['tipo_documento_id']) && $filters['tipo_documento_id'],

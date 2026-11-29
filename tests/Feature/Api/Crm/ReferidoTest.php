@@ -19,6 +19,7 @@ class ReferidoTest extends TestCase
     use RefreshDatabase;
 
     private User $usuario;
+
     private Curso $curso;
 
     protected function setUp(): void
@@ -42,9 +43,9 @@ class ReferidoTest extends TestCase
     private function crearReferido(array $atributos = []): Referido
     {
         return Referido::factory()->create(array_merge([
-            'curso_id'  => $this->curso->id,
+            'curso_id' => $this->curso->id,
             'gestor_id' => $this->usuario->id,
-            'status'    => 0,
+            'status' => 0,
         ], $atributos));
     }
 
@@ -96,11 +97,11 @@ class ReferidoTest extends TestCase
     {
         $this->actingAs($this->usuario)
             ->postJson(route('referidos.store'), [
-                'curso_id'  => $this->curso->id,
+                'curso_id' => $this->curso->id,
                 'gestor_id' => $this->usuario->id,
-                'nombre'    => 'Pedro Ruiz',
-                'celular'   => '3205556677',
-                'ciudad'    => 'Tunja',
+                'nombre' => 'Pedro Ruiz',
+                'celular' => '3205556677',
+                'ciudad' => 'Tunja',
             ])
             ->assertCreated()
             ->assertJsonPath('data.status', 0)
@@ -118,11 +119,11 @@ class ReferidoTest extends TestCase
 
         $id = $this->actingAs($this->usuario)
             ->postJson(route('referidos.store'), [
-                'curso_id'    => $this->curso->id,
-                'gestor_id'   => $this->usuario->id,
-                'celular'     => '3205556677',
-                'ciudad'      => 'Tunja',
-                'status'      => 1,
+                'curso_id' => $this->curso->id,
+                'gestor_id' => $this->usuario->id,
+                'celular' => '3205556677',
+                'ciudad' => 'Tunja',
+                'status' => 1,
                 'seguimiento' => 'Llamada: pide información de jornada sábado.',
             ])
             ->assertCreated()
@@ -133,7 +134,7 @@ class ReferidoTest extends TestCase
         $this->assertDatabaseHas('seguimientos', [
             'referido_id' => $id,
             'seguidor_id' => $this->usuario->id,
-            'fecha'       => now()->toDateString(),
+            'fecha' => now()->toDateString(),
             'seguimiento' => 'Llamada: pide información de jornada sábado.',
         ]);
     }
@@ -146,10 +147,10 @@ class ReferidoTest extends TestCase
 
         $id = $this->actingAs($this->usuario)
             ->postJson(route('referidos.store'), [
-                'curso_id'       => $this->curso->id,
-                'gestor_id'      => $this->usuario->id,
-                'celular'        => '3205556677',
-                'ciudad'         => 'Tunja',
+                'curso_id' => $this->curso->id,
+                'gestor_id' => $this->usuario->id,
+                'celular' => '3205556677',
+                'ciudad' => 'Tunja',
                 'proxima_accion' => ['tipo' => 'visita', 'fecha' => now()->addDay()->toDateString(), 'hora' => '10:00'],
             ])
             ->assertCreated()
@@ -164,10 +165,10 @@ class ReferidoTest extends TestCase
     {
         $this->actingAs($this->usuario)
             ->postJson(route('referidos.store'), [
-                'curso_id'    => $this->curso->id,
-                'gestor_id'   => $this->usuario->id,
-                'celular'     => '3205556677',
-                'ciudad'      => 'Tunja',
+                'curso_id' => $this->curso->id,
+                'gestor_id' => $this->usuario->id,
+                'celular' => '3205556677',
+                'ciudad' => 'Tunja',
                 'seguimiento' => 'Nota inicial',
             ])
             ->assertUnprocessable()
@@ -181,11 +182,11 @@ class ReferidoTest extends TestCase
     {
         $this->actingAs($this->usuario)
             ->postJson(route('referidos.store'), [
-                'curso_id'  => $this->curso->id,
+                'curso_id' => $this->curso->id,
                 'gestor_id' => $this->usuario->id,
-                'celular'   => '3205556677',
-                'ciudad'    => 'Tunja',
-                'status'    => Referido::ESTADO_MATRICULADO,
+                'celular' => '3205556677',
+                'ciudad' => 'Tunja',
+                'status' => Referido::ESTADO_MATRICULADO,
             ])
             ->assertUnprocessable()
             ->assertJsonValidationErrors('status');
@@ -234,7 +235,7 @@ class ReferidoTest extends TestCase
 
         $bitacora = $referido->seguimientos()->latest('id')->first();
         $this->assertSame($this->usuario->id, $bitacora->seguidor_id);
-        $this->assertStringStartsWith('REASIGNACIÓN: de ' . $this->usuario->name . ' a ' . $nuevo->name, $bitacora->seguimiento);
+        $this->assertStringStartsWith('REASIGNACIÓN: de '.$this->usuario->name.' a '.$nuevo->name, $bitacora->seguimiento);
 
         // Editar otros datos no deja una reasignación
         $this->actingAs($this->usuario)->putJson(route('referidos.update', $referido), ['ciudad' => 'Duitama'])->assertOk();

@@ -33,12 +33,12 @@ class MatriculaDuplicadoTest extends TestCase
     private function datosBase(array $overrides = []): array
     {
         return array_merge([
-            'sede_id'            => Sede::factory()->create()->id,
+            'sede_id' => Sede::factory()->create()->id,
             'matriculado_por_id' => $this->usuario->id,
-            'comercial_id'       => $this->usuario->id,
-            'fecha_matricula'    => now()->format('Y-m-d'),
-            'fecha_inicio'       => now()->addDay()->format('Y-m-d'),
-            'monto'              => 500000,
+            'comercial_id' => $this->usuario->id,
+            'fecha_matricula' => now()->format('Y-m-d'),
+            'fecha_inicio' => now()->addDay()->format('Y-m-d'),
+            'monto' => 500000,
         ], $overrides);
     }
 
@@ -46,9 +46,9 @@ class MatriculaDuplicadoTest extends TestCase
     {
         return Matricula::factory()->create([
             'estudiante_id' => $estudiante->id,
-            'curso_id'      => $curso->id,
-            'ciclo_id'      => ($ciclo ?? Ciclo::factory()->create())->id,
-            'status'        => $status,
+            'curso_id' => $curso->id,
+            'ciclo_id' => ($ciclo ?? Ciclo::factory()->create())->id,
+            'status' => $status,
         ]);
     }
 
@@ -59,10 +59,10 @@ class MatriculaDuplicadoTest extends TestCase
         // La matrícula debe ser de la sede y el curso del ciclo
         return $this->actingAs($this->usuario)
             ->postJson(route('matriculas.store'), $this->datosBase([
-                'sede_id'       => $ciclo->sede_id,
+                'sede_id' => $ciclo->sede_id,
                 'estudiante_id' => $estudiante->id,
-                'curso_id'      => $curso->id,
-                'ciclo_id'      => $ciclo->id,
+                'curso_id' => $curso->id,
+                'ciclo_id' => $ciclo->id,
             ]));
     }
 
@@ -70,8 +70,8 @@ class MatriculaDuplicadoTest extends TestCase
     public function no_permite_matricular_dos_veces_al_mismo_estudiante_en_el_mismo_curso_y_ciclo(): void
     {
         $estudiante = User::factory()->create();
-        $curso      = Curso::factory()->create();
-        $ciclo      = Ciclo::factory()->create(['curso_id' => $curso->id]);
+        $curso = Curso::factory()->create();
+        $ciclo = Ciclo::factory()->create(['curso_id' => $curso->id]);
 
         $this->crearMatricula($estudiante, $curso, 1, $ciclo);
 
@@ -85,7 +85,7 @@ class MatriculaDuplicadoTest extends TestCase
     public function no_permite_matricular_en_el_mismo_curso_en_otro_ciclo_si_hay_matricula_vigente(): void
     {
         $estudiante = User::factory()->create();
-        $curso      = Curso::factory()->create();
+        $curso = Curso::factory()->create();
 
         $this->crearMatricula($estudiante, $curso, 1);
 
@@ -98,8 +98,8 @@ class MatriculaDuplicadoTest extends TestCase
     public function permite_matricular_si_la_matricula_previa_esta_anulada(): void
     {
         $estudiante = User::factory()->create();
-        $curso      = Curso::factory()->create();
-        $ciclo      = Ciclo::factory()->create(['curso_id' => $curso->id]);
+        $curso = Curso::factory()->create();
+        $ciclo = Ciclo::factory()->create(['curso_id' => $curso->id]);
 
         $this->crearMatricula($estudiante, $curso, 2, $ciclo);
 
@@ -110,7 +110,7 @@ class MatriculaDuplicadoTest extends TestCase
     public function permite_matricular_si_la_matricula_previa_esta_inactiva_por_finalizacion_o_cancelacion(): void
     {
         $estudiante = User::factory()->create();
-        $curso      = Curso::factory()->create();
+        $curso = Curso::factory()->create();
 
         $this->crearMatricula($estudiante, $curso, 0);
 
@@ -143,7 +143,7 @@ class MatriculaDuplicadoTest extends TestCase
     public function no_permite_actualizar_una_matricula_para_que_quede_duplicada_con_otra_vigente(): void
     {
         $estudiante = User::factory()->create();
-        $curso      = Curso::factory()->create();
+        $curso = Curso::factory()->create();
 
         $this->crearMatricula($estudiante, $curso, 1);
         $otraMatricula = $this->crearMatricula($estudiante, Curso::factory()->create(), 1);
@@ -160,7 +160,7 @@ class MatriculaDuplicadoTest extends TestCase
     public function no_permite_reactivar_una_matricula_si_existe_otra_vigente_en_el_mismo_curso(): void
     {
         $estudiante = User::factory()->create();
-        $curso      = Curso::factory()->create();
+        $curso = Curso::factory()->create();
 
         $this->crearMatricula($estudiante, $curso, 1);
         $inactiva = $this->crearMatricula($estudiante, $curso, 0);
@@ -175,7 +175,7 @@ class MatriculaDuplicadoTest extends TestCase
     public function permite_editar_una_matricula_no_vigente_aunque_exista_otra_vigente_en_el_mismo_curso(): void
     {
         $estudiante = User::factory()->create();
-        $curso      = Curso::factory()->create();
+        $curso = Curso::factory()->create();
 
         $this->crearMatricula($estudiante, $curso, 1);
         $anulada = $this->crearMatricula($estudiante, $curso, 2);

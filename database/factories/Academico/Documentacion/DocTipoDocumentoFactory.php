@@ -22,48 +22,42 @@ class DocTipoDocumentoFactory extends Factory
     public function definition(): array
     {
         return [
-            'codigo'                 => Str::upper($this->faker->unique()->bothify('TIPO-###')),
-            'nombre'                 => 'Documento ' . $this->faker->unique()->word(),
-            'descripcion'            => $this->faker->optional()->sentence(),
-            'entidad_type'           => null,
-            'conforma_matricula'     => false,
+            'codigo' => Str::upper($this->faker->unique()->bothify('TIPO-###')),
+            'nombre' => 'Documento '.$this->faker->unique()->word(),
+            'descripcion' => $this->faker->optional()->sentence(),
+            'entidad_type' => null,
+            'conforma_matricula' => false,
             'campo_fecha_referencia' => null,
-            'status'                 => 1,
+            'status' => 1,
         ];
     }
 
     /**
      * Tipo que conforma la matrícula (contrato, pagaré, hoja de matrícula).
-     *
-     * @return static
      */
     public function conformaMatricula(): static
     {
         return $this->state([
-            'entidad_type'           => Matricula::class,
-            'conforma_matricula'     => true,
+            'entidad_type' => Matricula::class,
+            'conforma_matricula' => true,
             'campo_fecha_referencia' => 'fecha_matricula',
         ]);
     }
 
     /**
      * Tipo que no conforma la matrícula: usa la plantilla vigente hoy.
-     *
-     * @return static
      */
     public function sinFecha(): static
     {
         return $this->state([
-            'entidad_type'           => Matricula::class,
-            'conforma_matricula'     => false,
+            'entidad_type' => Matricula::class,
+            'conforma_matricula' => false,
             'campo_fecha_referencia' => null,
         ]);
     }
 
     /**
      * Tipo de documento inactivo.
-     *
-     * @return static
      */
     public function inactivo(): static
     {

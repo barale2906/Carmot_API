@@ -20,7 +20,7 @@ use Illuminate\Database\Eloquent\SoftDeletes;
  */
 class ActCategoria extends Model
 {
-    use HasFactory, SoftDeletes, HasActiveStatus, HasActCategoriaFilterScopes, HasSortingScopes;
+    use HasActCategoriaFilterScopes, HasActiveStatus, HasFactory, HasSortingScopes, SoftDeletes;
 
     protected $table = 'act_categorias';
 

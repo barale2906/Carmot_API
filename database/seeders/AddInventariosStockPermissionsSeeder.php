@@ -26,7 +26,7 @@ class AddInventariosStockPermissionsSeeder extends Seeder
 
             // Stock
             ['name' => 'inv_stock',        'descripcion' => 'Ver stock de inventario por almacén'],
-            ['name' => 'inv_stockImportar','descripcion' => 'Importar stock inicial desde CSV'],
+            ['name' => 'inv_stockImportar', 'descripcion' => 'Importar stock inicial desde CSV'],
 
             // Movimientos
             ['name' => 'inv_movimientos',          'descripcion' => 'Ver documentos y movimientos de inventario'],

@@ -9,8 +9,6 @@ return new class extends Migration
     /**
      * Agrega el campo origen a descuentos para distinguir
      * descuentos académicos (1) de descuentos de inventarios (0).
-     *
-     * @return void
      */
     public function up(): void
     {
@@ -26,8 +24,6 @@ return new class extends Migration
 
     /**
      * Revierte la migración eliminando el campo origen.
-     *
-     * @return void
      */
     public function down(): void
     {

@@ -23,9 +23,13 @@ class DesercionAutomaticaTest extends TestCase
     use RefreshDatabase;
 
     private User $profesor;
+
     private Grupo $grupo;
+
     private Ciclo $ciclo;
+
     private User $estudiante;
+
     private Matricula $matricula;
 
     protected function setUp(): void
@@ -41,29 +45,29 @@ class DesercionAutomaticaTest extends TestCase
         $this->profesor->givePermissionTo(['aca_asistencias', 'aca_asistenciaCrear', 'aca_asistenciaEditar']);
 
         $this->ciclo = Ciclo::factory()->create([
-            'status'       => 1,
+            'status' => 1,
             'fecha_inicio' => now()->subMonth()->toDateString(),
-            'fecha_fin'    => now()->addMonth()->toDateString(),
+            'fecha_fin' => now()->addMonth()->toDateString(),
         ]);
         $this->grupo = Grupo::factory()->create(['profesor_id' => $this->profesor->id, 'status' => 1]);
         $this->ciclo->grupos()->attach($this->grupo->id, ['orden' => 1]);
 
         $this->estudiante = User::factory()->create();
         $this->matricula = Matricula::factory()->create([
-            'ciclo_id'      => $this->ciclo->id,
-            'curso_id'      => $this->ciclo->curso_id,
+            'ciclo_id' => $this->ciclo->id,
+            'curso_id' => $this->ciclo->curso_id,
             'estudiante_id' => $this->estudiante->id,
-            'status'        => 1,
+            'status' => 1,
         ]);
     }
 
     private function clase(int $diasAtras, array $extra = []): AsistenciaClaseProgramada
     {
         return AsistenciaClaseProgramada::factory()->create($extra + [
-            'grupo_id'    => $this->grupo->id,
-            'ciclo_id'    => $this->ciclo->id,
+            'grupo_id' => $this->grupo->id,
+            'ciclo_id' => $this->ciclo->id,
             'fecha_clase' => now()->subDays($diasAtras)->toDateString(),
-            'estado'      => 'programada',
+            'estado' => 'programada',
         ]);
     }
 
@@ -71,7 +75,7 @@ class DesercionAutomaticaTest extends TestCase
     {
         return $this->actingAs($this->profesor)->postJson(route('asistencias.masivo'), [
             'clase_programada_id' => $clase->id,
-            'asistencias'         => [['estudiante_id' => $this->estudiante->id, 'estado' => $estado] + $extra],
+            'asistencias' => [['estudiante_id' => $this->estudiante->id, 'estado' => $estado] + $extra],
         ])->assertCreated();
     }
 
@@ -88,9 +92,9 @@ class DesercionAutomaticaTest extends TestCase
         $this->assertTrue($matricula->desercion_automatica);
         $this->assertSame(0, $matricula->status);
         $this->assertDatabaseHas('matricula_estados', [
-            'matricula_id'  => $matricula->id,
-            'estado_nuevo'  => Matricula::ESTADO_DESERTADO,
-            'usuario_id'    => null,
+            'matricula_id' => $matricula->id,
+            'estado_nuevo' => Matricula::ESTADO_DESERTADO,
+            'usuario_id' => null,
         ]);
     }
 
@@ -151,7 +155,7 @@ class DesercionAutomaticaTest extends TestCase
 
         $this->actingAs($this->profesor)->postJson(route('asistencias.masivo'), [
             'clase_programada_id' => $this->clase(1)->id,
-            'asistencias'         => [['estudiante_id' => $this->estudiante->id, 'estado' => 'presente']],
+            'asistencias' => [['estudiante_id' => $this->estudiante->id, 'estado' => 'presente']],
         ])->assertStatus(422);
 
         $this->assertSame(Matricula::ESTADO_DESERTADO, $this->matricula->fresh()->estado_academico);
@@ -193,14 +197,14 @@ class DesercionAutomaticaTest extends TestCase
         $this->registrar($primera, 'ausente');
 
         $destino = AsistenciaClaseProgramada::factory()->create([
-            'grupo_id'    => Grupo::factory()->create(['status' => 1])->id,
-            'ciclo_id'    => $this->ciclo->id,
+            'grupo_id' => Grupo::factory()->create(['status' => 1])->id,
+            'ciclo_id' => $this->ciclo->id,
             'fecha_clase' => now()->subDays(2)->toDateString(),
-            'estado'      => 'programada',
+            'estado' => 'programada',
         ]);
         AsistenciaReposicion::create([
-            'estudiante_id'    => $this->estudiante->id,
-            'clase_origen_id'  => $segunda->id,
+            'estudiante_id' => $this->estudiante->id,
+            'clase_origen_id' => $segunda->id,
             'clase_destino_id' => $destino->id,
         ]);
 

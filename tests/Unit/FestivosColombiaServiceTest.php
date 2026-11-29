@@ -15,7 +15,7 @@ class FestivosColombiaServiceTest extends TestCase
     protected function setUp(): void
     {
         parent::setUp();
-        $this->servicio = new FestivosColombiaService();
+        $this->servicio = new FestivosColombiaService;
     }
 
     /** @test */

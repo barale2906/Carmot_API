@@ -7,20 +7,20 @@ trait HasPoblacionFilterScopes
     /**
      * Scope para filtrar por búsqueda de nombre.
      *
-     * @param \Illuminate\Database\Eloquent\Builder $query
-     * @param string $search
+     * @param  \Illuminate\Database\Eloquent\Builder  $query
+     * @param  string  $search
      * @return \Illuminate\Database\Eloquent\Builder
      */
     public function scopeSearch($query, $search)
     {
-        return $query->where('nombre', 'like', '%' . $search . '%');
+        return $query->where('nombre', 'like', '%'.$search.'%');
     }
 
     /**
      * Scope para filtrar por país.
      *
-     * @param \Illuminate\Database\Eloquent\Builder $query
-     * @param string $pais
+     * @param  \Illuminate\Database\Eloquent\Builder  $query
+     * @param  string  $pais
      * @return \Illuminate\Database\Eloquent\Builder
      */
     public function scopeByPais($query, $pais)
@@ -31,8 +31,8 @@ trait HasPoblacionFilterScopes
     /**
      * Scope para filtrar por provincia.
      *
-     * @param \Illuminate\Database\Eloquent\Builder $query
-     * @param string $provincia
+     * @param  \Illuminate\Database\Eloquent\Builder  $query
+     * @param  string  $provincia
      * @return \Illuminate\Database\Eloquent\Builder
      */
     public function scopeByProvincia($query, $provincia)
@@ -43,8 +43,8 @@ trait HasPoblacionFilterScopes
     /**
      * Scope para filtrar por estado (activo/inactivo).
      *
-     * @param \Illuminate\Database\Eloquent\Builder $query
-     * @param int $status  0 = inactivo, 1 = activo
+     * @param  \Illuminate\Database\Eloquent\Builder  $query
+     * @param  int  $status  0 = inactivo, 1 = activo
      * @return \Illuminate\Database\Eloquent\Builder
      */
     public function scopeByStatus($query, $status)
@@ -55,8 +55,7 @@ trait HasPoblacionFilterScopes
     /**
      * Scope para aplicar múltiples filtros de manera dinámica.
      *
-     * @param \Illuminate\Database\Eloquent\Builder $query
-     * @param array $filters
+     * @param  \Illuminate\Database\Eloquent\Builder  $query
      * @return \Illuminate\Database\Eloquent\Builder
      */
     public function scopeWithFilters($query, array $filters)

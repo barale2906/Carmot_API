@@ -20,7 +20,9 @@ class AlumnoSoloVeLoPropioTest extends TestCase
     use RefreshDatabase;
 
     private User $alumno;
+
     private User $otroAlumno;
+
     private User $profesor;
 
     protected function setUp(): void
@@ -51,7 +53,7 @@ class AlumnoSoloVeLoPropioTest extends TestCase
         NotaEstudiante::factory()->create(['estudiante_id' => $this->otroAlumno->id]);
 
         $this->actingAs($this->alumno, 'sanctum')
-            ->getJson('/api/academico/notas-estudiantes?estudiante_id=' . $this->otroAlumno->id)
+            ->getJson('/api/academico/notas-estudiantes?estudiante_id='.$this->otroAlumno->id)
             ->assertOk()
             ->assertJsonCount(1, 'data')
             ->assertJsonPath('data.0.id', $propia->id);

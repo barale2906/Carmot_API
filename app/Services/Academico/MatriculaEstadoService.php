@@ -17,28 +17,24 @@ use Illuminate\Support\Facades\DB;
 class MatriculaEstadoService
 {
     /**
-     * @param Matricula $matricula
-     * @param int $estadoNuevo Uno de Matricula::ESTADOS_ACADEMICOS
-     * @param string $fecha Fecha desde la que rige el estado (Y-m-d)
-     * @param string $motivo
-     * @param int|null $usuarioId
-     * @return MatriculaEstado
+     * @param  int  $estadoNuevo  Uno de Matricula::ESTADOS_ACADEMICOS
+     * @param  string  $fecha  Fecha desde la que rige el estado (Y-m-d)
      */
     public function cambiar(Matricula $matricula, int $estadoNuevo, string $fecha, string $motivo, ?int $usuarioId): MatriculaEstado
     {
         return DB::transaction(function () use ($matricula, $estadoNuevo, $fecha, $motivo, $usuarioId) {
             $registro = $matricula->historialEstados()->create([
                 'estado_anterior' => $matricula->estado_academico,
-                'estado_nuevo'    => $estadoNuevo,
-                'fecha'           => $fecha,
-                'motivo'          => $motivo,
-                'usuario_id'      => $usuarioId,
+                'estado_nuevo' => $estadoNuevo,
+                'fecha' => $fecha,
+                'motivo' => $motivo,
+                'usuario_id' => $usuarioId,
             ]);
 
             $matricula->update([
-                'estado_academico'       => $estadoNuevo,
+                'estado_academico' => $estadoNuevo,
                 'fecha_estado_academico' => $fecha,
-                'status'                 => in_array($estadoNuevo, Matricula::ESTADOS_ACADEMICOS_FINALES, true) ? 0 : 1,
+                'status' => in_array($estadoNuevo, Matricula::ESTADOS_ACADEMICOS_FINALES, true) ? 0 : 1,
             ]);
 
             return $registro;

@@ -27,17 +27,17 @@ class CarteraFactory extends Factory
         $valor = fake()->randomFloat(2, 50000, 500000);
 
         return [
-            'matricula_id'     => Matricula::inRandomOrder()->first()?->id ?? Matricula::factory(),
-            'sede_id'          => Sede::inRandomOrder()->first()?->id ?? 1,
-            'estudiante_id'    => User::inRandomOrder()->first()?->id ?? User::factory(),
-            'numero_cuota'     => fake()->numberBetween(0, 12),
-            'valor'            => $valor,
-            'saldo'            => $valor,
-            'abono'            => 0,
-            'descuento'        => 0,
+            'matricula_id' => Matricula::inRandomOrder()->first()?->id ?? Matricula::factory(),
+            'sede_id' => Sede::inRandomOrder()->first()?->id ?? 1,
+            'estudiante_id' => User::inRandomOrder()->first()?->id ?? User::factory(),
+            'numero_cuota' => fake()->numberBetween(0, 12),
+            'valor' => $valor,
+            'saldo' => $valor,
+            'abono' => 0,
+            'descuento' => 0,
             'fecha_vencimiento' => fake()->dateTimeBetween('-3 months', '+6 months')->format('Y-m-d'),
-            'status'           => Cartera::getStatusKey('Activa'),
-            'observaciones'    => null,
+            'status' => Cartera::getStatusKey('Activa'),
+            'observaciones' => null,
         ];
     }
 
@@ -58,9 +58,9 @@ class CarteraFactory extends Factory
             $abono = $attrs['valor'] * 0.4;
 
             return [
-                'status'  => Cartera::getStatusKey('Abonada'),
-                'abono'   => $abono,
-                'saldo'   => $attrs['valor'] - $abono,
+                'status' => Cartera::getStatusKey('Abonada'),
+                'abono' => $abono,
+                'saldo' => $attrs['valor'] - $abono,
             ];
         });
     }
@@ -72,8 +72,8 @@ class CarteraFactory extends Factory
     {
         return $this->state(fn (array $attrs) => [
             'status' => Cartera::getStatusKey('Cerrada'),
-            'abono'  => $attrs['valor'],
-            'saldo'  => 0,
+            'abono' => $attrs['valor'],
+            'saldo' => 0,
         ]);
     }
 

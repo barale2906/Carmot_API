@@ -2,9 +2,8 @@
 
 namespace App\Models\Academico;
 
-use App\Models\Academico\EsquemaCalificacion;
-use App\Models\Configuracion\Sede;
 use App\Models\Configuracion\Horario;
+use App\Models\Configuracion\Sede;
 use App\Models\User;
 use App\Traits\HasActiveStatus;
 use App\Traits\HasFilterScopes;
@@ -22,7 +21,7 @@ use Illuminate\Database\Eloquent\SoftDeletes;
 
 class Grupo extends Model
 {
-    use HasFactory, SoftDeletes, HasFilterScopes, HasGenericScopes, HasGrupoFilterScopes, HasSortingScopes, HasRelationScopes, HasActiveStatus, HasJornadaStatus {
+    use HasActiveStatus, HasFactory, HasFilterScopes, HasGenericScopes, HasGrupoFilterScopes, HasJornadaStatus, HasRelationScopes, HasSortingScopes, SoftDeletes {
         HasGrupoFilterScopes::scopeWithFilters insteadof HasFilterScopes;
     }
 
@@ -44,8 +43,6 @@ class Grupo extends Model
     /**
      * Relación con Sede (muchos a uno).
      * Un grupo pertenece a una sede.
-     *
-     * @return BelongsTo
      */
     public function sede(): BelongsTo
     {
@@ -55,8 +52,6 @@ class Grupo extends Model
     /**
      * Relación con Modulo (muchos a uno).
      * Un grupo pertenece a un módulo.
-     *
-     * @return BelongsTo
      */
     public function modulo(): BelongsTo
     {
@@ -66,8 +61,6 @@ class Grupo extends Model
     /**
      * Relación con User (muchos a uno).
      * Un grupo tiene un profesor asignado.
-     *
-     * @return BelongsTo
      */
     public function profesor(): BelongsTo
     {
@@ -77,8 +70,6 @@ class Grupo extends Model
     /**
      * Relación con Ciclo (muchos a muchos).
      * Un grupo puede pertenecer a múltiples ciclos.
-     *
-     * @return BelongsToMany
      */
     public function ciclos(): BelongsToMany
     {
@@ -119,11 +110,11 @@ class Grupo extends Model
 
         foreach ($propios as $propio) {
             $inicio = $minutos($propio);
-            $fin    = $inicio + 60 * max(1, (int) $propio->duracion_horas);
+            $fin = $inicio + 60 * max(1, (int) $propio->duracion_horas);
 
             foreach ($otros->where('dia', $propio->dia) as $otro) {
                 $inicioOtro = $minutos($otro);
-                $finOtro    = $inicioOtro + 60 * max(1, (int) $otro->duracion_horas);
+                $finOtro = $inicioOtro + 60 * max(1, (int) $otro->duracion_horas);
 
                 if ($inicio < $finOtro && $inicioOtro < $fin) {
                     $mensajes[] = sprintf(
@@ -143,7 +134,7 @@ class Grupo extends Model
      * IDs de los estudiantes con matrícula vigente en algún ciclo que incluye este grupo:
      * los únicos a los que se les puede registrar asistencia o notas en él.
      *
-     * @param bool $paraAsistencia Incluye a los desertados automáticamente por fallas (Matricula::scopeParaAsistencia)
+     * @param  bool  $paraAsistencia  Incluye a los desertados automáticamente por fallas (Matricula::scopeParaAsistencia)
      * @return \Illuminate\Support\Collection<int, int>
      */
     public function idsEstudiantesVigentes(bool $paraAsistencia = false): \Illuminate\Support\Collection
@@ -174,9 +165,6 @@ class Grupo extends Model
 
     /**
      * Indica si las notas del estudiante en este grupo están cerradas.
-     *
-     * @param int $estudianteId
-     * @return bool
      */
     public function notasCerradasPara(int $estudianteId): bool
     {
@@ -187,8 +175,6 @@ class Grupo extends Model
      * Relación con Programacion (muchos a muchos).
      * Un grupo puede pertenecer a múltiples programaciones.
      * La tabla pivot incluye las fechas de inicio y fin específicas del grupo en cada programación.
-     *
-     * @return BelongsToMany
      */
     public function programaciones(): BelongsToMany
     {
@@ -201,8 +187,6 @@ class Grupo extends Model
      * Relación con Horario (uno a muchos).
      * Un grupo puede tener múltiples horarios específicos.
      * Los horarios específicos del grupo tienen tipo = false.
-     *
-     * @return HasMany
      */
     public function horarios(): HasMany
     {
@@ -212,8 +196,6 @@ class Grupo extends Model
     /**
      * Relación con EsquemaCalificacion (uno a muchos).
      * Un grupo puede tener múltiples esquemas de calificación.
-     *
-     * @return HasMany
      */
     public function esquemasCalificacion(): HasMany
     {
@@ -223,8 +205,6 @@ class Grupo extends Model
     /**
      * Relación con AsistenciaClaseProgramada (uno a muchos).
      * Un grupo puede tener múltiples clases programadas.
-     *
-     * @return HasMany
      */
     public function clasesProgramadas(): HasMany
     {
@@ -234,8 +214,6 @@ class Grupo extends Model
     /**
      * Relación con Asistencia (uno a muchos).
      * Un grupo puede tener múltiples asistencias registradas.
-     *
-     * @return HasMany
      */
     public function asistencias(): HasMany
     {
@@ -247,9 +225,8 @@ class Grupo extends Model
      */
     public function scopeSearch($query, $search)
     {
-        return $query->where('nombre', 'like', '%' . $search . '%');
+        return $query->where('nombre', 'like', '%'.$search.'%');
     }
-
 
     /**
      * Obtiene los campos permitidos para ordenamiento.
@@ -265,7 +242,7 @@ class Grupo extends Model
             'modulo_id',
             'profesor_id',
             'created_at',
-            'updated_at'
+            'updated_at',
         ];
     }
 
@@ -282,7 +259,7 @@ class Grupo extends Model
             'horarios',
             'programaciones',
             'clasesProgramadas',
-            'asistencias'
+            'asistencias',
         ];
     }
 
@@ -302,11 +279,8 @@ class Grupo extends Model
         return ['ciclos', 'horarios', 'programaciones'];
     }
 
-
     /**
      * Obtiene el total de horas de clase por semana del grupo.
-     *
-     * @return int
      */
     public function getTotalHorasSemanaAttribute(): int
     {
@@ -315,8 +289,6 @@ class Grupo extends Model
 
     /**
      * Obtiene las horas de clase por día (usando la duración real de cada horario).
-     *
-     * @return int
      */
     public function getHorasPorDia(): int
     {
@@ -326,8 +298,6 @@ class Grupo extends Model
 
     /**
      * Obtiene los días de la semana en que tiene clases el grupo.
-     *
-     * @return array
      */
     public function getDiasClaseAttribute(): array
     {
@@ -336,8 +306,6 @@ class Grupo extends Model
 
     /**
      * Verifica si el grupo tiene horarios configurados.
-     *
-     * @return bool
      */
     public function tieneHorarios(): bool
     {

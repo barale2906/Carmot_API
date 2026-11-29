@@ -50,7 +50,7 @@ Route::middleware('auth:sanctum')->group(function () {
     // CRUD de KPIs (sin middleware de seguridad general para evitar errores en DELETE)
     // La validación de seguridad se aplica en endpoints que la requieren explícitamente (compute, group-by)
     Route::apiResource('kpis', KpiCrudController::class)
-        ->except(['create','edit']);
+        ->except(['create', 'edit']);
 
     // Opciones de agrupación para modelos de KPIs
     Route::get('kpis/models/{modelId}/group-by/{field}', [KpiModelController::class, 'groupBy'])

@@ -22,9 +22,9 @@ class InvPrecioProductoFactory extends Factory
     {
         return [
             'lista_precio_id' => \App\Models\Financiero\Lp\LpListaPrecio::factory(),
-            'producto_id'     => InvProducto::factory()->simple(),
-            'precio'          => $this->faker->randomFloat(2, 1000, 150000),
-            'observaciones'   => null,
+            'producto_id' => InvProducto::factory()->simple(),
+            'precio' => $this->faker->randomFloat(2, 1000, 150000),
+            'observaciones' => null,
         ];
     }
 }

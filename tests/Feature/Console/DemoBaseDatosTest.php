@@ -42,7 +42,7 @@ class DemoBaseDatosTest extends TestCase
         });
         DB::table('demo_prueba')->insert($this->filas);
 
-        $this->archivo = sys_get_temp_dir() . '/demo_prueba_' . uniqid() . '.sql';
+        $this->archivo = sys_get_temp_dir().'/demo_prueba_'.uniqid().'.sql';
     }
 
     protected function tearDown(): void
@@ -127,7 +127,7 @@ class DemoBaseDatosTest extends TestCase
 
     public function test_importar_falla_si_el_archivo_no_existe(): void
     {
-        $this->artisan('demo:importar', ['--file' => '/tmp/no_existe_' . uniqid() . '.sql'])
+        $this->artisan('demo:importar', ['--file' => '/tmp/no_existe_'.uniqid().'.sql'])
             ->expectsOutputToContain('No existe o no se puede leer el archivo')
             ->assertFailed();
 

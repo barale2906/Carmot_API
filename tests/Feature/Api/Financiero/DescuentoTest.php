@@ -44,15 +44,15 @@ class DescuentoTest extends TestCase
     private function datosBase(array $overrides = []): array
     {
         return array_merge([
-            'tipo_movimiento'   => Descuento::MOVIMIENTO_DESCUENTO,
-            'nombre'            => 'Descuento pronto pago',
-            'tipo'              => Descuento::TIPO_PORCENTUAL,
-            'valor'             => 10,
-            'aplicacion'        => Descuento::APLICACION_CUOTA,
-            'tipo_activacion'   => Descuento::ACTIVACION_PAGO_ANTICIPADO,
+            'tipo_movimiento' => Descuento::MOVIMIENTO_DESCUENTO,
+            'nombre' => 'Descuento pronto pago',
+            'tipo' => Descuento::TIPO_PORCENTUAL,
+            'valor' => 10,
+            'aplicacion' => Descuento::APLICACION_CUOTA,
+            'tipo_activacion' => Descuento::ACTIVACION_PAGO_ANTICIPADO,
             'dias_anticipacion' => 5,
-            'fecha_inicio'      => now()->toDateString(),
-            'fecha_fin'         => now()->addMonths(6)->toDateString(),
+            'fecha_inicio' => now()->toDateString(),
+            'fecha_fin' => now()->addMonths(6)->toDateString(),
         ], $overrides);
     }
 
@@ -110,7 +110,7 @@ class DescuentoTest extends TestCase
     {
         $response = $this->actingAs($this->usuario)
             ->postJson(route('descuentos.store'), $this->datosBase([
-                'tipo'  => Descuento::TIPO_VALOR_FIJO,
+                'tipo' => Descuento::TIPO_VALOR_FIJO,
                 'valor' => 50000,
             ]));
 
@@ -141,18 +141,18 @@ class DescuentoTest extends TestCase
     /** @test */
     public function crea_un_descuento_con_alcance_por_sede_curso_y_jornada(): void
     {
-        $sede  = \App\Models\Configuracion\Sede::factory()->create();
+        $sede = \App\Models\Configuracion\Sede::factory()->create();
         $curso = \App\Models\Academico\Curso::factory()->create();
 
         $this->actingAs($this->usuario)
             ->postJson(route('descuentos.store'), $this->datosBase([
-                'tipo_activacion'     => Descuento::ACTIVACION_PROMOCION_MATRICULA,
-                'aplicacion'          => Descuento::APLICACION_MATRICULA,
-                'dias_anticipacion'   => null,
+                'tipo_activacion' => Descuento::ACTIVACION_PROMOCION_MATRICULA,
+                'aplicacion' => Descuento::APLICACION_MATRICULA,
+                'dias_anticipacion' => null,
                 'permite_acumulacion' => true,
-                'sedes'               => [$sede->id],
-                'cursos'              => [$curso->id],
-                'jornadas'            => [0, 2],
+                'sedes' => [$sede->id],
+                'cursos' => [$curso->id],
+                'jornadas' => [0, 2],
             ]))
             ->assertCreated()
             ->assertJsonPath('data.cursos.0.id', $curso->id)
@@ -169,7 +169,7 @@ class DescuentoTest extends TestCase
         $this->actingAs($this->usuario)
             ->postJson(route('descuentos.store'), $this->datosBase([
                 'jornadas' => [7],
-                'cursos'   => [99999],
+                'cursos' => [99999],
             ]))
             ->assertUnprocessable()
             ->assertJsonValidationErrors(['jornadas.0', 'cursos.0']);
@@ -179,7 +179,7 @@ class DescuentoTest extends TestCase
     public function actualiza_los_cursos_de_un_descuento(): void
     {
         $descuento = Descuento::factory()->enProceso()->create();
-        $curso     = \App\Models\Academico\Curso::factory()->create();
+        $curso = \App\Models\Academico\Curso::factory()->create();
 
         $this->actingAs($this->usuario)
             ->putJson(route('descuentos.update', $descuento), ['cursos' => [$curso->id], 'jornadas' => [1]])
@@ -209,7 +209,7 @@ class DescuentoTest extends TestCase
         $this->actingAs($this->usuario)
             ->putJson(route('descuentos.update', $descuento), $this->datosBase([
                 'nombre' => 'Descuento modificado',
-                'valor'  => 15,
+                'valor' => 15,
             ]))
             ->assertOk()
             ->assertJsonPath('data.nombre', 'Descuento modificado');
@@ -325,23 +325,23 @@ class DescuentoTest extends TestCase
         Permission::create(['name' => 'fin_descuentoAplicar', 'descripcion' => 'aplicar descuento']);
         $this->usuario->givePermissionTo('fin_descuentoAplicar');
 
-        $lista    = \App\Models\Financiero\Lp\LpListaPrecio::factory()->create();
+        $lista = \App\Models\Financiero\Lp\LpListaPrecio::factory()->create();
         $producto = \App\Models\Financiero\Lp\LpProducto::factory()->create();
         $descuento = Descuento::factory()->codigoPromocional()->vigente()->create([
-            'tipo_movimiento'     => Descuento::MOVIMIENTO_DESCUENTO,
-            'codigo_descuento'    => 'CARMOT50',
-            'tipo'                => Descuento::TIPO_VALOR_FIJO,
-            'valor'               => 50000,
-            'aplicacion'          => Descuento::APLICACION_VALOR_TOTAL,
+            'tipo_movimiento' => Descuento::MOVIMIENTO_DESCUENTO,
+            'codigo_descuento' => 'CARMOT50',
+            'tipo' => Descuento::TIPO_VALOR_FIJO,
+            'valor' => 50000,
+            'aplicacion' => Descuento::APLICACION_VALOR_TOTAL,
             'permite_acumulacion' => true,
         ]);
         $descuento->listasPrecios()->attach($lista->id);
 
         $datos = [
-            'precio_total'    => 400000,
-            'matricula'       => 250000,
-            'valor_cuota'     => 200000,
-            'producto_id'     => $producto->id,
+            'precio_total' => 400000,
+            'matricula' => 250000,
+            'valor_cuota' => 200000,
+            'producto_id' => $producto->id,
             'lista_precio_id' => $lista->id,
         ];
 

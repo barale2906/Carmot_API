@@ -13,8 +13,6 @@ return new class extends Migration
      * El consecutivo de `doc_documentos` se calcula por tipo, pero
      * `numero_documento` es único en toda la tabla: dos tipos que compartieran
      * prefijo generarían el mismo número y la inserción fallaría.
-     *
-     * @return void
      */
     public function up(): void
     {
@@ -27,8 +25,6 @@ return new class extends Migration
      * Revierte las migraciones.
      *
      * Elimina el índice único del prefijo de numeración.
-     *
-     * @return void
      */
     public function down(): void
     {

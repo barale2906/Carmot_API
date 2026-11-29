@@ -22,16 +22,16 @@ class EsquemaCalificacionFactory extends Factory
     public function definition(): array
     {
         $modulo = Modulo::inRandomOrder()->first();
-        if (!$modulo) {
+        if (! $modulo) {
             $modulo = Modulo::factory()->create();
         }
 
         $grupo = Grupo::inRandomOrder()->first();
-        
+
         $profesor = User::role('profesor')->inRandomOrder()->first();
-        if (!$profesor) {
+        if (! $profesor) {
             $profesor = User::inRandomOrder()->first();
-            if (!$profesor) {
+            if (! $profesor) {
                 $profesor = User::factory()->create();
             }
         }
@@ -86,7 +86,6 @@ class EsquemaCalificacionFactory extends Factory
     /**
      * Estado para crear un esquema para un módulo específico.
      *
-     * @param int $moduloId
      * @return \Illuminate\Database\Eloquent\Factories\Factory
      */
     public function paraModulo(int $moduloId): static
@@ -102,13 +101,13 @@ class EsquemaCalificacionFactory extends Factory
     /**
      * Estado para crear un esquema para un grupo específico.
      *
-     * @param int $grupoId
      * @return \Illuminate\Database\Eloquent\Factories\Factory
      */
     public function paraGrupo(int $grupoId): static
     {
         return $this->state(function (array $attributes) use ($grupoId) {
             $grupo = Grupo::find($grupoId);
+
             return [
                 'modulo_id' => $grupo ? $grupo->modulo_id : $attributes['modulo_id'],
                 'grupo_id' => $grupoId,

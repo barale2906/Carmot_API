@@ -21,8 +21,7 @@ class InvDisponibilidadService
     /**
      * Verifica la disponibilidad de un conjunto de ítems en un almacén.
      *
-     * @param int   $almacenId
-     * @param array $items  [{producto_id, cantidad, entrega_completa?: bool, variantes?: [{kit_componente_id, producto_entregado_id}]}]
+     * @param  array  $items  [{producto_id, cantidad, entrega_completa?: bool, variantes?: [{kit_componente_id, producto_entregado_id}]}]
      * @return array{
      *   almacen_id: int,
      *   entregable_completo: bool,
@@ -56,20 +55,16 @@ class InvDisponibilidadService
         }
 
         return [
-            'almacen_id'                  => $almacenId,
-            'entregable_completo'         => collect($resultado)->every(fn ($i) => $i['entregable_ahora']),
+            'almacen_id' => $almacenId,
+            'entregable_completo' => collect($resultado)->every(fn ($i) => $i['entregable_ahora']),
             'requiere_seleccion_variante' => collect($resultado)->contains('requiere_variante', true),
-            'items'                       => $resultado,
+            'items' => $resultado,
         ];
     }
 
     /**
      * Analiza la disponibilidad de un producto simple (o de una variante concreta).
      *
-     * @param int         $indice
-     * @param InvProducto $producto
-     * @param int         $cantidad
-     * @param int         $almacenId
      * @return array<string, mixed>
      */
     private static function analizarSimple(int $indice, InvProducto $producto, int $cantidad, int $almacenId): array
@@ -77,41 +72,41 @@ class InvDisponibilidadService
         // Un producto de tipo grupo no tiene stock propio: se vende eligiendo una variante.
         if ($producto->tipo === 'grupo') {
             return [
-                'item_index'          => $indice,
-                'producto_id'         => $producto->id,
-                'codigo'              => $producto->codigo,
-                'nombre'              => $producto->nombre,
-                'tipo'                => $producto->tipo,
+                'item_index' => $indice,
+                'producto_id' => $producto->id,
+                'codigo' => $producto->codigo,
+                'nombre' => $producto->nombre,
+                'tipo' => $producto->tipo,
                 'cantidad_solicitada' => $cantidad,
-                'vendible'            => true,
-                'requiere_variante'   => true,
-                'stock_disponible'    => null,
+                'vendible' => true,
+                'requiere_variante' => true,
+                'stock_disponible' => null,
                 'cantidad_entregable' => 0,
-                'faltante'            => $cantidad,
-                'entregable_ahora'    => false,
-                'variantes'           => static::variantesConStock($producto->id, $almacenId),
-                'componentes'         => [],
+                'faltante' => $cantidad,
+                'entregable_ahora' => false,
+                'variantes' => static::variantesConStock($producto->id, $almacenId),
+                'componentes' => [],
             ];
         }
 
-        $stock       = static::stockDe($almacenId, [$producto->id])->get($producto->id, 0);
+        $stock = static::stockDe($almacenId, [$producto->id])->get($producto->id, 0);
         $entregables = min($stock, $cantidad);
 
         return [
-            'item_index'          => $indice,
-            'producto_id'         => $producto->id,
-            'codigo'              => $producto->codigo,
-            'nombre'              => $producto->nombre,
-            'tipo'                => $producto->tipo,
+            'item_index' => $indice,
+            'producto_id' => $producto->id,
+            'codigo' => $producto->codigo,
+            'nombre' => $producto->nombre,
+            'tipo' => $producto->tipo,
             'cantidad_solicitada' => $cantidad,
-            'vendible'            => true,
-            'requiere_variante'   => false,
-            'stock_disponible'    => $stock,
+            'vendible' => true,
+            'requiere_variante' => false,
+            'stock_disponible' => $stock,
             'cantidad_entregable' => $entregables,
-            'faltante'            => $cantidad - $entregables,
-            'entregable_ahora'    => $entregables === $cantidad,
-            'variantes'           => [],
-            'componentes'         => [],
+            'faltante' => $cantidad - $entregables,
+            'entregable_ahora' => $entregables === $cantidad,
+            'variantes' => [],
+            'componentes' => [],
         ];
     }
 
@@ -121,11 +116,8 @@ class InvDisponibilidadService
      * El kit siempre es vendible: `entregable_ahora` solo indica si alcanza el
      * stock para despacharlo completo en el momento de la venta.
      *
-     * @param int         $indice
-     * @param InvProducto $producto
-     * @param int         $cantidad    Cantidad de kits solicitada
-     * @param int         $almacenId
-     * @param array       $variantes   Variantes preseleccionadas [{kit_componente_id, producto_entregado_id}]
+     * @param  int  $cantidad  Cantidad de kits solicitada
+     * @param  array  $variantes  Variantes preseleccionadas [{kit_componente_id, producto_entregado_id}]
      * @return array<string, mixed>
      */
     private static function analizarKit(
@@ -135,7 +127,7 @@ class InvDisponibilidadService
         int $almacenId,
         array $variantes
     ): array {
-        $componentes  = InvKitExplosionService::explotar($producto->id, $cantidad);
+        $componentes = InvKitExplosionService::explotar($producto->id, $cantidad);
         $seleccionadas = collect($variantes)->keyBy('kit_componente_id');
 
         // Resolver de antemano el producto concreto de cada componente para consultar el stock en un solo query.
@@ -151,19 +143,19 @@ class InvDisponibilidadService
         $nombresComponente = InvProducto::whereIn('id', collect($componentes)->pluck('componente_id'))
             ->pluck('nombre', 'id');
 
-        $detalle           = [];
-        $kitsEntregables   = $cantidad;
-        $requiereVariante  = false;
+        $detalle = [];
+        $kitsEntregables = $cantidad;
+        $requiereVariante = false;
 
         foreach ($componentes as $comp) {
             $productoEntregadoId = static::resolverProductoComponente($comp, $seleccionadas);
-            $esGrupoSinElegir    = $comp['componente_tipo'] === 'grupo' && ! $productoEntregadoId;
+            $esGrupoSinElegir = $comp['componente_tipo'] === 'grupo' && ! $productoEntregadoId;
 
             if ($esGrupoSinElegir) {
                 $requiereVariante = true;
             }
 
-            $stock       = $productoEntregadoId ? $stocks->get($productoEntregadoId, 0) : 0;
+            $stock = $productoEntregadoId ? $stocks->get($productoEntregadoId, 0) : 0;
             $entregables = min($stock, $comp['cantidad']);
 
             // Cuántos kits completos cubre este componente por sí solo.
@@ -173,19 +165,19 @@ class InvDisponibilidadService
             );
 
             $detalle[] = [
-                'kit_componente_id'     => $comp['kit_componente_id'],
-                'componente_tipo'       => $comp['componente_tipo'],
-                'componente_id'         => $comp['componente_id'],
-                'componente_nombre'     => $nombresComponente->get($comp['componente_id']),
-                'requiere_variante'     => $comp['componente_tipo'] === 'grupo',
+                'kit_componente_id' => $comp['kit_componente_id'],
+                'componente_tipo' => $comp['componente_tipo'],
+                'componente_id' => $comp['componente_id'],
+                'componente_nombre' => $nombresComponente->get($comp['componente_id']),
+                'requiere_variante' => $comp['componente_tipo'] === 'grupo',
                 'producto_entregado_id' => $productoEntregadoId,
-                'cantidad_unitaria'     => $comp['cantidad_unitaria'],
-                'cantidad_requerida'    => $comp['cantidad'],
-                'stock_disponible'      => $stock,
-                'cantidad_entregable'   => $entregables,
-                'faltante'              => $comp['cantidad'] - $entregables,
-                'entregable_ahora'      => $entregables === $comp['cantidad'],
-                'variantes'             => $comp['componente_tipo'] === 'grupo'
+                'cantidad_unitaria' => $comp['cantidad_unitaria'],
+                'cantidad_requerida' => $comp['cantidad'],
+                'stock_disponible' => $stock,
+                'cantidad_entregable' => $entregables,
+                'faltante' => $comp['cantidad'] - $entregables,
+                'entregable_ahora' => $entregables === $comp['cantidad'],
+                'variantes' => $comp['componente_tipo'] === 'grupo'
                     ? static::variantesConStock($comp['componente_id'], $almacenId)
                     : [],
             ];
@@ -194,20 +186,20 @@ class InvDisponibilidadService
         $kitsEntregables = max(0, $kitsEntregables);
 
         return [
-            'item_index'          => $indice,
-            'producto_id'         => $producto->id,
-            'codigo'              => $producto->codigo,
-            'nombre'              => $producto->nombre,
-            'tipo'                => $producto->tipo,
+            'item_index' => $indice,
+            'producto_id' => $producto->id,
+            'codigo' => $producto->codigo,
+            'nombre' => $producto->nombre,
+            'tipo' => $producto->tipo,
             'cantidad_solicitada' => $cantidad,
-            'vendible'            => true,
-            'requiere_variante'   => $requiereVariante,
-            'stock_disponible'    => null,
+            'vendible' => true,
+            'requiere_variante' => $requiereVariante,
+            'stock_disponible' => null,
             'cantidad_entregable' => $kitsEntregables,
-            'faltante'            => $cantidad - $kitsEntregables,
-            'entregable_ahora'    => $kitsEntregables === $cantidad && ! $requiereVariante,
-            'variantes'           => [],
-            'componentes'         => $detalle,
+            'faltante' => $cantidad - $kitsEntregables,
+            'entregable_ahora' => $kitsEntregables === $cantidad && ! $requiereVariante,
+            'variantes' => [],
+            'componentes' => $detalle,
         ];
     }
 
@@ -216,10 +208,6 @@ class InvDisponibilidadService
      *
      * Con esa marca no hay entrega parcial posible: si falta aunque sea una unidad,
      * no se descarga nada. El preview debe mostrar exactamente lo que ocurrirá.
-     *
-     * @param array $analisis
-     * @param bool  $entregaCompleta
-     * @return array
      */
     private static function aplicarEntregaCompleta(array $analisis, bool $entregaCompleta): array
     {
@@ -227,7 +215,7 @@ class InvDisponibilidadService
 
         if ($entregaCompleta && ! $analisis['entregable_ahora']) {
             $analisis['cantidad_entregable'] = 0;
-            $analisis['faltante']            = $analisis['cantidad_solicitada'];
+            $analisis['faltante'] = $analisis['cantidad_solicitada'];
         }
 
         return $analisis;
@@ -236,10 +224,6 @@ class InvDisponibilidadService
     /**
      * Determina el producto concreto que cubre un componente del kit.
      * Para componentes de tipo grupo depende de la variante elegida por el cajero.
-     *
-     * @param array      $componente
-     * @param Collection $seleccionadas
-     * @return int|null
      */
     private static function resolverProductoComponente(array $componente, Collection $seleccionadas): ?int
     {
@@ -257,8 +241,6 @@ class InvDisponibilidadService
     /**
      * Lista las variantes activas de un producto de tipo grupo con su stock en el almacén.
      *
-     * @param int $grupoProductoId
-     * @param int $almacenId
      * @return array<int, array<string, mixed>>
      */
     private static function variantesConStock(int $grupoProductoId, int $almacenId): array
@@ -271,9 +253,9 @@ class InvDisponibilidadService
         $stocks = static::stockDe($almacenId, $variantes->pluck('id')->all());
 
         return $variantes->map(fn (InvProducto $v) => [
-            'id'               => $v->id,
-            'codigo'           => $v->codigo,
-            'nombre'           => $v->nombre,
+            'id' => $v->id,
+            'codigo' => $v->codigo,
+            'nombre' => $v->nombre,
             'stock_disponible' => $stocks->get($v->id, 0),
         ])->all();
     }
@@ -281,9 +263,8 @@ class InvDisponibilidadService
     /**
      * Consulta el stock disponible de varios productos en un almacén.
      *
-     * @param int             $almacenId
-     * @param array<int, int> $productoIds
-     * @return Collection<int, int>  producto_id => cantidad_disponible
+     * @param  array<int, int>  $productoIds
+     * @return Collection<int, int> producto_id => cantidad_disponible
      */
     private static function stockDe(int $almacenId, array $productoIds): Collection
     {

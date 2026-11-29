@@ -15,14 +15,14 @@ class InvStockFactory extends Factory
 
     public function definition(): array
     {
-        $total     = $this->faker->numberBetween(1, 100);
+        $total = $this->faker->numberBetween(1, 100);
         $reservada = $this->faker->numberBetween(0, (int) ($total / 2));
 
         return [
-            'almacen_id'          => InvAlmacen::factory(),
-            'producto_id'         => InvProducto::factory()->activo(),
-            'cantidad_total'      => $total,
-            'cantidad_reservada'  => $reservada,
+            'almacen_id' => InvAlmacen::factory(),
+            'producto_id' => InvProducto::factory()->activo(),
+            'cantidad_total' => $total,
+            'cantidad_reservada' => $reservada,
             'cantidad_disponible' => $total - $reservada,
             'ultimo_movimiento_at' => now(),
         ];

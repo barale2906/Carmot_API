@@ -20,37 +20,37 @@ class ModuloSeeder extends Seeder
     {
         $modulos = [
             [
-                'id'         => 1,
-                'nombre'     => 'MECANICA DE PATIO',
-                'duracion'   => 60,
-                'status'     => 1,
+                'id' => 1,
+                'nombre' => 'MECANICA DE PATIO',
+                'duracion' => 60,
+                'status' => 1,
                 'deleted_at' => null,
                 'created_at' => '2026-06-02 20:47:40',
                 'updated_at' => '2026-06-02 20:47:40',
             ],
             [
-                'id'         => 2,
-                'nombre'     => 'MOTORES, TRANSMISIÓN Y EMBRAGUE',
-                'duracion'   => 72,
-                'status'     => 1,
+                'id' => 2,
+                'nombre' => 'MOTORES, TRANSMISIÓN Y EMBRAGUE',
+                'duracion' => 72,
+                'status' => 1,
                 'deleted_at' => null,
                 'created_at' => '2026-06-09 15:39:47',
                 'updated_at' => '2026-06-09 15:39:47',
             ],
             [
-                'id'         => 3,
-                'nombre'     => 'ELECTRICIDAD',
-                'duracion'   => 60,
-                'status'     => 1,
+                'id' => 3,
+                'nombre' => 'ELECTRICIDAD',
+                'duracion' => 60,
+                'status' => 1,
                 'deleted_at' => null,
                 'created_at' => '2026-06-09 15:58:09',
                 'updated_at' => '2026-06-09 15:58:09',
             ],
             [
-                'id'         => 4,
-                'nombre'     => 'INYECCIÓN ELECTRONICA',
-                'duracion'   => 48,
-                'status'     => 1,
+                'id' => 4,
+                'nombre' => 'INYECCIÓN ELECTRONICA',
+                'duracion' => 48,
+                'status' => 1,
                 'deleted_at' => null,
                 'created_at' => '2026-06-09 21:32:24',
                 'updated_at' => '2026-06-09 21:46:15',
@@ -69,6 +69,6 @@ class ModuloSeeder extends Seeder
 
         DB::table('modulo_curso')->insertOrIgnore($moduloCurso);
 
-        $this->command->info('ModuloSeeder: ' . count($modulos) . ' módulo(s) y ' . count($moduloCurso) . ' relación(es) módulo-curso procesadas.');
+        $this->command->info('ModuloSeeder: '.count($modulos).' módulo(s) y '.count($moduloCurso).' relación(es) módulo-curso procesadas.');
     }
 }

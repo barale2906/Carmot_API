@@ -26,7 +26,6 @@ return new class extends Migration
 
             $table->integer('status')->default(0)->comment('0 creado, 1 interesado, 2 pendiente por matricular, 3 Matriculado, 4 declinado');
 
-
             $table->timestamps();
         });
     }

@@ -20,12 +20,12 @@ class DiaNoLaborableFactory extends Factory
     public function definition(): array
     {
         return [
-            'fecha'         => $this->faker->unique()->dateTimeBetween('now', '+1 year')->format('Y-m-d'),
-            'nombre'        => $this->faker->sentence(3),
-            'tipo'          => 'festivo',
-            'sede_id'       => null,
+            'fecha' => $this->faker->unique()->dateTimeBetween('now', '+1 year')->format('Y-m-d'),
+            'nombre' => $this->faker->sentence(3),
+            'tipo' => 'festivo',
+            'sede_id' => null,
             'observaciones' => null,
-            'status'        => 1,
+            'status' => 1,
         ];
     }
 }

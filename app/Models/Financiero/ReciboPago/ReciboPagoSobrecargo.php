@@ -23,7 +23,6 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
  * @property float $valor_final valor_base + valor_sobrecargo
  * @property \Carbon\Carbon $created_at
  * @property \Carbon\Carbon $updated_at
- *
  * @property-read \App\Models\Financiero\ReciboPago\ReciboPago $reciboPago
  * @property-read \App\Models\Financiero\Descuento\Descuento $sobrecargo
  * @property-read \App\Models\Financiero\ReciboPago\ReciboPagoMedioPago $medioPago
@@ -37,9 +36,9 @@ class ReciboPagoSobrecargo extends Model
     protected $guarded = ['id', 'created_at', 'updated_at'];
 
     protected $casts = [
-        'valor_base'       => 'decimal:2',
+        'valor_base' => 'decimal:2',
         'valor_sobrecargo' => 'decimal:2',
-        'valor_final'      => 'decimal:2',
+        'valor_final' => 'decimal:2',
     ];
 
     /**

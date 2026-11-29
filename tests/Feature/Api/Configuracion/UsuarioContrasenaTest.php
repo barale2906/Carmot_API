@@ -56,7 +56,7 @@ class UsuarioContrasenaTest extends TestCase
     {
         return [
             'primer_nombre' => 'Ana', 'primer_apellido' => 'Pérez',
-            'email' => uniqid('u') . '@carmot.test', 'documento' => (string) random_int(10000000, 99999999),
+            'email' => uniqid('u').'@carmot.test', 'documento' => (string) random_int(10000000, 99999999),
             'password' => $clave, 'password_confirmation' => $clave, 'roles' => $roles,
         ];
     }

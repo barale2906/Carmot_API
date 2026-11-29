@@ -18,7 +18,9 @@ class DashboardCardTest extends TestCase
     use RefreshDatabase;
 
     private User $usuario;
+
     private Dashboard $dashboard;
+
     private Kpi $kpi;
 
     protected function setUp(): void

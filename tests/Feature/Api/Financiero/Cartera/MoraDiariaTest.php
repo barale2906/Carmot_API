@@ -30,17 +30,17 @@ class MoraDiariaTest extends TestCase
     private function cuotaVencida(int $numeroCuota, float $valor): Cartera
     {
         return Cartera::factory()->create([
-            'matricula_id'      => $this->matricula->id,
-            'sede_id'           => $this->matricula->sede_id,
-            'estudiante_id'     => $this->matricula->estudiante_id,
-            'numero_cuota'      => $numeroCuota,
-            'valor'             => $valor,
-            'saldo'             => $valor,
-            'abono'             => 0,
-            'descuento'         => 0,
-            'mora_acumulada'    => 0,
+            'matricula_id' => $this->matricula->id,
+            'sede_id' => $this->matricula->sede_id,
+            'estudiante_id' => $this->matricula->estudiante_id,
+            'numero_cuota' => $numeroCuota,
+            'valor' => $valor,
+            'saldo' => $valor,
+            'abono' => 0,
+            'descuento' => 0,
+            'mora_acumulada' => 0,
             'fecha_vencimiento' => now()->subDays(3)->toDateString(),
-            'status'            => Cartera::getStatusKey('Activa'),
+            'status' => Cartera::getStatusKey('Activa'),
         ]);
     }
 
@@ -60,15 +60,15 @@ class MoraDiariaTest extends TestCase
     {
         // Promoción de matrícula del 100 %: la cuota 0 no cuesta nada
         Descuento::factory()->vigente()->promocionMatricula()->create([
-            'tipo'       => Descuento::TIPO_PORCENTUAL,
-            'valor'      => 100,
+            'tipo' => Descuento::TIPO_PORCENTUAL,
+            'valor' => 100,
             'aplicacion' => Descuento::APLICACION_MATRICULA,
         ]);
         // La promoción se congela al matricular: la fecha de la matrícula debe caer en su vigencia
         $this->matricula->update(['fecha_matricula' => now()->toDateString()]);
         app(MatriculaDescuentoService::class)->congelar($this->matricula->load('lpPrecioProducto'));
         $matricula = $this->cuotaVencida(0, 200000);
-        $cuota1    = $this->cuotaVencida(1, 400000);
+        $cuota1 = $this->cuotaVencida(1, 400000);
 
         $this->artisan('financiero:aplicar-mora-diaria')->assertSuccessful();
 

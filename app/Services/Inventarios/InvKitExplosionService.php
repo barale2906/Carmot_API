@@ -3,7 +3,6 @@
 namespace App\Services\Inventarios;
 
 use App\Models\Inventarios\InvKitComponente;
-use App\Models\Inventarios\InvProducto;
 
 /**
  * InvKitExplosionService — descompone un kit en sus componentes para despacho.
@@ -23,8 +22,8 @@ class InvKitExplosionService
      *   - cantidad_unitaria:  cantidad_por_kit (sin multiplicar)
      *   - cantidad:           cantidad_por_kit × cantidad_kits
      *
-     * @param int $kitProductoId  id del producto de tipo kit
-     * @param int $cantidadKits   cuántos kits se van a entregar
+     * @param  int  $kitProductoId  id del producto de tipo kit
+     * @param  int  $cantidadKits  cuántos kits se van a entregar
      * @return array<int, array{
      *   kit_componente_id: int,
      *   componente_tipo: string,
@@ -43,10 +42,10 @@ class InvKitExplosionService
         return $componentes->map(function (InvKitComponente $kc) use ($cantidadKits) {
             return [
                 'kit_componente_id' => $kc->id,
-                'componente_tipo'   => $kc->grupoProducto->tipo,
-                'componente_id'     => $kc->grupo_producto_id,
+                'componente_tipo' => $kc->grupoProducto->tipo,
+                'componente_id' => $kc->grupo_producto_id,
                 'cantidad_unitaria' => $kc->cantidad,
-                'cantidad'          => $kc->cantidad * $cantidadKits,
+                'cantidad' => $kc->cantidad * $cantidadKits,
             ];
         })->all();
     }

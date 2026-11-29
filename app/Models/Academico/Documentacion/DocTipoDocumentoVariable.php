@@ -14,15 +14,12 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
  * variables lo mantiene el backend; aquí solo se guarda la selección hecha
  * desde la plataforma.
  *
- * @property int    $id
- * @property int    $tipo_documento_id
+ * @property int $id
+ * @property int $tipo_documento_id
  * @property string $variable_key Clave de la variable en el catálogo.
  * @property \Carbon\Carbon|null $created_at
  * @property \Carbon\Carbon|null $updated_at
- *
  * @property-read DocTipoDocumento $tipoDocumento
- *
- * @package App\Models\Academico\Documentacion
  */
 class DocTipoDocumentoVariable extends Model
 {
@@ -34,14 +31,12 @@ class DocTipoDocumentoVariable extends Model
 
     protected $casts = [
         'tipo_documento_id' => 'integer',
-        'created_at'        => 'datetime',
-        'updated_at'        => 'datetime',
+        'created_at' => 'datetime',
+        'updated_at' => 'datetime',
     ];
 
     /**
      * Tipo de documento al que pertenece la variable habilitada.
-     *
-     * @return BelongsTo
      */
     public function tipoDocumento(): BelongsTo
     {

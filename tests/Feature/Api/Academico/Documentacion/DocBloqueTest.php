@@ -8,7 +8,6 @@ use App\Models\Academico\Matricula;
 use App\Models\Financiero\Cartera\Cartera;
 use App\Models\User;
 use App\Services\Academico\Documentacion\DocGeneracionService;
-use Carbon\Carbon;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Spatie\Permission\Models\Permission;
 use Tests\TestCase;
@@ -31,11 +30,11 @@ class DocBloqueTest extends TestCase
         app()[\Spatie\Permission\PermissionRegistrar::class]->forgetCachedPermissions();
 
         $permisos = [
-            'aca_docPlantillas'         => 'ver plantillas',
-            'aca_docPlantillaEditar'    => 'editar plantillas',
-            'aca_docPlantillaClonar'    => 'clonar plantillas',
-            'aca_documentos'            => 'ver documentos',
-            'aca_documentoGenerar'      => 'generar documentos',
+            'aca_docPlantillas' => 'ver plantillas',
+            'aca_docPlantillaEditar' => 'editar plantillas',
+            'aca_docPlantillaClonar' => 'clonar plantillas',
+            'aca_documentos' => 'ver documentos',
+            'aca_documentoGenerar' => 'generar documentos',
         ];
 
         foreach ($permisos as $nombre => $descripcion) {
@@ -46,36 +45,34 @@ class DocBloqueTest extends TestCase
         $this->usuario->givePermissionTo(array_keys($permisos));
 
         $this->tipo = DocTipoDocumento::factory()->conformaMatricula()->create([
-            'nombre'         => 'Certificación de cartera',
+            'nombre' => 'Certificación de cartera',
         ]);
         $this->tipo->variables()->create(['variable_key' => 'estudiante.name']);
     }
 
     /**
      * Crea una matrícula con tres cuotas de cartera.
-     *
-     * @return Matricula
      */
     private function matriculaConCartera(): Matricula
     {
         $matricula = Matricula::factory()->create([
             'fecha_matricula' => '2024-06-15',
-            'monto'           => 900000,
+            'monto' => 900000,
         ]);
 
         foreach ([1, 2, 3] as $numero) {
             Cartera::create([
-                'matricula_id'      => $matricula->id,
-                'sede_id'           => $matricula->sede_id,
-                'estudiante_id'     => $matricula->estudiante_id,
-                'numero_cuota'      => $numero,
-                'valor'             => 300000,
-                'saldo'             => $numero === 1 ? 0 : 300000,
-                'abono'             => $numero === 1 ? 300000 : 0,
-                'descuento'         => 0,
-                'mora_acumulada'    => 0,
-                'fecha_vencimiento' => '2024-0' . (6 + $numero) . '-15',
-                'status'            => $numero === 1 ? 2 : 0,
+                'matricula_id' => $matricula->id,
+                'sede_id' => $matricula->sede_id,
+                'estudiante_id' => $matricula->estudiante_id,
+                'numero_cuota' => $numero,
+                'valor' => 300000,
+                'saldo' => $numero === 1 ? 0 : 300000,
+                'abono' => $numero === 1 ? 300000 : 0,
+                'descuento' => 0,
+                'mora_acumulada' => 0,
+                'fecha_vencimiento' => '2024-0'.(6 + $numero).'-15',
+                'status' => $numero === 1 ? 2 : 0,
             ]);
         }
 
@@ -84,15 +81,12 @@ class DocBloqueTest extends TestCase
 
     /**
      * Crea una versión activa con el contenido indicado.
-     *
-     * @param string $contenido
-     * @return DocPlantilla
      */
     private function plantillaActiva(string $contenido): DocPlantilla
     {
         return DocPlantilla::factory()->activa('2020-01-01')->create([
             'tipo_documento_id' => $this->tipo->id,
-            'contenido_html'    => $contenido,
+            'contenido_html' => $contenido,
         ]);
     }
 
@@ -107,7 +101,7 @@ class DocBloqueTest extends TestCase
         $response->assertOk();
 
         $catalogo = collect($response->json('data'));
-        $cartera  = $catalogo->firstWhere('clave', 'estado_cartera');
+        $cartera = $catalogo->firstWhere('clave', 'estado_cartera');
 
         $this->assertNotNull($catalogo->firstWhere('clave', 'sabana_notas'));
         $this->assertNotNull($catalogo->firstWhere('clave', 'recibos_pago'));
@@ -121,9 +115,9 @@ class DocBloqueTest extends TestCase
     {
         $plantilla = $this->plantillaActiva('<p>Estado:</p>{{ bloque.estado_cartera }}');
         $plantilla->bloques()->create([
-            'bloque_key'      => 'estado_cartera',
-            'columnas'        => ['numero_cuota', 'valor', 'saldo'],
-            'titulos'         => ['saldo' => 'Pendiente'],
+            'bloque_key' => 'estado_cartera',
+            'columnas' => ['numero_cuota', 'valor', 'saldo'],
+            'titulos' => ['saldo' => 'Pendiente'],
             'mostrar_resumen' => true,
         ]);
 
@@ -170,16 +164,16 @@ class DocBloqueTest extends TestCase
     {
         $plantilla = DocPlantilla::factory()->create([
             'tipo_documento_id' => $this->tipo->id,
-            'contenido_html'    => '{{ bloque.estado_cartera }}',
+            'contenido_html' => '{{ bloque.estado_cartera }}',
         ]);
 
         $response = $this->actingAs($this->usuario)
             ->putJson(route('documentacion.plantillas.bloques.sync', $plantilla), [
                 'bloques' => [
                     [
-                        'bloque'          => 'estado_cartera',
-                        'columnas'        => ['numero_cuota', 'saldo'],
-                        'titulos'         => ['saldo' => 'Pendiente'],
+                        'bloque' => 'estado_cartera',
+                        'columnas' => ['numero_cuota', 'saldo'],
+                        'titulos' => ['saldo' => 'Pendiente'],
                         'mostrar_resumen' => false,
                     ],
                 ],
@@ -191,7 +185,7 @@ class DocBloqueTest extends TestCase
 
         $this->assertDatabaseHas('doc_plantilla_bloques', [
             'plantilla_id' => $plantilla->id,
-            'bloque_key'   => 'estado_cartera',
+            'bloque_key' => 'estado_cartera',
         ]);
     }
 
@@ -246,8 +240,8 @@ class DocBloqueTest extends TestCase
         $this->actingAs($this->usuario)
             ->postJson(route('documentacion.plantillas.store'), [
                 'tipo_documento_id' => $this->tipo->id,
-                'nombre'            => 'Versión con bloque inválido',
-                'contenido_html'    => '<p>{{ bloque.no_existe }}</p>',
+                'nombre' => 'Versión con bloque inválido',
+                'contenido_html' => '<p>{{ bloque.no_existe }}</p>',
             ])
             ->assertJsonValidationErrors(['contenido_html']);
     }
@@ -257,8 +251,8 @@ class DocBloqueTest extends TestCase
     {
         $plantilla = $this->plantillaActiva('{{ bloque.estado_cartera }}');
         $plantilla->bloques()->create([
-            'bloque_key'      => 'estado_cartera',
-            'columnas'        => ['numero_cuota', 'saldo'],
+            'bloque_key' => 'estado_cartera',
+            'columnas' => ['numero_cuota', 'saldo'],
             'mostrar_resumen' => false,
         ]);
 
@@ -270,8 +264,8 @@ class DocBloqueTest extends TestCase
         $response->assertCreated();
 
         $this->assertDatabaseHas('doc_plantilla_bloques', [
-            'plantilla_id'    => $response->json('data.id'),
-            'bloque_key'      => 'estado_cartera',
+            'plantilla_id' => $response->json('data.id'),
+            'bloque_key' => 'estado_cartera',
             'mostrar_resumen' => false,
         ]);
     }

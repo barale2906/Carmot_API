@@ -3,21 +3,21 @@
 namespace App\Models\Financiero\ReciboPago;
 
 use App\Models\Academico\Matricula;
-use App\Models\Financiero\Cartera\Cartera;
-use App\Models\Inventarios\ReciboPagoInvPedido;
 use App\Models\Configuracion\Sede;
+use App\Models\Financiero\Cartera\Cartera;
 use App\Models\Financiero\ConceptoPago\ConceptoPago;
 use App\Models\Financiero\Descuento\Descuento;
 use App\Models\Financiero\LibroDiario\LdTurnoCaja;
 use App\Models\Financiero\Lp\LpListaPrecio;
 use App\Models\Financiero\Lp\LpProducto;
+use App\Models\Inventarios\ReciboPagoInvPedido;
 use App\Models\User;
+use App\Services\Financiero\ReciboPagoNumeracionService;
 use App\Traits\Financiero\HasReciboPagoStatus;
 use App\Traits\HasFilterScopes;
 use App\Traits\HasGenericScopes;
 use App\Traits\HasRelationScopes;
 use App\Traits\HasSortingScopes;
-use Carbon\Carbon;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -25,7 +25,6 @@ use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\SoftDeletes;
 use Illuminate\Support\Facades\DB;
-use App\Services\Financiero\ReciboPagoNumeracionService;
 
 /**
  * Modelo ReciboPago
@@ -56,7 +55,6 @@ use App\Services\Financiero\ReciboPagoNumeracionService;
  * @property \Carbon\Carbon $created_at Fecha de creación
  * @property \Carbon\Carbon $updated_at Fecha de última actualización
  * @property \Carbon\Carbon|null $deleted_at Fecha de eliminación (soft delete)
- *
  * @property-read \App\Models\Configuracion\Sede $sede Sede que genera el recibo
  * @property-read \App\Models\User|null $estudiante Estudiante asociado al recibo
  * @property-read \App\Models\User $cajero Cajero que genera el recibo
@@ -69,7 +67,7 @@ use App\Services\Financiero\ReciboPagoNumeracionService;
  */
 class ReciboPago extends Model
 {
-    use HasFactory, SoftDeletes, HasFilterScopes, HasGenericScopes, HasSortingScopes, HasRelationScopes, HasReciboPagoStatus;
+    use HasFactory, HasFilterScopes, HasGenericScopes, HasReciboPagoStatus, HasRelationScopes, HasSortingScopes, SoftDeletes;
 
     /**
      * Constante para el estado En Proceso.
@@ -131,16 +129,16 @@ class ReciboPago extends Model
      * @var array<string, string>
      */
     protected $casts = [
-        'fecha_recibo'      => 'date',
+        'fecha_recibo' => 'date',
         'fecha_transaccion' => 'datetime',
-        'fecha_aprobacion'  => 'datetime',
-        'valor_total'       => 'decimal:2',
-        'descuento_total'   => 'decimal:2',
-        'sobrecargo_total'  => 'decimal:2',
-        'status'            => 'integer',
-        'origen'            => 'integer',
-        'consecutivo'       => 'integer',
-        'cierre'            => 'integer',
+        'fecha_aprobacion' => 'datetime',
+        'valor_total' => 'decimal:2',
+        'descuento_total' => 'decimal:2',
+        'sobrecargo_total' => 'decimal:2',
+        'status' => 'integer',
+        'origen' => 'integer',
+        'consecutivo' => 'integer',
+        'cierre' => 'integer',
         'aplicar_descuento' => 'boolean',
     ];
 
@@ -168,21 +166,21 @@ class ReciboPago extends Model
                 && $reciboPago->status !== self::STATUS_PENDIENTE_APROBACION) {
                 try {
                     $numeracionService = app(ReciboPagoNumeracionService::class);
-                    
+
                     // El servicio maneja transacciones y locks para evitar duplicados
                     $numeroRecibo = $numeracionService->generarNumeroRecibo($reciboPago->sede_id, $reciboPago->origen);
-                    
+
                     // Extraer el consecutivo del número generado (formato: PREFIJO-0001)
                     preg_match('/-(\d+)$/', $numeroRecibo, $matches);
-                    $consecutivo = isset($matches[1]) ? (int)$matches[1] : 1;
-                    
+                    $consecutivo = isset($matches[1]) ? (int) $matches[1] : 1;
+
                     // Obtener el prefijo de la sede
                     $sede = Sede::find($reciboPago->sede_id);
                     if ($sede) {
                         $prefijo = $reciboPago->origen === self::ORIGEN_ACADEMICO
                             ? $sede->codigo_academico
                             : $sede->codigo_inventario;
-                        
+
                         $reciboPago->numero_recibo = $numeroRecibo;
                         $reciboPago->consecutivo = $consecutivo;
                         $reciboPago->prefijo = $prefijo;
@@ -198,8 +196,6 @@ class ReciboPago extends Model
     /**
      * Relación con Sede (muchos a uno).
      * Un recibo de pago pertenece a una sede.
-     *
-     * @return BelongsTo
      */
     public function sede(): BelongsTo
     {
@@ -208,8 +204,6 @@ class ReciboPago extends Model
 
     /**
      * Turno de caja en que se generó el recibo.
-     *
-     * @return BelongsTo
      */
     public function turnoCaja(): BelongsTo
     {
@@ -219,8 +213,6 @@ class ReciboPago extends Model
     /**
      * Relación con User - Estudiante (muchos a uno).
      * Un recibo de pago puede pertenecer a un estudiante.
-     *
-     * @return BelongsTo
      */
     public function estudiante(): BelongsTo
     {
@@ -230,8 +222,6 @@ class ReciboPago extends Model
     /**
      * Relación con User - Cajero (muchos a uno).
      * Un recibo de pago es generado por un cajero.
-     *
-     * @return BelongsTo
      */
     public function cajero(): BelongsTo
     {
@@ -240,8 +230,6 @@ class ReciboPago extends Model
 
     /**
      * Usuario que aprobó el recibo por transferencia (muchos a uno, nullable).
-     *
-     * @return BelongsTo
      */
     public function aprobadoPor(): BelongsTo
     {
@@ -251,8 +239,6 @@ class ReciboPago extends Model
     /**
      * Relación con Matricula (muchos a uno).
      * Un recibo de pago puede estar asociado a una matrícula.
-     *
-     * @return BelongsTo
      */
     public function matricula(): BelongsTo
     {
@@ -263,8 +249,6 @@ class ReciboPago extends Model
      * Cartera específica que salda este recibo (FK directa, nullable).
      * Solo el recibo de matrícula auto-generado tiene esta FK poblada.
      * Los recibos manuales post-matrícula trazan la deuda por recibo_pago_concepto_pago.id_relacional.
-     *
-     * @return BelongsTo
      */
     public function cartera(): BelongsTo
     {
@@ -275,14 +259,12 @@ class ReciboPago extends Model
      * Relación con ConceptoPago (muchos a muchos).
      * Un recibo de pago puede tener múltiples conceptos de pago.
      * La relación se establece a través de la tabla pivot recibo_pago_concepto_pago.
-     *
-     * @return BelongsToMany
      */
     public function conceptosPago(): BelongsToMany
     {
         return $this->belongsToMany(ConceptoPago::class, 'recibo_pago_concepto_pago', 'recibo_pago_id', 'concepto_pago_id')
-                    ->withPivot(['valor', 'tipo', 'producto', 'cantidad', 'unitario', 'subtotal', 'id_relacional', 'observaciones', 'status_cartera', 'saldo_cartera'])
-                    ->withTimestamps();
+            ->withPivot(['valor', 'tipo', 'producto', 'cantidad', 'unitario', 'subtotal', 'id_relacional', 'observaciones', 'status_cartera', 'saldo_cartera'])
+            ->withTimestamps();
     }
 
     /**
@@ -298,35 +280,29 @@ class ReciboPago extends Model
      * Relación con LpListaPrecio (muchos a muchos).
      * Un recibo de pago puede utilizar múltiples listas de precios.
      * La relación se establece a través de la tabla pivot recibo_pago_lista_precio.
-     *
-     * @return BelongsToMany
      */
     public function listasPrecio(): BelongsToMany
     {
         return $this->belongsToMany(LpListaPrecio::class, 'recibo_pago_lista_precio', 'recibo_pago_id', 'lista_precio_id')
-                    ->withTimestamps();
+            ->withTimestamps();
     }
 
     /**
      * Relación con LpProducto (muchos a muchos).
      * Un recibo de pago puede incluir múltiples productos.
      * La relación se establece a través de la tabla pivot recibo_pago_producto.
-     *
-     * @return BelongsToMany
      */
     public function productos(): BelongsToMany
     {
         return $this->belongsToMany(LpProducto::class, 'recibo_pago_producto', 'recibo_pago_id', 'producto_id')
-                    ->withPivot(['cantidad', 'precio_unitario', 'subtotal'])
-                    ->withTimestamps();
+            ->withPivot(['cantidad', 'precio_unitario', 'subtotal'])
+            ->withTimestamps();
     }
 
     /**
      * Relación con Descuento (muchos a muchos).
      * Un recibo de pago puede tener múltiples descuentos aplicados.
      * La relación se establece a través de la tabla pivot recibo_pago_descuento.
-     *
-     * @return BelongsToMany
      */
     public function descuentos(): BelongsToMany
     {
@@ -338,8 +314,6 @@ class ReciboPago extends Model
     /**
      * Relación con ReciboPagoMedioPago (uno a muchos).
      * Un recibo de pago puede tener múltiples medios de pago.
-     *
-     * @return HasMany
      */
     public function mediosPago(): HasMany
     {
@@ -357,8 +331,8 @@ class ReciboPago extends Model
     /**
      * Scope para filtrar por sede.
      *
-     * @param \Illuminate\Database\Eloquent\Builder $query
-     * @param int $sedeId
+     * @param  \Illuminate\Database\Eloquent\Builder  $query
+     * @param  int  $sedeId
      * @return \Illuminate\Database\Eloquent\Builder
      */
     public function scopeBySede($query, $sedeId)
@@ -369,8 +343,8 @@ class ReciboPago extends Model
     /**
      * Scope para filtrar por estudiante.
      *
-     * @param \Illuminate\Database\Eloquent\Builder $query
-     * @param int $estudianteId
+     * @param  \Illuminate\Database\Eloquent\Builder  $query
+     * @param  int  $estudianteId
      * @return \Illuminate\Database\Eloquent\Builder
      */
     public function scopeByEstudiante($query, $estudianteId)
@@ -381,8 +355,8 @@ class ReciboPago extends Model
     /**
      * Scope para filtrar por cajero.
      *
-     * @param \Illuminate\Database\Eloquent\Builder $query
-     * @param int $cajeroId
+     * @param  \Illuminate\Database\Eloquent\Builder  $query
+     * @param  int  $cajeroId
      * @return \Illuminate\Database\Eloquent\Builder
      */
     public function scopeByCajero($query, $cajeroId)
@@ -393,8 +367,8 @@ class ReciboPago extends Model
     /**
      * Scope para filtrar por origen.
      *
-     * @param \Illuminate\Database\Eloquent\Builder $query
-     * @param int $origen
+     * @param  \Illuminate\Database\Eloquent\Builder  $query
+     * @param  int  $origen
      * @return \Illuminate\Database\Eloquent\Builder
      */
     public function scopeByOrigen($query, $origen)
@@ -405,8 +379,8 @@ class ReciboPago extends Model
     /**
      * Scope para filtrar por estado.
      *
-     * @param \Illuminate\Database\Eloquent\Builder $query
-     * @param int $status
+     * @param  \Illuminate\Database\Eloquent\Builder  $query
+     * @param  int  $status
      * @return \Illuminate\Database\Eloquent\Builder
      */
     public function scopeByStatus($query, $status)
@@ -417,9 +391,9 @@ class ReciboPago extends Model
     /**
      * Scope para filtrar por rango de fechas.
      *
-     * @param \Illuminate\Database\Eloquent\Builder $query
-     * @param string $fechaInicio
-     * @param string $fechaFin
+     * @param  \Illuminate\Database\Eloquent\Builder  $query
+     * @param  string  $fechaInicio
+     * @param  string  $fechaFin
      * @return \Illuminate\Database\Eloquent\Builder
      */
     public function scopeByFechaRange($query, $fechaInicio, $fechaFin)
@@ -430,8 +404,8 @@ class ReciboPago extends Model
     /**
      * Scope para filtrar por número de cierre.
      *
-     * @param \Illuminate\Database\Eloquent\Builder $query
-     * @param int $cierre
+     * @param  \Illuminate\Database\Eloquent\Builder  $query
+     * @param  int  $cierre
      * @return \Illuminate\Database\Eloquent\Builder
      */
     public function scopeByCierre($query, $cierre)
@@ -442,8 +416,8 @@ class ReciboPago extends Model
     /**
      * Scope para filtrar por matrícula.
      *
-     * @param \Illuminate\Database\Eloquent\Builder $query
-     * @param int $matriculaId
+     * @param  \Illuminate\Database\Eloquent\Builder  $query
+     * @param  int  $matriculaId
      * @return \Illuminate\Database\Eloquent\Builder
      */
     public function scopeByMatricula($query, $matriculaId)
@@ -454,8 +428,8 @@ class ReciboPago extends Model
     /**
      * Scope para filtrar por producto vendido.
      *
-     * @param \Illuminate\Database\Eloquent\Builder $query
-     * @param int $productoId
+     * @param  \Illuminate\Database\Eloquent\Builder  $query
+     * @param  int  $productoId
      * @return \Illuminate\Database\Eloquent\Builder
      */
     public function scopeByProducto($query, $productoId)
@@ -468,8 +442,8 @@ class ReciboPago extends Model
     /**
      * Scope para filtrar por población (a través de sede).
      *
-     * @param \Illuminate\Database\Eloquent\Builder $query
-     * @param int $poblacionId
+     * @param  \Illuminate\Database\Eloquent\Builder  $query
+     * @param  int  $poblacionId
      * @return \Illuminate\Database\Eloquent\Builder
      */
     public function scopeByPoblacion($query, $poblacionId)
@@ -482,7 +456,7 @@ class ReciboPago extends Model
     /**
      * Scope para filtrar recibos vigentes (no anulados).
      *
-     * @param \Illuminate\Database\Eloquent\Builder $query
+     * @param  \Illuminate\Database\Eloquent\Builder  $query
      * @return \Illuminate\Database\Eloquent\Builder
      */
     public function scopeVigentes($query)
@@ -493,7 +467,7 @@ class ReciboPago extends Model
     /**
      * Scope para filtrar transferencias pendientes de aprobación (status 4).
      *
-     * @param \Illuminate\Database\Eloquent\Builder $query
+     * @param  \Illuminate\Database\Eloquent\Builder  $query
      * @return \Illuminate\Database\Eloquent\Builder
      */
     public function scopePendientesAprobacion($query)
@@ -507,7 +481,7 @@ class ReciboPago extends Model
      * las listas de asistencia para avisar que un pago está en revisión (su mora puede
      * quedar saldada cuando el validador apruebe).
      *
-     * @param array<int> $estudianteIds
+     * @param  array<int>  $estudianteIds
      * @return \Illuminate\Support\Collection<int, array{cantidad: int, valor: float}> estudiante_id => resumen
      */
     public static function transferenciasPendientesPorEstudiante(array $estudianteIds): \Illuminate\Support\Collection
@@ -523,15 +497,15 @@ class ReciboPago extends Model
             ->get()
             ->mapWithKeys(fn ($fila) => [$fila->estudiante_id => [
                 'cantidad' => (int) $fila->cantidad,
-                'valor'    => round((float) $fila->valor, 2),
+                'valor' => round((float) $fila->valor, 2),
             ]]);
     }
 
     /**
      * Obtiene el siguiente consecutivo para una sede y origen específicos.
      *
-     * @param int $sedeId ID de la sede
-     * @param int $origen Origen del recibo (0=Inventarios, 1=Académico)
+     * @param  int  $sedeId  ID de la sede
+     * @param  int  $origen  Origen del recibo (0=Inventarios, 1=Académico)
      * @return int Siguiente consecutivo
      */
     public static function obtenerConsecutivo(int $sedeId, int $origen): int
@@ -550,8 +524,8 @@ class ReciboPago extends Model
     /**
      * Genera el número de recibo completo (prefijo + consecutivo).
      *
-     * @param int $sedeId ID de la sede
-     * @param int $origen Origen del recibo
+     * @param  int  $sedeId  ID de la sede
+     * @param  int  $origen  Origen del recibo
      * @return string Número de recibo completo
      */
     public static function generarNumeroRecibo(int $sedeId, int $origen): string
@@ -562,8 +536,8 @@ class ReciboPago extends Model
             ? $sede->codigo_academico
             : $sede->codigo_inventario;
 
-        if (!$prefijo) {
-            throw new \Exception("La sede no tiene código configurado para el origen especificado.");
+        if (! $prefijo) {
+            throw new \Exception('La sede no tiene código configurado para el origen especificado.');
         }
 
         $consecutivo = self::obtenerConsecutivo($sedeId, $origen);
@@ -578,9 +552,6 @@ class ReciboPago extends Model
     /**
      * Indica si el usuario registró este recibo (es su cajero): separación de funciones,
      * nadie aprueba su propia transferencia.
-     *
-     * @param \App\Models\User $usuario
-     * @return bool
      */
     public function registradoPor(\App\Models\User $usuario): bool
     {
@@ -603,7 +574,7 @@ class ReciboPago extends Model
         $valorTotal = $valorConceptos + $valorProductos + $sobrecargoTotal;
 
         return [
-            'valor_total'     => $valorTotal,
+            'valor_total' => $valorTotal,
             'descuento_total' => $descuentoTotal,
             'sobrecargo_total' => $sobrecargoTotal,
         ];
@@ -617,6 +588,7 @@ class ReciboPago extends Model
     public function validarMediosPago(): bool
     {
         $sumaMediosPago = (float) $this->mediosPago()->sum('valor');
+
         // valor_total ya incluye sobrecargo_total (monto bruto recibido)
         return abs($sumaMediosPago - (float) $this->valor_total) < 0.01;
     }
@@ -625,17 +597,17 @@ class ReciboPago extends Model
      * Anula el recibo cambiando su estado a ANULADO.
      * El motivo es obligatorio para trazabilidad y auditoría.
      *
-     * @param string $motivo Razón de la anulación
+     * @param  string  $motivo  Razón de la anulación
      * @return bool True si se anuló correctamente
      */
     public function anular(string $motivo): bool
     {
         if ($this->status === self::STATUS_CERRADO) {
-            throw new \Exception("No se puede anular un recibo cerrado.");
+            throw new \Exception('No se puede anular un recibo cerrado.');
         }
 
         return $this->update([
-            'status'           => self::STATUS_ANULADO,
+            'status' => self::STATUS_ANULADO,
             'motivo_anulacion' => $motivo,
         ]);
     }
@@ -643,51 +615,41 @@ class ReciboPago extends Model
     /**
      * Asigna número de recibo al aprobar una transferencia.
      * Debe llamarse dentro de una transacción activa.
-     *
-     * @param int $aprobadoPorId
-     * @param string $numeroRecibo
-     * @param int $consecutivo
-     * @param string $prefijo
-     * @return bool
      */
     public function aprobar(int $aprobadoPorId, string $numeroRecibo, int $consecutivo, string $prefijo): bool
     {
         return $this->update([
-            'status'           => self::STATUS_CREADO,
-            'numero_recibo'    => $numeroRecibo,
-            'consecutivo'      => $consecutivo,
-            'prefijo'          => $prefijo,
+            'status' => self::STATUS_CREADO,
+            'numero_recibo' => $numeroRecibo,
+            'consecutivo' => $consecutivo,
+            'prefijo' => $prefijo,
             'fecha_aprobacion' => now(),
-            'aprobado_por_id'  => $aprobadoPorId,
+            'aprobado_por_id' => $aprobadoPorId,
         ]);
     }
 
     /**
      * Rechaza el recibo de transferencia notificando el motivo al cajero.
-     *
-     * @param int $rechazadoPorId
-     * @param string $motivo
-     * @return bool
      */
     public function rechazar(int $rechazadoPorId, string $motivo): bool
     {
         return $this->update([
-            'status'          => self::STATUS_RECHAZADO,
+            'status' => self::STATUS_RECHAZADO,
             'aprobado_por_id' => $rechazadoPorId,
-            'motivo_rechazo'  => $motivo,
+            'motivo_rechazo' => $motivo,
         ]);
     }
 
     /**
      * Cierra el recibo cambiando su estado a CERRADO.
      *
-     * @param int|null $numeroCierre Número de cierre de caja
+     * @param  int|null  $numeroCierre  Número de cierre de caja
      * @return bool True si se cerró correctamente
      */
     public function cerrar(?int $numeroCierre = null): bool
     {
         if ($this->status === self::STATUS_ANULADO) {
-            throw new \Exception("No se puede cerrar un recibo anulado.");
+            throw new \Exception('No se puede cerrar un recibo anulado.');
         }
 
         $data = ['status' => self::STATUS_CERRADO];
@@ -730,8 +692,6 @@ class ReciboPago extends Model
 
     /**
      * Verifica si el recibo está pendiente de aprobación (transferencia).
-     *
-     * @return bool
      */
     public function estaPendienteAprobacion(): bool
     {
@@ -741,8 +701,6 @@ class ReciboPago extends Model
     /**
      * Parte del recibo que se aplica a la cartera: total pagado menos recargos y menos
      * los conceptos adicionales (los que no van a una cuota).
-     *
-     * @return float
      */
     public function montoCartera(): float
     {
@@ -755,8 +713,6 @@ class ReciboPago extends Model
 
     /**
      * Verifica si el recibo fue rechazado por el validador.
-     *
-     * @return bool
      */
     public function estaRechazado(): bool
     {
@@ -766,8 +722,6 @@ class ReciboPago extends Model
     /**
      * Verifica si el recibo es editable por el cajero.
      * Los recibos en proceso o rechazados pueden ser corregidos.
-     *
-     * @return bool
      */
     public function esEditable(): bool
     {
@@ -792,7 +746,7 @@ class ReciboPago extends Model
             'origen',
             'cierre',
             'created_at',
-            'updated_at'
+            'updated_at',
         ];
     }
 
@@ -844,8 +798,7 @@ class ReciboPago extends Model
             'listasPrecio',
             'productos',
             'descuentos',
-            'mediosPago'
+            'mediosPago',
         ];
     }
 }
-

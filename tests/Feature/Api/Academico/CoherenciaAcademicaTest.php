@@ -27,12 +27,19 @@ class CoherenciaAcademicaTest extends TestCase
     use RefreshDatabase;
 
     private User $usuario;
+
     private User $profesor;
+
     private Sede $sede;
+
     private Sede $otraSede;
+
     private Area $area;
+
     private Curso $curso;
+
     private Modulo $modulo;
+
     private Grupo $grupo;
 
     protected function setUp(): void
@@ -52,12 +59,12 @@ class CoherenciaAcademicaTest extends TestCase
         $this->profesor = User::factory()->create();
         $this->profesor->assignRole(User::ROL_PROFESOR);
 
-        $this->sede     = Sede::factory()->create();
+        $this->sede = Sede::factory()->create();
         $this->otraSede = Sede::factory()->create();
-        $this->area     = Area::factory()->active()->create();
+        $this->area = Area::factory()->active()->create();
         $this->sede->areas()->attach($this->area->id);
 
-        $this->curso  = Curso::factory()->create();
+        $this->curso = Curso::factory()->create();
         $this->modulo = Modulo::create(['nombre' => 'Módulo C', 'duracion' => 10, 'status' => 1]);
         DB::table('modulo_curso')->insert(['modulo_id' => $this->modulo->id, 'curso_id' => $this->curso->id, 'orden' => 1, 'created_at' => now(), 'updated_at' => now()]);
 
@@ -196,11 +203,11 @@ class CoherenciaAcademicaTest extends TestCase
     /** @test */
     public function la_programacion_solo_acepta_grupos_de_su_sede_y_su_curso(): void
     {
-        $grupoAjeno  = $this->grupoConHorario($this->otraSede, $this->modulo);
-        $otroModulo  = Modulo::create(['nombre' => 'Módulo ajeno', 'duracion' => 10, 'status' => 1]);
+        $grupoAjeno = $this->grupoConHorario($this->otraSede, $this->modulo);
+        $otroModulo = Modulo::create(['nombre' => 'Módulo ajeno', 'duracion' => 10, 'status' => 1]);
         $grupoModulo = $this->grupoConHorario($this->sede, $otroModulo);
         $datos = [
-            'curso_id' => $this->curso->id, 'sede_id' => $this->sede->id, 'nombre' => 'Programación ' . uniqid(),
+            'curso_id' => $this->curso->id, 'sede_id' => $this->sede->id, 'nombre' => 'Programación '.uniqid(),
             'fecha_inicio' => now()->toDateString(), 'fecha_fin' => now()->addMonths(3)->toDateString(), 'jornada' => 0, 'status' => 1,
         ];
 
@@ -246,7 +253,7 @@ class CoherenciaAcademicaTest extends TestCase
             'sede_id' => $this->sede->id,
             'modulo_id' => $this->modulo->id,
             'profesor_id' => $this->profesor->id,
-            'nombre' => 'Grupo ' . uniqid(),
+            'nombre' => 'Grupo '.uniqid(),
             'inscritos' => 10,
             'jornada' => 1,
             'status' => 1,
@@ -258,7 +265,7 @@ class CoherenciaAcademicaTest extends TestCase
         return [
             'sede_id' => $this->sede->id,
             'curso_id' => $this->curso->id,
-            'nombre' => 'Ciclo ' . uniqid(),
+            'nombre' => 'Ciclo '.uniqid(),
             'fecha_inicio' => now()->addWeek()->toDateString(),
             'fecha_fin_automatica' => true,
             'status' => 1,

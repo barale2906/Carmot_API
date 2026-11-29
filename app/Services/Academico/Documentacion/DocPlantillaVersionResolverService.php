@@ -17,17 +17,13 @@ use Illuminate\Database\Eloquent\Model;
  * resuelven la versión cuya vigencia contiene la fecha de esa matrícula, de modo
  * que reimprimirlos devuelve las condiciones que aplicaban entonces. Los demás
  * (sábanas de notas, constancias, cartas) usan la versión vigente hoy.
- *
- * @package App\Services\Academico\Documentacion
  */
 class DocPlantillaVersionResolverService
 {
     /**
      * Resuelve la versión de plantilla aplicable a un tipo de documento.
      *
-     * @param DocTipoDocumento $tipoDocumento
-     * @param Carbon|null      $fechaReferencia Fecha a la que se resuelve la vigencia; null = hoy.
-     * @return DocPlantilla|null
+     * @param  Carbon|null  $fechaReferencia  Fecha a la que se resuelve la vigencia; null = hoy.
      */
     public function resolver(DocTipoDocumento $tipoDocumento, ?Carbon $fechaReferencia = null): ?DocPlantilla
     {
@@ -48,18 +44,14 @@ class DocPlantillaVersionResolverService
      * Devuelve null cuando el tipo no conforma la matrícula. Si la conforma pero no
      * tiene configurado un campo de fecha —o la entidad no lo trae— se usa la fecha
      * en que se imprime el documento.
-     *
-     * @param DocTipoDocumento $tipoDocumento
-     * @param Model|null       $entidad
-     * @return Carbon|null
      */
     public function fechaReferencia(DocTipoDocumento $tipoDocumento, ?Model $entidad): ?Carbon
     {
-        if (!$tipoDocumento->conforma_matricula) {
+        if (! $tipoDocumento->conforma_matricula) {
             return null;
         }
 
-        if (!$tipoDocumento->campo_fecha_referencia || !$entidad) {
+        if (! $tipoDocumento->campo_fecha_referencia || ! $entidad) {
             return Carbon::today();
         }
 

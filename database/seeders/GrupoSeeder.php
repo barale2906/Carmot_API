@@ -3,12 +3,7 @@
 namespace Database\Seeders;
 
 use App\Models\Academico\Grupo;
-use App\Models\Academico\Modulo;
-use App\Models\Configuracion\Sede;
-use App\Models\User;
-use Illuminate\Database\Console\Seeds\WithoutModelEvents;
 use Illuminate\Database\Seeder;
-use Spatie\Permission\Models\Role;
 
 class GrupoSeeder extends Seeder
 {

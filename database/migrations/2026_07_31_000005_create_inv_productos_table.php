@@ -11,8 +11,6 @@ return new class extends Migration
      *  - simple: producto individual con stock propio.
      *  - kit: compuesto de otros productos (simples o grupos); stock calculado.
      *  - grupo: agrupa variantes de un producto (ej. "Camisa"); no tiene stock ni precio propio.
-     *
-     * @return void
      */
     public function up(): void
     {
@@ -61,8 +59,6 @@ return new class extends Migration
 
     /**
      * Elimina la tabla inv_productos.
-     *
-     * @return void
      */
     public function down(): void
     {

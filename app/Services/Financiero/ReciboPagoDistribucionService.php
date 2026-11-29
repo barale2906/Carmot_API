@@ -87,11 +87,7 @@ class ReciboPagoDistribucionService
      * Reparte el monto entre las cuotas pendientes (de la más antigua a la más reciente),
      * aplicando los descuentos que correspondan. Devuelve el plan y el monto que sobró.
      *
-     * @param  Matricula               $matricula
-     * @param  Collection<int, Cartera> $carteras
-     * @param  float                   $monto
-     * @param  bool                    $aplicarDescuento
-     * @param  Carbon                  $fecha
+     * @param  Collection<int, Cartera>  $carteras
      * @return array{0: array<int, array<string, mixed>>, 1: float}
      */
     private function planificar(Matricula $matricula, Collection $carteras, float $monto, bool $aplicarDescuento, Carbon $fecha): array
@@ -110,12 +106,12 @@ class ReciboPagoDistribucionService
         // Distribuir de la más antigua a la más reciente.
         // El usuario paga el costo efectivo de cada cuota (saldo menos descuento si aplica),
         // de modo que el ahorro del descuento rueda automáticamente a la siguiente cuota.
-        $plan     = [];
+        $plan = [];
         $restante = $monto;
 
         // No se corta al agotar el monto: las cuotas posteriores de costo cero también se descargan.
         foreach ($carteras as $cartera) {
-            $saldo         = (float) $cartera->saldo;
+            $saldo = (float) $cartera->saldo;
             $descuentoLinea = 0.0;
             $detalleLinea = [];
 
@@ -135,7 +131,7 @@ class ReciboPagoDistribucionService
                 $esProxima = $cartera->fecha_vencimiento >= $fecha->toDateString();
                 $cumpleAnticipacion = true;
                 if ($esProxima && $diasRequeridos > 0) {
-                    $diasAntelacion     = $fecha->diffInDays(Carbon::parse($cartera->fecha_vencimiento));
+                    $diasAntelacion = $fecha->diffInDays(Carbon::parse($cartera->fecha_vencimiento));
                     $cumpleAnticipacion = $diasAntelacion >= $diasRequeridos;
                 }
                 if ($esProxima && $cumpleAnticipacion) {
@@ -158,8 +154,8 @@ class ReciboPagoDistribucionService
 
             // El usuario paga el costo efectivo: saldo menos el descuento aplicado
             $efectivaSaldo = $saldo - $descuentoLinea;
-            $aCubrir       = min($restante, max(0.0, $efectivaSaldo));
-            $esCostoCero   = $efectivaSaldo <= 0.01;
+            $aCubrir = min($restante, max(0.0, $efectivaSaldo));
+            $esCostoCero = $efectivaSaldo <= 0.01;
 
             // Saltar si no hay pago que aplicar, salvo que la cuota se descargue por costo cero
             if ($aCubrir <= 0 && ! $esCostoCero) {
@@ -182,7 +178,6 @@ class ReciboPagoDistribucionService
     /**
      * Cuotas pendientes de la matrícula, de la más antigua a la más reciente.
      *
-     * @param  Matricula $matricula
      * @return Collection<int, Cartera>
      */
     private function carterasPendientes(Matricula $matricula): Collection
@@ -198,10 +193,6 @@ class ReciboPagoDistribucionService
      * Previsualiza, sin persistir, cómo se repartiría un pago entre las cuotas: lo mismo que
      * aplicará el recibo. Si el monto supera el máximo, devuelve el mensaje en vez de las líneas.
      *
-     * @param  Matricula $matricula
-     * @param  float     $monto
-     * @param  bool      $aplicarDescuento
-     * @param  Carbon    $fecha
      * @return array{lineas: array<int, array{cartera_id: int, numero_cuota: int, saldo: float, valor: float, descuento: float, cierra: bool}>|null, error: string|null}
      */
     public function previsualizar(Matricula $matricula, float $monto, bool $aplicarDescuento, Carbon $fecha): array
@@ -213,12 +204,12 @@ class ReciboPagoDistribucionService
         }
 
         $lineas = array_map(fn (array $linea) => [
-            'cartera_id'   => $linea['cartera']->id,
+            'cartera_id' => $linea['cartera']->id,
             'numero_cuota' => (int) $linea['cartera']->numero_cuota,
-            'saldo'        => (float) $linea['cartera']->saldo,
-            'valor'        => round((float) $linea['valor'], 2),
-            'descuento'    => round((float) $linea['descuento'], 2),
-            'cierra'       => $linea['valor'] + $linea['descuento'] >= (float) $linea['cartera']->saldo - 0.01,
+            'saldo' => (float) $linea['cartera']->saldo,
+            'valor' => round((float) $linea['valor'], 2),
+            'descuento' => round((float) $linea['descuento'], 2),
+            'cierra' => (float) $linea['cartera']->saldo - 0.01 <= $linea['valor'] + $linea['descuento'],
         ], $plan);
 
         return ['lineas' => $lineas, 'error' => null];
@@ -227,11 +218,6 @@ class ReciboPagoDistribucionService
     /**
      * Mínimo a pagar a la fecha: el costo efectivo (con los descuentos que apliquen) de las
      * cuotas vencidas o que vencen ese día. Antes el formulario sugería el saldo bruto (F09).
-     *
-     * @param  Matricula $matricula
-     * @param  bool      $aplicarDescuento
-     * @param  Carbon    $fecha
-     * @return float
      */
     public function minimoAPagar(Matricula $matricula, bool $aplicarDescuento, Carbon $fecha): float
     {
@@ -252,11 +238,6 @@ class ReciboPagoDistribucionService
     /**
      * Máximo a pagar a la fecha: el costo efectivo de todas las cuotas pendientes con los
      * descuentos que apliquen al pagarlas completas. Es el tope que valida `distribuir` (N12).
-     *
-     * @param  Matricula $matricula
-     * @param  bool      $aplicarDescuento
-     * @param  Carbon    $fecha
-     * @return float
      */
     public function maximoAPagar(Matricula $matricula, bool $aplicarDescuento, Carbon $fecha): float
     {

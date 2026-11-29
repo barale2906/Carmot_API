@@ -4,7 +4,6 @@ namespace Database\Seeders;
 
 use App\Models\Academico\AsistenciaConfiguracion;
 use App\Models\Academico\Curso;
-use Illuminate\Database\Console\Seeds\WithoutModelEvents;
 use Illuminate\Database\Seeder;
 
 class AsistenciaConfiguracionSeeder extends Seeder

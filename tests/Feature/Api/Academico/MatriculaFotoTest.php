@@ -37,15 +37,15 @@ class MatriculaFotoTest extends TestCase
     private function datosBase(array $overrides = []): array
     {
         return array_merge([
-            'sede_id'            => Sede::factory()->create()->id,
-            'curso_id'           => Curso::factory()->create()->id,
-            'ciclo_id'           => Ciclo::factory()->create()->id,
-            'estudiante_id'      => User::factory()->create()->id,
+            'sede_id' => Sede::factory()->create()->id,
+            'curso_id' => Curso::factory()->create()->id,
+            'ciclo_id' => Ciclo::factory()->create()->id,
+            'estudiante_id' => User::factory()->create()->id,
             'matriculado_por_id' => $this->usuario->id,
-            'comercial_id'       => $this->usuario->id,
-            'fecha_matricula'    => now()->format('Y-m-d'),
-            'fecha_inicio'       => now()->addDay()->format('Y-m-d'),
-            'monto'              => 500000,
+            'comercial_id' => $this->usuario->id,
+            'fecha_matricula' => now()->format('Y-m-d'),
+            'fecha_inicio' => now()->addDay()->format('Y-m-d'),
+            'monto' => 500000,
         ], $overrides);
     }
 
@@ -82,11 +82,11 @@ class MatriculaFotoTest extends TestCase
 
         $response = $this->actingAs($this->usuario)
             ->post(route('matriculas.store'), $this->datosBase([
-                'foto'                   => $foto,
-                'discapacidad'           => '0',
-                'tipo_discapacidad'      => '',
+                'foto' => $foto,
+                'discapacidad' => '0',
+                'tipo_discapacidad' => '',
                 'enfermedad_prioritaria' => '0',
-                'enfermedad_detalle'     => '',
+                'enfermedad_detalle' => '',
             ]), ['Accept' => 'application/json']);
 
         $response->assertCreated();
@@ -146,7 +146,7 @@ class MatriculaFotoTest extends TestCase
         $creacion = $this->actingAs($this->usuario)
             ->postJson(route('matriculas.store'), $this->datosBase(['foto' => $fotoInicial]));
 
-        $matricula  = Matricula::findOrFail($creacion->json('data.id'));
+        $matricula = Matricula::findOrFail($creacion->json('data.id'));
         $rutaInicial = $matricula->foto;
 
         // El nombre lleva usuario, fecha y hora: la foto nueva se sube un segundo después

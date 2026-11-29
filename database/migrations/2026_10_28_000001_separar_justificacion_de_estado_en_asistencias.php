@@ -25,8 +25,8 @@ return new class extends Migration
         });
 
         DB::table('asistencias')->where('estado', 'justificado')->update([
-            'estado'        => 'ausente',
-            'justificada'   => true,
+            'estado' => 'ausente',
+            'justificada' => true,
             'justificacion' => DB::raw('LEFT(observaciones, 500)'),
             'observaciones' => null,
         ]);
@@ -50,7 +50,7 @@ return new class extends Migration
         DB::statement("ALTER TABLE asistencias MODIFY estado ENUM('presente', 'ausente', 'justificado', 'tardanza') NOT NULL DEFAULT 'presente' COMMENT 'estado de la asistencia'");
 
         DB::table('asistencias')->where('estado', 'ausente')->where('justificada', true)->update([
-            'estado'        => 'justificado',
+            'estado' => 'justificado',
             'observaciones' => DB::raw('justificacion'),
         ]);
 

@@ -16,9 +16,7 @@ use Illuminate\Support\Facades\DB;
  */
 class GenerarClasesProgramadasService
 {
-    public function __construct(private readonly CalendarioLaboralService $calendarioLaboral)
-    {
-    }
+    public function __construct(private readonly CalendarioLaboralService $calendarioLaboral) {}
 
     /**
      * Genera clases programadas automáticamente para un grupo y ciclo. La suma de horas
@@ -26,8 +24,6 @@ class GenerarClasesProgramadasService
      * sesión se recorta.
      * No duplica clases ya existentes para el mismo slot (fecha + hora).
      *
-     * @param int $grupoId
-     * @param int $cicloId
      * @return array{success: bool, message: string, clases_generadas: int, clases_omitidas?: int, data?: array}
      */
     public function generarParaGrupoCiclo(int $grupoId, int $cicloId): array
@@ -45,22 +41,23 @@ class GenerarClasesProgramadasService
             }
 
             $fechaInicio = Carbon::parse($pivot->pivot->fecha_inicio_grupo);
-            $fechaFin    = Carbon::parse($pivot->pivot->fecha_fin_grupo);
+            $fechaFin = Carbon::parse($pivot->pivot->fecha_fin_grupo);
 
             if ($grupo->horarios->isEmpty()) {
                 throw new \Exception('El grupo no tiene horarios configurados.');
             }
 
             $clasesGeneradas = [];
-            $clasesOmitidas  = 0;
+            $clasesOmitidas = 0;
 
             // Las clases no superan las horas del módulo: la última sesión se recorta (B21)
             $horasObjetivo = (float) ($pivot->pivot->horas_planeadas ?? $grupo->modulo->duracion ?? 0);
-            $acumuladas    = 0.0;
+            $acumuladas = 0.0;
 
             foreach ($this->calendarioLaboral->recorrerSesiones($grupo, $fechaInicio, $fechaFin) as $sesion) {
                 if ($sesion['no_laborable'] !== null) {
                     $clasesOmitidas++;
+
                     continue;
                 }
 
@@ -69,12 +66,12 @@ class GenerarClasesProgramadasService
                     break;
                 }
 
-                $horario       = $sesion['horario'];
-                $duracion      = min((float) $horario->duracion_horas, $restantes);
-                $acumuladas   += $duracion;
-                $fechaClase    = $sesion['fecha']->format('Y-m-d');
-                $horaInicio    = Carbon::parse($horario->hora);
-                $horaFin       = $horaInicio->copy()->addMinutes((int) round($duracion * 60));
+                $horario = $sesion['horario'];
+                $duracion = min((float) $horario->duracion_horas, $restantes);
+                $acumuladas += $duracion;
+                $fechaClase = $sesion['fecha']->format('Y-m-d');
+                $horaInicio = Carbon::parse($horario->hora);
+                $horaFin = $horaInicio->copy()->addMinutes((int) round($duracion * 60));
                 $horaInicioStr = $horaInicio->format('H:i:s');
 
                 $existe = AsistenciaClaseProgramada::where('grupo_id', $grupoId)
@@ -85,14 +82,14 @@ class GenerarClasesProgramadasService
 
                 if (! $existe) {
                     $clasesGeneradas[] = AsistenciaClaseProgramada::create([
-                        'grupo_id'          => $grupoId,
-                        'ciclo_id'          => $cicloId,
-                        'fecha_clase'       => $fechaClase,
-                        'hora_inicio'       => $horaInicioStr,
-                        'hora_fin'          => $horaFin->format('H:i:s'),
-                        'duracion_horas'    => $duracion,
-                        'estado'            => 'programada',
-                        'creado_por_id'     => auth()->id(),
+                        'grupo_id' => $grupoId,
+                        'ciclo_id' => $cicloId,
+                        'fecha_clase' => $fechaClase,
+                        'hora_inicio' => $horaInicioStr,
+                        'hora_fin' => $horaFin->format('H:i:s'),
+                        'duracion_horas' => $duracion,
+                        'estado' => 'programada',
+                        'creado_por_id' => auth()->id(),
                         'fecha_programacion' => now(),
                     ]);
                 }
@@ -101,21 +98,20 @@ class GenerarClasesProgramadasService
             DB::commit();
 
             return [
-                'success'          => true,
-                'message'          => count($clasesGeneradas) . ' clases generadas exitosamente.',
+                'success' => true,
+                'message' => count($clasesGeneradas).' clases generadas exitosamente.',
                 'clases_generadas' => count($clasesGeneradas),
-                'clases_omitidas'  => $clasesOmitidas,
-                'data'             => $clasesGeneradas,
+                'clases_omitidas' => $clasesOmitidas,
+                'data' => $clasesGeneradas,
             ];
         } catch (\Exception $e) {
             DB::rollBack();
 
             return [
-                'success'          => false,
-                'message'          => 'Error al generar las clases: ' . $e->getMessage(),
+                'success' => false,
+                'message' => 'Error al generar las clases: '.$e->getMessage(),
                 'clases_generadas' => 0,
             ];
         }
     }
 }
-

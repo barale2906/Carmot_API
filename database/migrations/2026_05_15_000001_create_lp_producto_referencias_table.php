@@ -17,8 +17,6 @@ return new class extends Migration
      * Un curso o módulo puede estar vinculado a uno o más productos LP.
      * Los productos sin referencias académicas (diplomas, certificados, etc.)
      * simplemente no tienen registros en esta tabla.
-     *
-     * @return void
      */
     public function up(): void
     {
@@ -26,21 +24,21 @@ return new class extends Migration
             $table->id()->comment('Identificador único de la referencia');
 
             $table->unsignedBigInteger('lp_producto_id')
-                  ->comment('ID del producto LP');
+                ->comment('ID del producto LP');
 
             $table->unsignedBigInteger('referencia_id')
-                  ->comment('ID del curso o módulo referenciado');
+                ->comment('ID del curso o módulo referenciado');
 
             $table->enum('referencia_tipo', ['curso', 'modulo'])
-                  ->comment('Tipo de referencia académica: curso o modulo');
+                ->comment('Tipo de referencia académica: curso o modulo');
 
             $table->timestamps();
 
             // Foreign key al producto LP (cascade delete: al eliminar el producto, se eliminan sus referencias)
             $table->foreign('lp_producto_id')
-                  ->references('id')
-                  ->on('lp_productos')
-                  ->onDelete('cascade');
+                ->references('id')
+                ->on('lp_productos')
+                ->onDelete('cascade');
 
             // Constraint único: un producto no puede tener dos veces la misma referencia del mismo tipo
             $table->unique(
@@ -56,8 +54,6 @@ return new class extends Migration
 
     /**
      * Revierte las migraciones.
-     *
-     * @return void
      */
     public function down(): void
     {

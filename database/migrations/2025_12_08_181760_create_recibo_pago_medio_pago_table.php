@@ -11,8 +11,6 @@ return new class extends Migration
      *
      * Crea la tabla recibo_pago_medio_pago que almacena
      * los medios de pago utilizados en cada recibo.
-     *
-     * @return void
      */
     public function up(): void
     {
@@ -44,12 +42,9 @@ return new class extends Migration
      * Revierte las migraciones.
      *
      * Elimina la tabla recibo_pago_medio_pago si existe.
-     *
-     * @return void
      */
     public function down(): void
     {
         Schema::dropIfExists('recibo_pago_medio_pago');
     }
 };
-

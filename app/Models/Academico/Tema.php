@@ -26,7 +26,6 @@ use Illuminate\Database\Eloquent\SoftDeletes;
  * @property \Illuminate\Support\Carbon|null $deleted_at Fecha de eliminación (soft delete)
  * @property \Illuminate\Support\Carbon|null $created_at Fecha de creación
  * @property \Illuminate\Support\Carbon|null $updated_at Fecha de actualización
- *
  * @property-read \Illuminate\Database\Eloquent\Collection<int, \App\Models\Academico\Topico> $topicos Tópicos asociados al tema
  * @property-read int|null $topicos_count Número de tópicos asociados
  *
@@ -42,7 +41,7 @@ use Illuminate\Database\Eloquent\SoftDeletes;
  */
 class Tema extends Model
 {
-    use HasFactory, SoftDeletes, HasFilterScopes, HasSortingScopes, HasRelationScopes, HasActiveStatus, HasActiveStatusValidation;
+    use HasActiveStatus, HasActiveStatusValidation, HasFactory, HasFilterScopes, HasRelationScopes, HasSortingScopes, SoftDeletes;
 
     /**
      * Atributos que no se pueden asignar masivamente.
@@ -60,35 +59,33 @@ class Tema extends Model
 
     /**
      * Tópicos asociados al tema (relación muchos a muchos).
-     *
-     * @return \Illuminate\Database\Eloquent\Relations\BelongsToMany
      */
     public function topicos(): BelongsToMany
     {
         return $this->belongsToMany(Topico::class, 'tema_topico')
-                    ->withTimestamps();
+            ->withTimestamps();
     }
 
     /**
      * Scope para filtrar por búsqueda de nombre y descripción.
      *
-     * @param \Illuminate\Database\Eloquent\Builder $query
-     * @param string $search Término de búsqueda
+     * @param  \Illuminate\Database\Eloquent\Builder  $query
+     * @param  string  $search  Término de búsqueda
      * @return \Illuminate\Database\Eloquent\Builder
      */
     public function scopeSearch($query, $search)
     {
         return $query->where(function ($q) use ($search) {
-            $q->where('nombre', 'like', '%' . $search . '%')
-              ->orWhere('descripcion', 'like', '%' . $search . '%');
+            $q->where('nombre', 'like', '%'.$search.'%')
+                ->orWhere('descripcion', 'like', '%'.$search.'%');
         });
     }
 
     /**
      * Scope para aplicar múltiples filtros de manera dinámica.
      *
-     * @param \Illuminate\Database\Eloquent\Builder $query
-     * @param array $filters Filtros a aplicar
+     * @param  \Illuminate\Database\Eloquent\Builder  $query
+     * @param  array  $filters  Filtros a aplicar
      * @return \Illuminate\Database\Eloquent\Builder
      */
     public function scopeWithFilters($query, array $filters)
@@ -121,7 +118,7 @@ class Tema extends Model
             'duracion',
             'status',
             'created_at',
-            'updated_at'
+            'updated_at',
         ];
     }
 
@@ -133,7 +130,7 @@ class Tema extends Model
     protected function getAllowedRelations(): array
     {
         return [
-            'topicos'
+            'topicos',
         ];
     }
 

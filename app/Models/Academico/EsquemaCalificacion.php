@@ -31,7 +31,6 @@ use Illuminate\Database\Eloquent\SoftDeletes;
  * @property \Carbon\Carbon $created_at Fecha de creación
  * @property \Carbon\Carbon $updated_at Fecha de última actualización
  * @property \Carbon\Carbon|null $deleted_at Fecha de eliminación (soft delete)
- *
  * @property-read \App\Models\Academico\Modulo $modulo Módulo al que pertenece
  * @property-read \App\Models\Academico\Grupo|null $grupo Grupo específico (si aplica)
  * @property-read \App\Models\User $profesor Profesor que creó el esquema
@@ -39,7 +38,7 @@ use Illuminate\Database\Eloquent\SoftDeletes;
  */
 class EsquemaCalificacion extends Model
 {
-    use HasFactory, SoftDeletes, HasFilterScopes, HasGenericScopes, HasSortingScopes, HasRelationScopes, HasActiveStatus;
+    use HasActiveStatus, HasFactory, HasFilterScopes, HasGenericScopes, HasRelationScopes, HasSortingScopes, SoftDeletes;
 
     protected $guarded = ['id', 'created_at', 'updated_at'];
 
@@ -57,8 +56,6 @@ class EsquemaCalificacion extends Model
     /**
      * Relación con Modulo (muchos a uno).
      * Un esquema pertenece a un módulo.
-     *
-     * @return BelongsTo
      */
     public function modulo(): BelongsTo
     {
@@ -68,8 +65,6 @@ class EsquemaCalificacion extends Model
     /**
      * Relación con Grupo (muchos a uno, opcional).
      * Un esquema puede pertenecer a un grupo específico.
-     *
-     * @return BelongsTo
      */
     public function grupo(): BelongsTo
     {
@@ -79,8 +74,6 @@ class EsquemaCalificacion extends Model
     /**
      * Relación con User - Profesor (muchos a uno).
      * Un esquema fue creado por un profesor.
-     *
-     * @return BelongsTo
      */
     public function profesor(): BelongsTo
     {
@@ -90,8 +83,6 @@ class EsquemaCalificacion extends Model
     /**
      * Relación con TipoNotaEsquema (uno a muchos).
      * Un esquema tiene múltiples tipos de nota.
-     *
-     * @return HasMany
      */
     public function tiposNota(): HasMany
     {
@@ -101,8 +92,6 @@ class EsquemaCalificacion extends Model
     /**
      * Relación con NotaEstudiante (uno a muchos).
      * Un esquema tiene múltiples notas de estudiantes.
-     *
-     * @return HasMany
      */
     public function notasEstudiantes(): HasMany
     {
@@ -112,8 +101,8 @@ class EsquemaCalificacion extends Model
     /**
      * Scope para filtrar por módulo.
      *
-     * @param \Illuminate\Database\Eloquent\Builder $query
-     * @param int $moduloId
+     * @param  \Illuminate\Database\Eloquent\Builder  $query
+     * @param  int  $moduloId
      * @return \Illuminate\Database\Eloquent\Builder
      */
     public function scopeByModulo($query, $moduloId)
@@ -124,8 +113,8 @@ class EsquemaCalificacion extends Model
     /**
      * Scope para filtrar por grupo.
      *
-     * @param \Illuminate\Database\Eloquent\Builder $query
-     * @param int|null $grupoId
+     * @param  \Illuminate\Database\Eloquent\Builder  $query
+     * @param  int|null  $grupoId
      * @return \Illuminate\Database\Eloquent\Builder
      */
     public function scopeByGrupo($query, $grupoId)
@@ -136,9 +125,9 @@ class EsquemaCalificacion extends Model
     /**
      * Scope para obtener esquemas activos de un módulo/grupo.
      *
-     * @param \Illuminate\Database\Eloquent\Builder $query
-     * @param int $moduloId
-     * @param int|null $grupoId
+     * @param  \Illuminate\Database\Eloquent\Builder  $query
+     * @param  int  $moduloId
+     * @param  int|null  $grupoId
      * @return \Illuminate\Database\Eloquent\Builder
      */
     public function scopeActivoParaModuloGrupo($query, $moduloId, $grupoId = null)
@@ -148,7 +137,7 @@ class EsquemaCalificacion extends Model
             ->where(function ($q) use ($grupoId) {
                 if ($grupoId) {
                     $q->where('grupo_id', $grupoId)
-                      ->orWhereNull('grupo_id');
+                        ->orWhereNull('grupo_id');
                 } else {
                     $q->whereNull('grupo_id');
                 }
@@ -158,19 +147,16 @@ class EsquemaCalificacion extends Model
 
     /**
      * Verifica si la suma de pesos de los tipos de nota es 100%.
-     *
-     * @return bool
      */
     public function validarPesos(): bool
     {
         $sumaPesos = $this->tiposNota()->sum('peso');
+
         return abs($sumaPesos - 100) < 0.01; // Tolerancia de 0.01 para decimales
     }
 
     /**
      * Obtiene la suma de pesos de los tipos de nota.
-     *
-     * @return float
      */
     public function getSumaPesosAttribute(): float
     {
@@ -193,8 +179,6 @@ class EsquemaCalificacion extends Model
 
     /**
      * Obtiene los campos permitidos para ordenamiento.
-     *
-     * @return array
      */
     protected function getAllowedSortFields(): array
     {
@@ -205,14 +189,12 @@ class EsquemaCalificacion extends Model
             'grupo_id',
             'profesor_id',
             'created_at',
-            'updated_at'
+            'updated_at',
         ];
     }
 
     /**
      * Obtiene las relaciones permitidas para este modelo.
-     *
-     * @return array
      */
     protected function getAllowedRelations(): array
     {
@@ -221,14 +203,12 @@ class EsquemaCalificacion extends Model
             'grupo',
             'profesor',
             'tiposNota',
-            'notasEstudiantes'
+            'notasEstudiantes',
         ];
     }
 
     /**
      * Obtiene las relaciones por defecto a cargar.
-     *
-     * @return array
      */
     protected function getDefaultRelations(): array
     {
@@ -237,8 +217,6 @@ class EsquemaCalificacion extends Model
 
     /**
      * Obtiene las relaciones que pueden ser contadas.
-     *
-     * @return array
      */
     protected function getCountableRelations(): array
     {
@@ -248,8 +226,7 @@ class EsquemaCalificacion extends Model
     /**
      * Scope para aplicar múltiples filtros de manera dinámica.
      *
-     * @param \Illuminate\Database\Eloquent\Builder $query
-     * @param array $filters
+     * @param  \Illuminate\Database\Eloquent\Builder  $query
      * @return \Illuminate\Database\Eloquent\Builder
      */
     public function scopeWithFilters($query, array $filters)

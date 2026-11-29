@@ -16,8 +16,6 @@ use Illuminate\Queue\SerializesModels;
  *
  * Clase para enviar recibos de pago por correo electrónico.
  * Incluye el PDF del recibo como adjunto.
- *
- * @package App\Mail
  */
 class ReciboPagoMail extends Mailable
 {
@@ -25,45 +23,37 @@ class ReciboPagoMail extends Mailable
 
     /**
      * El recibo de pago a enviar.
-     *
-     * @var ReciboPago
      */
     public ReciboPago $reciboPago;
 
     /**
      * Instancia del servicio de PDF.
-     *
-     * @var ReciboPagoPDFService
      */
     protected ReciboPagoPDFService $pdfService;
 
     /**
      * Create a new message instance.
      *
-     * @param ReciboPago $reciboPago Recibo de pago a enviar
+     * @param  ReciboPago  $reciboPago  Recibo de pago a enviar
      */
     public function __construct(ReciboPago $reciboPago)
     {
         $this->reciboPago = $reciboPago;
-        $this->pdfService = new ReciboPagoPDFService();
+        $this->pdfService = new ReciboPagoPDFService;
     }
 
     /**
      * Get the message envelope.
-     *
-     * @return Envelope
      */
     public function envelope(): Envelope
     {
         return new Envelope(
-            subject: 'Recibo de Pago - ' . $this->reciboPago->numero_recibo,
+            subject: 'Recibo de Pago - '.$this->reciboPago->numero_recibo,
         );
     }
 
     /**
      * Get the message content definition.
-     *
-     * @return Content
      */
     public function content(): Content
     {
@@ -87,9 +77,8 @@ class ReciboPagoMail extends Mailable
         return [
             Attachment::fromData(
                 fn () => $pdf->output(),
-                'Recibo_' . $this->reciboPago->numero_recibo . '.pdf'
+                'Recibo_'.$this->reciboPago->numero_recibo.'.pdf'
             )->withMime('application/pdf'),
         ];
     }
 }
-

@@ -14,16 +14,12 @@ use Illuminate\Support\Facades\Log;
  *
  * Seeder para crear listas de precios de ejemplo.
  * Crea listas de precios con diferentes estados y fechas de vigencia.
- *
- * @package Database\Seeders
  */
 class LpListaPrecioSeeder extends Seeder
 {
     /**
      * Ejecuta el seeder.
      * Crea listas de precios con diferentes configuraciones.
-     *
-     * @return void
      */
     public function run(): void
     {
@@ -67,7 +63,7 @@ class LpListaPrecioSeeder extends Seeder
         } catch (Exception $exception) {
             $errores++;
             $this->command->error("Error al crear lista vigente: {$exception->getMessage()}");
-            Log::error("Error al crear lista vigente", [
+            Log::error('Error al crear lista vigente', [
                 'exception' => $exception->getMessage(),
             ]);
         }

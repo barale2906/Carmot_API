@@ -13,8 +13,6 @@ return new class extends Migration
      * muchos a muchos entre sedes y usuarios.
      * Los superusuarios tienen acceso implícito a todas las sedes
      * y no requieren registros en esta tabla.
-     *
-     * @return void
      */
     public function up(): void
     {
@@ -28,14 +26,14 @@ return new class extends Migration
 
             // Foreign keys
             $table->foreign('sede_id')
-                  ->references('id')
-                  ->on('sedes')
-                  ->onDelete('cascade');
+                ->references('id')
+                ->on('sedes')
+                ->onDelete('cascade');
 
             $table->foreign('user_id')
-                  ->references('id')
-                  ->on('users')
-                  ->onDelete('cascade');
+                ->references('id')
+                ->on('users')
+                ->onDelete('cascade');
 
             // Evitar duplicados
             $table->unique(['sede_id', 'user_id'], 'idx_sede_user');
@@ -48,8 +46,6 @@ return new class extends Migration
 
     /**
      * Revierte las migraciones.
-     *
-     * @return void
      */
     public function down(): void
     {

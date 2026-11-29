@@ -5,8 +5,8 @@ namespace App\Models\Crm;
 use App\Models\User;
 use App\Traits\HasFilterScopes;
 use App\Traits\HasRelationScopes;
-use App\Traits\HasSortingScopes;
 use App\Traits\HasSeguimientoScopes;
+use App\Traits\HasSortingScopes;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -14,7 +14,7 @@ use Illuminate\Database\Eloquent\SoftDeletes;
 
 class Seguimiento extends Model
 {
-    use HasFactory, HasFilterScopes, HasRelationScopes, HasSortingScopes, HasSeguimientoScopes, SoftDeletes;
+    use HasFactory, HasFilterScopes, HasRelationScopes, HasSeguimientoScopes, HasSortingScopes, SoftDeletes;
 
     protected $guarded = ['id', 'created_at', 'updated_at'];
 
@@ -32,8 +32,6 @@ class Seguimiento extends Model
      * Cada seguimiento guarda el estado en que quedó el lead, para leer su evolución en la
      * bitácora. Si no se indica, toma el estado vigente del lead (ya actualizado por quien
      * registra el seguimiento: {@see Referido::registrarSeguimiento}, marcarMatriculado...).
-     *
-     * @return void
      */
     protected static function booted(): void
     {
@@ -44,8 +42,6 @@ class Seguimiento extends Model
 
     /**
      * Texto del estado del lead registrado en el seguimiento; null en seguimientos anteriores a este registro.
-     *
-     * @return string|null
      */
     public function getEstadoReferidoTextAttribute(): ?string
     {
@@ -55,8 +51,6 @@ class Seguimiento extends Model
     /**
      * Obtiene los campos permitidos para ordenamiento específicos de seguimientos.
      * Sobrescribe el método del trait HasSortingScopes.
-     *
-     * @return array
      */
     protected function getAllowedSortFields(): array
     {
@@ -66,29 +60,25 @@ class Seguimiento extends Model
             'referido_id',
             'seguidor_id',
             'created_at',
-            'updated_at'
+            'updated_at',
         ];
     }
 
     /**
      * Obtiene las relaciones permitidas para este modelo.
      * Sobrescribe el método del trait HasRelationScopes.
-     *
-     * @return array
      */
     protected function getAllowedRelations(): array
     {
         return [
             'referido',
-            'seguidor'
+            'seguidor',
         ];
     }
 
     /**
      * Obtiene las relaciones que se cargan por defecto.
      * Sobrescribe el método del trait HasRelationScopes.
-     *
-     * @return array
      */
     protected function getDefaultRelations(): array
     {
@@ -97,22 +87,17 @@ class Seguimiento extends Model
 
     /**
      * Relación con el referido al que pertenece este seguimiento.
-     *
-     * @return BelongsTo
      */
-    public function referido() : BelongsTo
+    public function referido(): BelongsTo
     {
         return $this->BelongsTo(Referido::class);
     }
 
     /**
      * Relación con el usuario que realizó el seguimiento.
-     *
-     * @return BelongsTo
      */
-    public function seguidor() : BelongsTo
+    public function seguidor(): BelongsTo
     {
         return $this->BelongsTo(User::class);
     }
-
 }

@@ -30,19 +30,18 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
  * - saldo = valor - abono - descuento
  * - El estado cambia automáticamente al aplicar/revertir pagos.
  *
- * @property int         $id
- * @property int         $matricula_id
- * @property int         $sede_id
- * @property int         $estudiante_id
- * @property int         $numero_cuota         0 = matrícula; 1..N = cuotas
- * @property float       $valor                valor original de la cuota
- * @property float       $saldo                pendiente de pago
- * @property float       $abono                total abonado
- * @property float       $descuento            descuento acumulado
- * @property string      $fecha_vencimiento    fecha límite de pago
- * @property int         $status               ver HasCarteraStatus::getStatusOptions()
+ * @property int $id
+ * @property int $matricula_id
+ * @property int $sede_id
+ * @property int $estudiante_id
+ * @property int $numero_cuota 0 = matrícula; 1..N = cuotas
+ * @property float $valor valor original de la cuota
+ * @property float $saldo pendiente de pago
+ * @property float $abono total abonado
+ * @property float $descuento descuento acumulado
+ * @property string $fecha_vencimiento fecha límite de pago
+ * @property int $status ver HasCarteraStatus::getStatusOptions()
  * @property string|null $observaciones
- *
  * @property-read Matricula $matricula
  * @property-read Sede      $sede
  * @property-read User      $estudiante
@@ -50,7 +49,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
  */
 class Cartera extends Model
 {
-    use HasFactory, HasFilterScopes, HasGenericScopes, HasRelationScopes, HasSortingScopes, HasCarteraStatus;
+    use HasCarteraStatus, HasFactory, HasFilterScopes, HasGenericScopes, HasRelationScopes, HasSortingScopes;
 
     protected $table = 'carteras';
 
@@ -59,8 +58,6 @@ class Cartera extends Model
     /**
      * Nombre del concepto de la cuota: el guardado (cuotas de acuerdo de pago) o, si no
      * tiene, Matrícula para la cuota 0 y Mensualidad para las demás (B38).
-     *
-     * @return string
      */
     public function conceptoNombre(): string
     {
@@ -69,13 +66,13 @@ class Cartera extends Model
     }
 
     protected $casts = [
-        'numero_cuota'     => 'integer',
-        'valor'            => 'decimal:2',
-        'saldo'            => 'decimal:2',
-        'abono'            => 'decimal:2',
-        'descuento'        => 'decimal:2',
+        'numero_cuota' => 'integer',
+        'valor' => 'decimal:2',
+        'saldo' => 'decimal:2',
+        'abono' => 'decimal:2',
+        'descuento' => 'decimal:2',
         'fecha_vencimiento' => 'date',
-        'status'           => 'integer',
+        'status' => 'integer',
     ];
 
     // -------------------------------------------------------------------------
@@ -124,7 +121,7 @@ class Cartera extends Model
      * Aplica un pago parcial o total a esta cartera.
      * Actualiza saldo, abono y status en una sola operación.
      *
-     * @param  float $monto   monto a abonar (debe ser > 0 y <= saldo actual)
+     * @param  float  $monto  monto a abonar (debe ser > 0 y <= saldo actual)
      */
     public function aplicarPago(float $monto): void
     {
@@ -136,8 +133,8 @@ class Cartera extends Model
             : self::getStatusKey('Abonada');
 
         $this->update([
-            'abono'  => $nuevoAbono,
-            'saldo'  => $nuevoSaldo,
+            'abono' => $nuevoAbono,
+            'saldo' => $nuevoSaldo,
             'status' => $status,
         ]);
     }
@@ -145,7 +142,7 @@ class Cartera extends Model
     /**
      * Revierte un pago previamente aplicado (al anular un recibo).
      *
-     * @param  float $monto   monto a revertir
+     * @param  float  $monto  monto a revertir
      */
     public function revertirPago(float $monto): void
     {
@@ -157,8 +154,8 @@ class Cartera extends Model
             : self::getStatusKey('Activa');
 
         $this->update([
-            'abono'  => $nuevoAbono,
-            'saldo'  => $nuevoSaldo,
+            'abono' => $nuevoAbono,
+            'saldo' => $nuevoSaldo,
             'status' => $status,
         ]);
     }
@@ -167,12 +164,12 @@ class Cartera extends Model
      * Revierte un descuento de pronto pago previamente aplicado (al anular un recibo).
      * Debe llamarse después de revertirPago() para que el abono ya esté restaurado.
      *
-     * @param  float $monto   monto del descuento a revertir
+     * @param  float  $monto  monto del descuento a revertir
      */
     public function revertirDescuento(float $monto): void
     {
         $nuevoDescuento = max(0, (float) $this->descuento - $monto);
-        $nuevoSaldo     = (float) $this->valor - (float) $this->abono - $nuevoDescuento;
+        $nuevoSaldo = (float) $this->valor - (float) $this->abono - $nuevoDescuento;
 
         $status = (float) $this->abono > 0
             ? self::getStatusKey('Abonada')
@@ -180,8 +177,8 @@ class Cartera extends Model
 
         $this->update([
             'descuento' => $nuevoDescuento,
-            'saldo'     => $nuevoSaldo,
-            'status'    => $status,
+            'saldo' => $nuevoSaldo,
+            'status' => $status,
         ]);
     }
 
@@ -238,7 +235,7 @@ class Cartera extends Model
     /**
      * Filtra por ciclo lectivo a través de la matrícula.
      *
-     * @param \Illuminate\Database\Eloquent\Builder $query
+     * @param  \Illuminate\Database\Eloquent\Builder  $query
      */
     public function scopeByCiclo($query, int $cicloId)
     {
@@ -248,7 +245,7 @@ class Cartera extends Model
     /**
      * Filtra por curso a través de la matrícula.
      *
-     * @param \Illuminate\Database\Eloquent\Builder $query
+     * @param  \Illuminate\Database\Eloquent\Builder  $query
      */
     public function scopeByCurso($query, int $cursoId)
     {
@@ -260,8 +257,8 @@ class Cartera extends Model
      * 'matricula' → cuota 0 (cargo de matrícula)
      * 'mensualidad' → cuotas ≥1 (cuotas mensuales / acuerdo)
      *
-     * @param \Illuminate\Database\Eloquent\Builder $query
-     * @param string $concepto 'matricula' | 'mensualidad'
+     * @param  \Illuminate\Database\Eloquent\Builder  $query
+     * @param  string  $concepto  'matricula' | 'mensualidad'
      */
     public function scopeByConcepto($query, string $concepto)
     {
@@ -279,9 +276,9 @@ class Cartera extends Model
      * Cada cuota del detalle trae: cartera_id, concepto, numero_cuota, curso,
      * fecha_vencimiento (Y-m-d), dias_mora y saldo. Van de la más antigua a la más reciente.
      *
-     * @param array<int> $estudianteIds
+     * @param  array<int>  $estudianteIds
      * @return \Illuminate\Support\Collection<int, array{saldo: float, dias_mora: int, cuotas: array<int, array<string, mixed>>}>
-     *         estudiante_id => mora
+     *                                                                                                                            estudiante_id => mora
      */
     public static function moraPorEstudiante(array $estudianteIds): \Illuminate\Support\Collection
     {
@@ -301,19 +298,19 @@ class Cartera extends Model
             ->groupBy('estudiante_id')
             ->map(function ($cuotas) use ($hoy) {
                 $detalle = $cuotas->map(fn (Cartera $cuota) => [
-                    'cartera_id'        => $cuota->id,
-                    'concepto'          => $cuota->conceptoNombre(),
-                    'numero_cuota'      => $cuota->numero_cuota,
-                    'curso'             => $cuota->matricula?->curso?->nombre,
+                    'cartera_id' => $cuota->id,
+                    'concepto' => $cuota->conceptoNombre(),
+                    'numero_cuota' => $cuota->numero_cuota,
+                    'curso' => $cuota->matricula?->curso?->nombre,
                     'fecha_vencimiento' => $cuota->fecha_vencimiento->format('Y-m-d'),
-                    'dias_mora'         => (int) $cuota->fecha_vencimiento->diffInDays($hoy),
-                    'saldo'             => round((float) $cuota->saldo, 2),
+                    'dias_mora' => (int) $cuota->fecha_vencimiento->diffInDays($hoy),
+                    'saldo' => round((float) $cuota->saldo, 2),
                 ])->values();
 
                 return [
-                    'saldo'     => round($detalle->sum('saldo'), 2),
+                    'saldo' => round($detalle->sum('saldo'), 2),
                     'dias_mora' => $detalle->max('dias_mora'),
-                    'cuotas'    => $detalle->all(),
+                    'cuotas' => $detalle->all(),
                 ];
             });
     }

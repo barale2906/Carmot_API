@@ -27,16 +27,14 @@ class InvKitComponente extends Model
     protected $guarded = ['id'];
 
     protected $casts = [
-        'kit_id'             => 'integer',
-        'grupo_producto_id'  => 'integer',
-        'cantidad'           => 'integer',
-        'orden'              => 'integer',
+        'kit_id' => 'integer',
+        'grupo_producto_id' => 'integer',
+        'cantidad' => 'integer',
+        'orden' => 'integer',
     ];
 
     /**
      * Kit al que pertenece este componente.
-     *
-     * @return BelongsTo
      */
     public function kit(): BelongsTo
     {
@@ -45,8 +43,6 @@ class InvKitComponente extends Model
 
     /**
      * Producto (simple o grupo) que actúa como componente.
-     *
-     * @return BelongsTo
      */
     public function grupoProducto(): BelongsTo
     {
