@@ -115,6 +115,12 @@ class MatriculaPrecargaResource extends JsonResource
             'nombre_contacto' => $this->nombre_contacto,
             'telefono_contacto' => $this->telefono_contacto,
             'correo_contacto' => $this->correo_contacto,
+            'acudiente_tipo_identificacion' => $this->acudiente_tipo_identificacion,
+            'acudiente_documento' => $this->acudiente_documento,
+            'acudiente_departamento_expedicion' => $this->acudiente_departamento_expedicion,
+            'acudiente_ciudad_expedicion' => $this->acudiente_ciudad_expedicion,
+            'acudiente_parentesco' => $this->acudiente_parentesco,
+            'acudiente_direccion' => $this->acudiente_direccion,
 
             // ── Consentimientos e identidad cultural ─────────────────────────
             'aprueba_uso_imagen' => $this->aprueba_uso_imagen,

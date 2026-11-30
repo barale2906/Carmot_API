@@ -16,15 +16,13 @@ class AddDocumentacionPermissionsSeeder extends Seeder
 {
     /**
      * Ejecuta el seeder de permisos.
-     *
-     * @return void
      */
     public function run(): void
     {
         app()[\Spatie\Permission\PermissionRegistrar::class]->forgetCachedPermissions();
 
         $superusuario = Role::firstOrCreate(['name' => 'superusuario', 'guard_name' => 'web']);
-        $coordinador  = Role::firstOrCreate(['name' => 'coordinador',  'guard_name' => 'web']);
+        $coordinador = Role::firstOrCreate(['name' => 'coordinador',  'guard_name' => 'web']);
 
         Permission::firstOrCreate(['name' => 'aca_docTipos'],
             ['descripcion' => 'Ver tipos de documento'])
@@ -70,7 +68,40 @@ class AddDocumentacionPermissionsSeeder extends Seeder
             ['descripcion' => 'Inactivar y eliminar versiones de plantilla'])
             ->syncRoles([$superusuario]);
 
+        Permission::firstOrCreate(['name' => 'aca_docFirmantes'],
+            ['descripcion' => 'Ver los firmantes del instituto'])
+            ->syncRoles([$superusuario, $coordinador]);
+
+        Permission::firstOrCreate(['name' => 'aca_docFirmanteCrear'],
+            ['descripcion' => 'Registrar firmantes del instituto y crear reemplazos'])
+            ->syncRoles([$superusuario, $coordinador]);
+
+        Permission::firstOrCreate(['name' => 'aca_docFirmanteEditar'],
+            ['descripcion' => 'Editar firmantes del instituto en proceso'])
+            ->syncRoles([$superusuario, $coordinador]);
+
+        Permission::firstOrCreate(['name' => 'aca_docFirmanteAprobar'],
+            ['descripcion' => 'Aprobar firmantes del instituto'])
+            ->syncRoles([$superusuario]);
+
+        Permission::firstOrCreate(['name' => 'aca_docFirmanteInactivar'],
+            ['descripcion' => 'Inactivar y eliminar firmantes del instituto'])
+            ->syncRoles([$superusuario]);
+
         $auxiliar = Role::firstOrCreate(['name' => 'auxiliar', 'guard_name' => 'web']);
+
+        // Quien matricula (auxiliar) captura las firmas con la tableta y imprime los documentos firmados.
+        Permission::firstOrCreate(['name' => 'aca_firmaCapturar'],
+            ['descripcion' => 'Capturar firmas y huellas de los documentos de matrícula'])
+            ->syncRoles([$superusuario, $coordinador, $auxiliar]);
+
+        Permission::firstOrCreate(['name' => 'aca_firmaRevocar'],
+            ['descripcion' => 'Revocar firmas y huellas capturadas'])
+            ->syncRoles([$superusuario, $coordinador]);
+
+        Permission::firstOrCreate(['name' => 'aca_firmaRender'],
+            ['descripcion' => 'Ver las firmas dibujadas al imprimir documentos (descifra los códigos)'])
+            ->syncRoles([$superusuario, $coordinador, $auxiliar]);
 
         Permission::firstOrCreate(['name' => 'aca_documentos'],
             ['descripcion' => 'Ver documentos generados'])

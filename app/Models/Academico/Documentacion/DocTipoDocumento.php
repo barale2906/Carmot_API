@@ -23,32 +23,35 @@ use Illuminate\Database\Eloquent\SoftDeletes;
  * las condiciones bajo las que se firmó. Los demás (sábanas de notas,
  * constancias, cartas) usan la versión vigente al momento de imprimirlos.
  *
- * @property int         $id
- * @property string      $codigo                 Código único del tipo.
- * @property string      $nombre                 Nombre del tipo de documento.
+ * @property int $id
+ * @property string $codigo Código único del tipo.
+ * @property string $nombre Nombre del tipo de documento.
  * @property string|null $descripcion
- * @property string|null $entidad_type           Clase Eloquent de la entidad asociada.
- * @property bool        $conforma_matricula     Documento legal o que forma parte de la matrícula.
+ * @property string|null $entidad_type Clase Eloquent de la entidad asociada.
+ * @property bool $conforma_matricula Documento legal o que forma parte de la matrícula.
  * @property string|null $campo_fecha_referencia Atributo fecha que ancla la versión aplicable.
- * @property int         $status                 Estado del tipo (1=activo, 0=inactivo).
+ * @property int $status Estado del tipo (1=activo, 0=inactivo).
  * @property \Carbon\Carbon|null $created_at
  * @property \Carbon\Carbon|null $updated_at
  * @property \Carbon\Carbon|null $deleted_at
- *
  * @property-read \Illuminate\Database\Eloquent\Collection<int, DocTipoDocumentoVariable> $variables
  * @property-read \Illuminate\Database\Eloquent\Collection<int, DocPlantilla> $plantillas
  * @property-read int|null $variables_count
- *
- * @package App\Models\Academico\Documentacion
  */
 class DocTipoDocumento extends Model
 {
-    use HasFactory;
-    use SoftDeletes;
     use HasActiveStatus;
+    use HasFactory;
     use HasFilterScopes;
-    use HasSortingScopes;
     use HasRelationScopes;
+    use HasSortingScopes;
+    use SoftDeletes;
+
+    /** Código del tipo de la hoja de matrícula, que abre el paquete de documentos de la matrícula. */
+    public const CODIGO_HOJA_MATRICULA = 'HOJA_MATRICULA';
+
+    /** Código del tipo de la autorización de tratamiento de datos personales y biométricos. */
+    public const CODIGO_AUTORIZACION_DATOS = 'AUTORIZACION_TRATAMIENTO_DATOS';
 
     protected $table = 'doc_tipos_documento';
 
@@ -56,16 +59,14 @@ class DocTipoDocumento extends Model
 
     protected $casts = [
         'conforma_matricula' => 'boolean',
-        'status'             => 'integer',
-        'created_at'         => 'datetime',
-        'updated_at'         => 'datetime',
-        'deleted_at'         => 'datetime',
+        'status' => 'integer',
+        'created_at' => 'datetime',
+        'updated_at' => 'datetime',
+        'deleted_at' => 'datetime',
     ];
 
     /**
      * Variables del catálogo habilitadas para este tipo de documento.
-     *
-     * @return HasMany
      */
     public function variables(): HasMany
     {
@@ -74,8 +75,6 @@ class DocTipoDocumento extends Model
 
     /**
      * Versiones de plantilla registradas para este tipo de documento.
-     *
-     * @return HasMany
      */
     public function plantillas(): HasMany
     {

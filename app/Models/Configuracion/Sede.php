@@ -4,9 +4,10 @@ namespace App\Models\Configuracion;
 
 use App\Models\Financiero\Descuento\Descuento;
 use App\Models\Financiero\ReciboPago\ReciboPago;
-use App\Traits\HasSedeFilterScopes;
 use App\Traits\HasRelationScopes;
+use App\Traits\HasSedeFilterScopes;
 use App\Traits\HasSortingScopes;
+use App\Traits\RegistraCambios;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -33,7 +34,6 @@ use Illuminate\Database\Eloquent\SoftDeletes;
  * @property \Carbon\Carbon $created_at Fecha de creación
  * @property \Carbon\Carbon $updated_at Fecha de última actualización
  * @property \Carbon\Carbon|null $deleted_at Fecha de eliminación (soft delete)
- *
  * @property-read \App\Models\Configuracion\Poblacion $poblacion Población a la que pertenece
  * @property-read \Illuminate\Database\Eloquent\Collection|\App\Models\Configuracion\Area[] $areas Áreas asignadas a la sede
  * @property-read \Illuminate\Database\Eloquent\Collection|\App\Models\Configuracion\Horario[] $horarios Horarios de atención de la sede
@@ -45,7 +45,7 @@ use Illuminate\Database\Eloquent\SoftDeletes;
  */
 class Sede extends Model
 {
-    use HasFactory, SoftDeletes, HasSedeFilterScopes, HasSortingScopes, HasRelationScopes;
+    use HasFactory, HasRelationScopes, HasSedeFilterScopes, HasSortingScopes, RegistraCambios, SoftDeletes;
 
     protected $guarded = ['id', 'created_at', 'updated_at', 'deleted_at'];
 
@@ -62,8 +62,6 @@ class Sede extends Model
     /**
      * Relación con Poblacion (muchos a uno).
      * Una sede pertenece a una población.
-     *
-     * @return BelongsTo
      */
     public function poblacion(): BelongsTo
     {
@@ -73,8 +71,6 @@ class Sede extends Model
     /**
      * Relación con Area (muchos a muchos).
      * Una sede puede pertenecer a múltiples áreas.
-     *
-     * @return BelongsToMany
      */
     public function areas(): BelongsToMany
     {
@@ -85,8 +81,6 @@ class Sede extends Model
      * Relación con Descuentos (muchos a muchos).
      * Una sede puede tener múltiples descuentos asociados.
      * La relación se establece a través de la tabla pivot descuento_sede.
-     *
-     * @return BelongsToMany
      */
     public function descuentos(): BelongsToMany
     {
@@ -101,8 +95,6 @@ class Sede extends Model
     /**
      * Relación con Horario (uno a muchos).
      * Una sede puede tener múltiples horarios.
-     *
-     * @return HasMany
      */
     public function horarios(): HasMany
     {
@@ -112,8 +104,6 @@ class Sede extends Model
     /**
      * Relación con Grupo (uno a muchos).
      * Una sede puede tener múltiples grupos.
-     *
-     * @return HasMany
      */
     public function grupos(): HasMany
     {
@@ -123,8 +113,6 @@ class Sede extends Model
     /**
      * Relación con Ciclo (uno a muchos).
      * Una sede puede tener múltiples ciclos.
-     *
-     * @return HasMany
      */
     public function ciclos(): HasMany
     {
@@ -134,8 +122,6 @@ class Sede extends Model
     /**
      * Relación con Programacion (uno a muchos).
      * Una sede puede tener múltiples programaciones.
-     *
-     * @return HasMany
      */
     public function programaciones(): HasMany
     {
@@ -145,8 +131,6 @@ class Sede extends Model
     /**
      * Relación con RecibosPago (uno a muchos).
      * Una sede puede tener múltiples recibos de pago.
-     *
-     * @return HasMany
      */
     public function recibosPago(): HasMany
     {
@@ -156,8 +140,6 @@ class Sede extends Model
     /**
      * Cuentas bancarias del instituto asociadas explícitamente a la sede (sin contar las
      * que aplican por su ciudad; para eso ver CuentaBancaria::scopeAplicaASede).
-     *
-     * @return BelongsToMany
      */
     public function cuentasBancarias(): BelongsToMany
     {
@@ -167,8 +149,6 @@ class Sede extends Model
     /**
      * Obtiene las relaciones permitidas para este modelo.
      * Sobrescribe el método del trait HasRelationScopes.
-     *
-     * @return array
      */
     protected function getAllowedRelations(): array
     {
@@ -180,28 +160,24 @@ class Sede extends Model
             'ciclos',
             'programaciones',
             'descuentos',
-            'recibosPago'
+            'recibosPago',
         ];
     }
 
     /**
      * Obtiene las relaciones por defecto a cargar.
      * Sobrescribe el método del trait HasRelationScopes.
-     *
-     * @return array
      */
     protected function getDefaultRelations(): array
     {
         return [
-            'poblacion'
+            'poblacion',
         ];
     }
 
     /**
      * Obtiene las relaciones que pueden ser contadas.
      * Sobrescribe el método del trait HasRelationScopes.
-     *
-     * @return array
      */
     protected function getCountableRelations(): array
     {
@@ -211,15 +187,13 @@ class Sede extends Model
             'grupos',
             'ciclos',
             'programaciones',
-            'descuentos'
+            'descuentos',
         ];
     }
 
     /**
      * Obtiene los campos permitidos para ordenamiento.
      * Sobrescribe el método del trait HasSortingScopes.
-     *
-     * @return array
      */
     protected function getAllowedSortFields(): array
     {
@@ -232,7 +206,7 @@ class Sede extends Model
             'hora_fin',
             'poblacion_id',
             'created_at',
-            'updated_at'
+            'updated_at',
         ];
     }
 
@@ -243,7 +217,7 @@ class Sede extends Model
      */
     public function getDuracionAttribute()
     {
-        if (!$this->hora_inicio || !$this->hora_fin) {
+        if (! $this->hora_inicio || ! $this->hora_fin) {
             return null;
         }
 
@@ -258,6 +232,7 @@ class Sede extends Model
     public function getDuracionEnHorasAttribute()
     {
         $duracion = $this->getDuracionAttribute();
+
         return $duracion ? $duracion->totalHours : null;
     }
 
@@ -269,6 +244,7 @@ class Sede extends Model
     public function getDuracionEnMinutosAttribute()
     {
         $duracion = $this->getDuracionAttribute();
+
         return $duracion ? $duracion->totalMinutes : null;
     }
 }

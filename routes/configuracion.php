@@ -5,8 +5,9 @@ use App\Http\Controllers\Api\Configuracion\BancoController;
 use App\Http\Controllers\Api\Configuracion\CuentaBancariaController;
 use App\Http\Controllers\Api\Configuracion\DiaNoLaborableController;
 use App\Http\Controllers\Api\Configuracion\EpsController;
-use App\Http\Controllers\Api\Configuracion\PerfilController;
 use App\Http\Controllers\Api\Configuracion\HorarioController;
+use App\Http\Controllers\Api\Configuracion\InstitutoController;
+use App\Http\Controllers\Api\Configuracion\PerfilController;
 use App\Http\Controllers\Api\Configuracion\PermissionController;
 use App\Http\Controllers\Api\Configuracion\PoblacionController;
 use App\Http\Controllers\Api\Configuracion\RolController;
@@ -193,6 +194,21 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::delete('bancos/force/{banco}', [BancoController::class, 'forceDelete'])
         ->name('bancos.force-delete');
     Route::apiResource('bancos', BancoController::class);
+
+    // ──────────────────────────────────────────────────────────────────────────
+    // Rutas del instituto (datos institucionales de los documentos legales)
+    // ──────────────────────────────────────────────────────────────────────────
+    Route::prefix('institutos')->group(function () {
+        Route::get('vigente', [InstitutoController::class, 'vigente'])
+            ->name('institutos.vigente');
+        Route::get('trashed', [InstitutoController::class, 'trashed'])
+            ->name('institutos.trashed');
+        Route::get('filters/options', [InstitutoController::class, 'filters'])
+            ->name('institutos.filters');
+    });
+    Route::post('institutos/restore/{instituto}', [InstitutoController::class, 'restore'])
+        ->name('institutos.restore');
+    Route::apiResource('institutos', InstitutoController::class);
 
     // ──────────────────────────────────────────────────────────────────────────
     // Rutas de cuentas bancarias del instituto (destino de las transferencias)

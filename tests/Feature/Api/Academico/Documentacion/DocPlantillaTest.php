@@ -27,12 +27,12 @@ class DocPlantillaTest extends TestCase
         app()[\Spatie\Permission\PermissionRegistrar::class]->forgetCachedPermissions();
 
         $permisos = [
-            'aca_docPlantillas'          => 'ver plantillas',
-            'aca_docPlantillaCrear'      => 'crear plantillas',
-            'aca_docPlantillaEditar'     => 'editar plantillas',
-            'aca_docPlantillaAprobar'    => 'aprobar y activar plantillas',
-            'aca_docPlantillaClonar'     => 'clonar plantillas',
-            'aca_docPlantillaInactivar'  => 'inactivar plantillas',
+            'aca_docPlantillas' => 'ver plantillas',
+            'aca_docPlantillaCrear' => 'crear plantillas',
+            'aca_docPlantillaEditar' => 'editar plantillas',
+            'aca_docPlantillaAprobar' => 'aprobar y activar plantillas',
+            'aca_docPlantillaClonar' => 'clonar plantillas',
+            'aca_docPlantillaInactivar' => 'inactivar plantillas',
         ];
 
         foreach ($permisos as $nombre => $descripcion) {
@@ -55,8 +55,8 @@ class DocPlantillaTest extends TestCase
         $response = $this->actingAs($this->usuario)
             ->postJson(route('documentacion.plantillas.store'), [
                 'tipo_documento_id' => $this->tipo->id,
-                'nombre'            => 'Contrato 2026',
-                'contenido_html'    => '<p>Yo, {{ estudiante.name }}, me obligo a pagar {{ monto_letras }}.</p>',
+                'nombre' => 'Contrato 2026',
+                'contenido_html' => '<p>Yo, {{ estudiante.name }}, me obligo a pagar {{ monto_letras }}.</p>',
             ]);
 
         $response->assertCreated()
@@ -66,8 +66,8 @@ class DocPlantillaTest extends TestCase
 
         $this->assertDatabaseHas('doc_plantillas', [
             'tipo_documento_id' => $this->tipo->id,
-            'version'           => 5,
-            'creado_por'        => $this->usuario->id,
+            'version' => 5,
+            'creado_por' => $this->usuario->id,
         ]);
     }
 
@@ -77,8 +77,8 @@ class DocPlantillaTest extends TestCase
         $response = $this->actingAs($this->usuario)
             ->postJson(route('documentacion.plantillas.store'), [
                 'tipo_documento_id' => $this->tipo->id,
-                'nombre'            => 'Contrato inválido',
-                'contenido_html'    => '<p>{{ estudiante.name }} — {{ curso.nombre }}</p>',
+                'nombre' => 'Contrato inválido',
+                'contenido_html' => '<p>{{ estudiante.name }} — {{ curso.nombre }}</p>',
             ]);
 
         $response->assertJsonValidationErrors(['contenido_html']);
@@ -102,7 +102,7 @@ class DocPlantillaTest extends TestCase
     {
         $plantilla = DocPlantilla::factory()->create([
             'tipo_documento_id' => $this->tipo->id,
-            'contenido_html'    => '<p>{{ estudiante.name }}</p>',
+            'contenido_html' => '<p>{{ estudiante.name }}</p>',
         ]);
 
         $response = $this->actingAs($this->usuario)
@@ -117,7 +117,7 @@ class DocPlantillaTest extends TestCase
     {
         $plantilla = DocPlantilla::factory()->create([
             'tipo_documento_id' => $this->tipo->id,
-            'contenido_html'    => '<p>{{ estudiante.name }} {{ monto_letras }}</p>',
+            'contenido_html' => '<p>{{ estudiante.name }} {{ monto_letras }}</p>',
         ]);
 
         $this->tipo->variables()->where('variable_key', 'monto_letras')->delete();
@@ -127,6 +127,77 @@ class DocPlantillaTest extends TestCase
 
         $response->assertStatus(422)
             ->assertJsonPath('variables.0', 'monto_letras');
+    }
+
+    /** @test */
+    public function acepta_condicionales_con_variables_habilitadas(): void
+    {
+        $this->tipo->variables()->create(['variable_key' => 'es_menor']);
+
+        $this->actingAs($this->usuario)
+            ->postJson(route('documentacion.plantillas.store'), [
+                'tipo_documento_id' => $this->tipo->id,
+                'nombre' => 'Contrato con condicional',
+                'contenido_html' => '<p>{{ si es_menor }}Firma el acudiente.{{ /si }}{{ si no es_menor }}Firma {{ estudiante.name }}.{{ /si }}</p>',
+            ])
+            ->assertCreated();
+    }
+
+    /** @test */
+    public function rechaza_condicionales_con_variables_no_habilitadas(): void
+    {
+        $this->actingAs($this->usuario)
+            ->postJson(route('documentacion.plantillas.store'), [
+                'tipo_documento_id' => $this->tipo->id,
+                'nombre' => 'Contrato con condicional',
+                'contenido_html' => '<p>{{ si es_menor }}Firma el acudiente.{{ /si }}</p>',
+            ])
+            ->assertUnprocessable()
+            ->assertJsonValidationErrors(['contenido_html']);
+    }
+
+    /** @test */
+    public function rechaza_condicionales_sin_cerrar_al_crear_y_al_editar(): void
+    {
+        $this->tipo->variables()->create(['variable_key' => 'es_menor']);
+
+        $this->actingAs($this->usuario)
+            ->postJson(route('documentacion.plantillas.store'), [
+                'tipo_documento_id' => $this->tipo->id,
+                'nombre' => 'Sin cerrar',
+                'contenido_html' => '<p>{{ si es_menor }}Firma el acudiente.</p>',
+            ])
+            ->assertUnprocessable()
+            ->assertJsonValidationErrors(['contenido_html']);
+
+        $plantilla = DocPlantilla::factory()->create(['tipo_documento_id' => $this->tipo->id, 'contenido_html' => '<p>ok</p>']);
+
+        $this->actingAs($this->usuario)
+            ->putJson(route('documentacion.plantillas.update', $plantilla), ['contenido_html' => '<p>{{ /si }}</p>'])
+            ->assertUnprocessable()
+            ->assertJsonValidationErrors(['contenido_html']);
+
+        $this->actingAs($this->usuario)
+            ->postJson(route('documentacion.plantillas.clonar', $plantilla), ['contenido_html' => '<p>{{ si es_menor }}x</p>'])
+            ->assertUnprocessable()
+            ->assertJsonValidationErrors(['contenido_html']);
+    }
+
+    /** @test */
+    public function rechaza_aprobar_con_condicionales_mal_escritos(): void
+    {
+        $this->tipo->variables()->create(['variable_key' => 'es_menor']);
+        $plantilla = DocPlantilla::factory()->create([
+            'tipo_documento_id' => $this->tipo->id,
+            'contenido_html' => '<p>{{ si es_menor }}sin cierre</p>',
+        ]);
+
+        $this->actingAs($this->usuario)
+            ->postJson(route('documentacion.plantillas.aprobar', $plantilla))
+            ->assertStatus(422)
+            ->assertJsonStructure(['message', 'errores']);
+
+        $this->assertSame(DocPlantilla::STATUS_EN_PROCESO, $plantilla->fresh()->status);
     }
 
     /** @test */
@@ -148,8 +219,8 @@ class DocPlantillaTest extends TestCase
             ->assertJsonPath('data.fecha_fin', null);
 
         $this->assertDatabaseHas('doc_plantillas', [
-            'id'        => $anterior->id,
-            'status'    => DocPlantilla::STATUS_INACTIVA,
+            'id' => $anterior->id,
+            'status' => DocPlantilla::STATUS_INACTIVA,
             'fecha_fin' => '2025-12-31',
         ]);
     }
@@ -199,8 +270,8 @@ class DocPlantillaTest extends TestCase
     {
         $plantilla = DocPlantilla::factory()->activa('2024-01-01')->create([
             'tipo_documento_id' => $this->tipo->id,
-            'contenido_html'    => '<p>{{ estudiante.name }}</p>',
-            'version'           => 1,
+            'contenido_html' => '<p>{{ estudiante.name }}</p>',
+            'version' => 1,
         ]);
 
         $response = $this->actingAs($this->usuario)
@@ -215,9 +286,103 @@ class DocPlantillaTest extends TestCase
             ->assertJsonPath('data.contenido_html', '<p>{{ estudiante.name }}</p>');
 
         $this->assertDatabaseHas('doc_plantillas', [
-            'id'     => $plantilla->id,
+            'id' => $plantilla->id,
             'status' => DocPlantilla::STATUS_ACTIVA,
         ]);
+    }
+
+    /** @test */
+    public function crea_y_actualiza_el_titulo_de_la_plantilla(): void
+    {
+        $response = $this->actingAs($this->usuario)
+            ->postJson(route('documentacion.plantillas.store'), [
+                'tipo_documento_id' => $this->tipo->id,
+                'nombre' => 'Hoja versión 3',
+                'titulo' => 'Hoja de matrícula',
+                'contenido_html' => '<p>{{ estudiante.name }}</p>',
+            ]);
+
+        $response->assertCreated()
+            ->assertJsonPath('data.titulo', 'Hoja de matrícula')
+            ->assertJsonPath('data.titulo_impreso', 'Hoja de matrícula');
+
+        $id = $response->json('data.id');
+
+        $this->actingAs($this->usuario)
+            ->putJson(route('documentacion.plantillas.update', $id), ['titulo' => 'Hoja de matrícula del estudiante'])
+            ->assertOk()
+            ->assertJsonPath('data.titulo', 'Hoja de matrícula del estudiante')
+            ->assertJsonPath('data.nombre', 'Hoja versión 3');
+    }
+
+    /** @test */
+    public function sin_titulo_el_titulo_impreso_es_el_nombre_del_tipo(): void
+    {
+        $plantilla = DocPlantilla::factory()->create(['tipo_documento_id' => $this->tipo->id]);
+
+        $this->actingAs($this->usuario)
+            ->getJson(route('documentacion.plantillas.show', $plantilla))
+            ->assertOk()
+            ->assertJsonPath('data.titulo', null)
+            ->assertJsonPath('data.titulo_impreso', $this->tipo->nombre);
+    }
+
+    /** @test */
+    public function rechaza_un_titulo_demasiado_largo(): void
+    {
+        $this->actingAs($this->usuario)
+            ->postJson(route('documentacion.plantillas.store'), [
+                'tipo_documento_id' => $this->tipo->id,
+                'nombre' => 'Contrato',
+                'titulo' => str_repeat('a', 256),
+                'contenido_html' => '<p>x</p>',
+            ])
+            ->assertStatus(422)
+            ->assertJsonValidationErrors('titulo');
+    }
+
+    /** @test */
+    public function al_clonar_hereda_el_titulo_salvo_que_se_indique_otro(): void
+    {
+        $plantilla = DocPlantilla::factory()->activa('2024-01-01')->create([
+            'tipo_documento_id' => $this->tipo->id,
+            'titulo' => 'Contrato de matrícula',
+            'version' => 1,
+        ]);
+
+        $this->actingAs($this->usuario)
+            ->postJson(route('documentacion.plantillas.clonar', $plantilla), ['nombre' => 'Contrato 2027'])
+            ->assertCreated()
+            ->assertJsonPath('data.titulo', 'Contrato de matrícula');
+
+        $this->actingAs($this->usuario)
+            ->postJson(route('documentacion.plantillas.clonar', $plantilla), [
+                'nombre' => 'Contrato 2028',
+                'titulo' => 'Contrato de estudios',
+            ])
+            ->assertCreated()
+            ->assertJsonPath('data.titulo', 'Contrato de estudios');
+    }
+
+    /** @test */
+    public function el_listado_incluye_el_titulo(): void
+    {
+        DocPlantilla::factory()->create(['tipo_documento_id' => $this->tipo->id, 'titulo' => 'Pagaré']);
+
+        $this->actingAs($this->usuario)
+            ->getJson(route('documentacion.plantillas.index'))
+            ->assertOk()
+            ->assertJsonPath('data.0.titulo', 'Pagaré');
+    }
+
+    /** @test */
+    public function rechaza_crear_el_titulo_sin_permiso(): void
+    {
+        $sinPermiso = User::factory()->create();
+
+        $this->actingAs($sinPermiso)
+            ->putJson(route('documentacion.plantillas.update', DocPlantilla::factory()->create(['tipo_documento_id' => $this->tipo->id])), ['titulo' => 'X'])
+            ->assertForbidden();
     }
 
     /** @test */
@@ -239,7 +404,7 @@ class DocPlantillaTest extends TestCase
     {
         $plantilla = DocPlantilla::factory()->create([
             'tipo_documento_id' => $this->tipo->id,
-            'contenido_html'    => '<p>Contenido largo</p>',
+            'contenido_html' => '<p>Contenido largo</p>',
         ]);
 
         $this->actingAs($this->usuario)

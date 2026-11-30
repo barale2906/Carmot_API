@@ -6,6 +6,7 @@ use App\Traits\HasFilterScopes;
 use App\Traits\HasGenericScopes;
 use App\Traits\HasRelationScopes;
 use App\Traits\HasSortingScopes;
+use App\Traits\RegistraCambios;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -38,7 +39,7 @@ use Illuminate\Database\Eloquent\SoftDeletes;
  */
 class LpPrecioProducto extends Model
 {
-    use HasFactory, HasFilterScopes, HasGenericScopes, HasRelationScopes, HasSortingScopes, SoftDeletes;
+    use HasFactory, HasFilterScopes, HasGenericScopes, HasRelationScopes, HasSortingScopes, RegistraCambios, SoftDeletes;
 
     /**
      * Nombre de la tabla asociada al modelo.

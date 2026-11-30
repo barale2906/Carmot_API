@@ -1,7 +1,6 @@
 <?php
 
 use App\Http\Controllers\Api\Academico\AplazamientoController;
-use App\Http\Controllers\Api\Academico\EstudianteController;
 use App\Http\Controllers\Api\Academico\AsistenciaClaseProgramadaController;
 use App\Http\Controllers\Api\Academico\AsistenciaConfiguracionController;
 use App\Http\Controllers\Api\Academico\AsistenciaController;
@@ -11,9 +10,12 @@ use App\Http\Controllers\Api\Academico\CicloController;
 use App\Http\Controllers\Api\Academico\CierreNotasCicloController;
 use App\Http\Controllers\Api\Academico\CursoController;
 use App\Http\Controllers\Api\Academico\Documentacion\DocDocumentoController;
+use App\Http\Controllers\Api\Academico\Documentacion\DocFirmaController;
+use App\Http\Controllers\Api\Academico\Documentacion\DocFirmanteController;
 use App\Http\Controllers\Api\Academico\Documentacion\DocPlantillaController;
 use App\Http\Controllers\Api\Academico\Documentacion\DocTipoDocumentoController;
 use App\Http\Controllers\Api\Academico\EsquemaCalificacionController;
+use App\Http\Controllers\Api\Academico\EstudianteController;
 use App\Http\Controllers\Api\Academico\GrupoController;
 use App\Http\Controllers\Api\Academico\MatriculaController;
 use App\Http\Controllers\Api\Academico\ModuloController;
@@ -193,6 +195,7 @@ Route::middleware('auth:sanctum')->group(function () {
         Route::get('precarga-estudiante/{estudianteId}', [MatriculaController::class, 'precargaEstudiante'])->name('matriculas.precarga-estudiante');
         Route::post('{matricula}/estado-academico', [MatriculaController::class, 'cambiarEstadoAcademico'])->name('matriculas.estado-academico');
         Route::get('{matricula}/historial-estados', [MatriculaController::class, 'historialEstados'])->name('matriculas.historial-estados');
+        Route::get('{matricula}/historial-cambios', [MatriculaController::class, 'historialCambios'])->name('matriculas.historial-cambios');
         Route::get('{matricula}/evaluacion-cierre', [MatriculaController::class, 'evaluacionCierre'])->name('matriculas.evaluacion-cierre');
         Route::post('{id}/restore', [MatriculaController::class, 'restore'])->name('matriculas.restore');
         Route::delete('{id}/force-delete', [MatriculaController::class, 'forceDelete'])->name('matriculas.force-delete');
@@ -316,11 +319,31 @@ Route::middleware('auth:sanctum')->group(function () {
             Route::post('{plantilla}/clonar', [DocPlantillaController::class, 'clonar'])->name('plantillas.clonar');
             Route::get('{plantilla}/bloques', [DocPlantillaController::class, 'bloquesDisponibles'])->name('plantillas.bloques');
             Route::put('{plantilla}/bloques', [DocPlantillaController::class, 'sincronizarBloques'])->name('plantillas.bloques.sync');
+            Route::get('{plantilla}/firmas', [DocPlantillaController::class, 'firmas'])->name('plantillas.firmas');
+            Route::put('{plantilla}/firmas', [DocPlantillaController::class, 'sincronizarFirmas'])->name('plantillas.firmas.sync');
             Route::post('{plantilla}/previsualizar', [DocPlantillaController::class, 'previsualizar'])->name('plantillas.previsualizar');
             Route::post('{id}/restore', [DocPlantillaController::class, 'restore'])->name('plantillas.restore');
             Route::delete('{id}/force-delete', [DocPlantillaController::class, 'forceDelete'])->name('plantillas.force-delete');
         });
         Route::apiResource('plantillas', DocPlantillaController::class);
+
+        // Firmantes aprobados del instituto (representante legal, profesores…)
+        Route::prefix('firmantes')->group(function () {
+            Route::get('trashed', [DocFirmanteController::class, 'trashed'])->name('firmantes.trashed');
+            Route::get('filters', [DocFirmanteController::class, 'filters'])->name('firmantes.filters');
+            Route::post('{firmante}/aprobar', [DocFirmanteController::class, 'aprobar'])->name('firmantes.aprobar');
+            Route::post('{firmante}/inactivar', [DocFirmanteController::class, 'inactivar'])->name('firmantes.inactivar');
+            Route::post('{firmante}/reemplazar', [DocFirmanteController::class, 'reemplazar'])->name('firmantes.reemplazar');
+            Route::post('{id}/restore', [DocFirmanteController::class, 'restore'])->name('firmantes.restore');
+        });
+        Route::apiResource('firmantes', DocFirmanteController::class);
+
+        // Firmas y huellas capturadas al matricular (tableta y lector de huellas)
+        Route::prefix('firmas')->group(function () {
+            Route::get('estado', [DocFirmaController::class, 'estado'])->name('firmas.estado');
+            Route::post('/', [DocFirmaController::class, 'store'])->name('firmas.store');
+            Route::delete('{firma}', [DocFirmaController::class, 'destroy'])->name('firmas.destroy');
+        });
 
         // Documentos generados
         Route::prefix('documentos')->group(function () {

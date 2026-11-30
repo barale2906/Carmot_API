@@ -12,6 +12,7 @@ use App\Http\Resources\Api\Academico\EvaluacionCierreResource;
 use App\Http\Resources\Api\Academico\MatriculaEstadoResource;
 use App\Http\Resources\Api\Academico\MatriculaPrecargaResource;
 use App\Http\Resources\Api\Academico\MatriculaResource;
+use App\Http\Resources\Api\Academico\RegistroCambioResource;
 use App\Models\Academico\Ciclo;
 use App\Models\Academico\Curso;
 use App\Models\Academico\Matricula;
@@ -44,13 +45,15 @@ class MatriculaController extends Controller
         'conocimiento_curso', 'como_entero_curso',
         'talla_overol', 'talla_botas',
         'nombre_contacto', 'telefono_contacto', 'correo_contacto',
+        'acudiente_tipo_identificacion', 'acudiente_documento', 'acudiente_departamento_expedicion',
+        'acudiente_ciudad_expedicion', 'acudiente_parentesco', 'acudiente_direccion',
         'aprueba_uso_imagen', 'multiculturalidad', 'foto',
         'status',
     ];
 
     public function __construct()
     {
-        $this->middleware('permission:aca_matriculas')->only(['index', 'show', 'filters', 'statistics', 'precargaEstudiante', 'historialEstados', 'evaluacionCierre']);
+        $this->middleware('permission:aca_matriculas')->only(['index', 'show', 'filters', 'statistics', 'precargaEstudiante', 'historialEstados', 'historialCambios', 'evaluacionCierre']);
         $this->middleware('permission:aca_matriculaEstado')->only(['cambiarEstadoAcademico']);
         $this->middleware('permission:aca_matriculaCrear|aca_matriculaEditar')->only(['precalcularDescuentos', 'validar']);
         $this->middleware('permission:aca_matriculaCrear')->only(['store']);
@@ -151,6 +154,8 @@ class MatriculaController extends Controller
             unset($data['foto']);
         }
 
+        // El motivo (p. ej. «corrección de digitación») queda en el historial junto a lo que cambió.
+        $matricula->motivoCambio = $request->input('motivo_cambio');
         $matricula->update($data);
 
         $matricula->load(['curso', 'ciclo', 'estudiante', 'matriculadoPor', 'comercial', 'lugarOrigen', 'descuentosCongelados']);
@@ -443,6 +448,31 @@ class MatriculaController extends Controller
     {
         return response()->json([
             'data' => MatriculaEstadoResource::collection($matricula->historialEstados()->with('usuario')->get()),
+        ]);
+    }
+
+    /**
+     * Historial de cambios por campo de la matrícula: qué dato cambió, de qué valor a cuál,
+     * quién lo hizo, cuándo y por qué. Los documentos de matrícula no muestran estos
+     * cambios: muestran lo registrado el día de la matrícula. Acepta `campo` para filtrar.
+     */
+    public function historialCambios(Request $request, Matricula $matricula): JsonResponse
+    {
+        $cambios = $matricula->historialCambios()
+            ->when($request->filled('campo'), fn ($q) => $q->where('campo', $request->input('campo')))
+            ->with('usuario')
+            ->paginate($request->get('per_page', 30));
+
+        return response()->json([
+            'data' => RegistroCambioResource::collection($cambios),
+            'meta' => [
+                'current_page' => $cambios->currentPage(),
+                'last_page' => $cambios->lastPage(),
+                'per_page' => $cambios->perPage(),
+                'total' => $cambios->total(),
+                'from' => $cambios->firstItem(),
+                'to' => $cambios->lastItem(),
+            ],
         ]);
     }
 }

@@ -81,6 +81,7 @@ class DocDocumentoController extends Controller
             'data' => [
                 'emision_id' => $emision->id,
                 'tipo_documento' => $tipoDocumento->nombre,
+                'titulo' => $vigencia['plantilla']->tituloImpreso(),
                 'plantilla_id' => $vigencia['plantilla']->id,
                 'version' => $vigencia['plantilla']->version,
                 'fecha_referencia' => $vigencia['fecha_referencia']?->toDateString(),
@@ -117,7 +118,7 @@ class DocDocumentoController extends Controller
             $request->user()
         );
 
-        return $this->pdf->generarPDF($tipoDocumento, $contenido, $entidad)
+        return $this->pdf->generarPDF($tipoDocumento, $vigencia['plantilla']->tituloImpreso(), $contenido, $entidad)
             ->download($this->pdf->nombreArchivo($tipoDocumento, $entidad?->getKey()));
     }
 

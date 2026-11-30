@@ -10,9 +10,10 @@ use App\Traits\HasActiveStatus;
 use App\Traits\HasFilterScopes;
 use App\Traits\HasRelationScopes;
 use App\Traits\HasSortingScopes;
+use App\Traits\HasTipo;
+use App\Traits\RegistraCambios;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
-use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\SoftDeletes;
@@ -26,15 +27,14 @@ use Spatie\Translatable\HasTranslations;
  * La duración del curso se calcula automáticamente como la suma de las
  * duraciones de sus módulos cuando se asocian mediante `modulo_ids`.
  *
- * @property int         $id
- * @property string      $nombre    Nombre del curso (único, multiidioma).
- * @property float       $duracion  Duración total en horas.
- * @property int         $tipo      Tipo de curso (ver trait HasTipo).
- * @property int         $status    Estado del curso (1=activo, 0=inactivo).
+ * @property int $id
+ * @property string $nombre Nombre del curso (único, multiidioma).
+ * @property float $duracion Duración total en horas.
+ * @property int $tipo Tipo de curso (ver trait HasTipo).
+ * @property int $status Estado del curso (1=activo, 0=inactivo).
  * @property \Carbon\Carbon|null $created_at
  * @property \Carbon\Carbon|null $updated_at
  * @property \Carbon\Carbon|null $deleted_at
- *
  * @property-read \Illuminate\Database\Eloquent\Collection<int, \App\Models\Crm\Referido>           $referidos
  * @property-read \Illuminate\Database\Eloquent\Collection<int, \App\Models\User>                   $estudiantes
  * @property-read \Illuminate\Database\Eloquent\Collection<int, \App\Models\Academico\Modulo>       $modulos
@@ -44,12 +44,10 @@ use Spatie\Translatable\HasTranslations;
  * @property-read int|null $referidos_count
  * @property-read int|null $estudiantes_count
  * @property-read int|null $modulos_count
- *
- * @package App\Models\Academico
  */
 class Curso extends Model
 {
-    use HasFactory, HasTranslations, SoftDeletes, HasFilterScopes, HasSortingScopes, HasRelationScopes, HasActiveStatus;
+    use HasActiveStatus, HasFactory, HasFilterScopes, HasRelationScopes, HasSortingScopes, HasTipo, HasTranslations, RegistraCambios, SoftDeletes;
 
     protected $guarded = ['id', 'created_at', 'updated_at'];
 
@@ -69,7 +67,7 @@ class Curso extends Model
     public function estudiantes(): BelongsToMany
     {
         return $this->belongsToMany(User::class, 'curso_user')
-                    ->withTimestamps();
+            ->withTimestamps();
     }
 
     /**
@@ -78,8 +76,8 @@ class Curso extends Model
     public function modulos(): BelongsToMany
     {
         return $this->belongsToMany(Modulo::class, 'modulo_curso')
-                    ->withPivot(['orden'])
-                    ->withTimestamps();
+            ->withPivot(['orden'])
+            ->withTimestamps();
     }
 
     /**
@@ -89,9 +87,9 @@ class Curso extends Model
     public function modulosOrdenados(): BelongsToMany
     {
         return $this->belongsToMany(Modulo::class, 'modulo_curso')
-                    ->withPivot(['orden'])
-                    ->withTimestamps()
-                    ->orderBy('modulo_curso.orden');
+            ->withPivot(['orden'])
+            ->withTimestamps()
+            ->orderBy('modulo_curso.orden');
     }
 
     /**
@@ -132,15 +130,13 @@ class Curso extends Model
     public function biblioteca(): BelongsToMany
     {
         return $this->belongsToMany(Biblioteca::class, 'biblioteca_curso')
-                    ->withTimestamps();
+            ->withTimestamps();
     }
 
     /**
      * Productos LP vinculados a este curso (muchos a muchos).
      * Un curso puede aparecer en uno o más productos del catálogo LP.
      * La relación se establece a través de lp_producto_referencias.
-     *
-     * @return BelongsToMany
      */
     public function productosLp(): BelongsToMany
     {
@@ -150,7 +146,7 @@ class Curso extends Model
             'referencia_id',
             'lp_producto_id'
         )->wherePivot('referencia_tipo', LpProductoReferencia::TIPO_CURSO)
-         ->withTimestamps();
+            ->withTimestamps();
     }
 
     /**
@@ -158,7 +154,7 @@ class Curso extends Model
      */
     public function scopeSearch($query, $search)
     {
-        return $query->where('nombre', 'like', '%' . $search . '%');
+        return $query->where('nombre', 'like', '%'.$search.'%');
     }
 
     /**
@@ -221,7 +217,7 @@ class Curso extends Model
             'duracion',
             'status',
             'created_at',
-            'updated_at'
+            'updated_at',
         ];
     }
 

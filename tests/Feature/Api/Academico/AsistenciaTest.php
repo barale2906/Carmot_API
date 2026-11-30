@@ -26,10 +26,15 @@ class AsistenciaTest extends TestCase
     use RefreshDatabase;
 
     private User $profesor;
+
     private Grupo $grupo;
+
     private Ciclo $ciclo;
+
     private AsistenciaClaseProgramada $clase;
+
     private User $estudianteA;
+
     private User $estudianteB;
 
     protected function setUp(): void
@@ -45,9 +50,9 @@ class AsistenciaTest extends TestCase
         $this->profesor->givePermissionTo(['aca_asistencias', 'aca_asistenciaCrear']);
 
         $this->ciclo = Ciclo::factory()->create([
-            'status'       => 1,
+            'status' => 1,
             'fecha_inicio' => now()->subWeek()->toDateString(),
-            'fecha_fin'    => now()->addMonth()->toDateString(),
+            'fecha_fin' => now()->addMonth()->toDateString(),
         ]);
         $this->grupo = Grupo::factory()->create(['profesor_id' => $this->profesor->id, 'status' => 1]);
         $this->ciclo->grupos()->attach($this->grupo->id, ['orden' => 1]);
@@ -56,18 +61,18 @@ class AsistenciaTest extends TestCase
         $this->estudianteB = User::factory()->create();
         foreach ([$this->estudianteA, $this->estudianteB] as $estudiante) {
             Matricula::factory()->create([
-                'ciclo_id'      => $this->ciclo->id,
-                'curso_id'      => $this->ciclo->curso_id,
+                'ciclo_id' => $this->ciclo->id,
+                'curso_id' => $this->ciclo->curso_id,
                 'estudiante_id' => $estudiante->id,
-                'status'        => 1,
+                'status' => 1,
             ]);
         }
 
         $this->clase = AsistenciaClaseProgramada::factory()->create([
-            'grupo_id'    => $this->grupo->id,
-            'ciclo_id'    => $this->ciclo->id,
+            'grupo_id' => $this->grupo->id,
+            'ciclo_id' => $this->ciclo->id,
             'fecha_clase' => now()->toDateString(),
-            'estado'      => 'programada',
+            'estado' => 'programada',
         ]);
     }
 
@@ -75,7 +80,7 @@ class AsistenciaTest extends TestCase
     {
         return $this->actingAs($this->profesor)->postJson(route('asistencias.masivo'), [
             'clase_programada_id' => $this->clase->id,
-            'asistencias'         => collect($estados)
+            'asistencias' => collect($estados)
                 ->map(fn ($estado, $id) => ['estudiante_id' => $id, 'estado' => $estado])
                 ->values()
                 ->all(),
@@ -130,7 +135,7 @@ class AsistenciaTest extends TestCase
             'grupo_id' => $this->grupo->id, 'ciclo_id' => $this->ciclo->id,
             'fecha_clase' => now()->addDay()->toDateString(), 'estado' => 'programada',
         ]);
-        $ajeno = Grupo::factory()->create(['status' => 1]);
+        $ajeno = Grupo::factory()->create(['status' => 1, 'profesor_id' => User::factory()->create()->id]);
         $this->ciclo->grupos()->attach($ajeno->id, ['orden' => 2]);
         AsistenciaClaseProgramada::factory()->create([
             'grupo_id' => $ajeno->id, 'ciclo_id' => $this->ciclo->id,
@@ -277,12 +282,13 @@ class AsistenciaTest extends TestCase
         $this->actingAs($soloLectura)->postJson(route('asistencias.masivo'), [])->assertForbidden();
         $this->actingAs(User::factory()->create())->getJson(route('asistencias.lista-asistencia', $this->grupo->id))->assertForbidden();
     }
+
     /** Registra la lista de la clase con registros completos (estado, justificación...). */
     private function registrarRegistros(array $registros)
     {
         return $this->actingAs($this->profesor)->postJson(route('asistencias.masivo'), [
             'clase_programada_id' => $this->clase->id,
-            'asistencias'         => $registros,
+            'asistencias' => $registros,
         ]);
     }
 
@@ -290,15 +296,15 @@ class AsistenciaTest extends TestCase
     private function ponerEnMora(User $estudiante, float $saldo = 150000, int $diasVencida = 5, int $numeroCuota = 1): Cartera
     {
         return Cartera::factory()->create([
-            'matricula_id'      => Matricula::where('estudiante_id', $estudiante->id)->value('id'),
-            'estudiante_id'     => $estudiante->id,
-            'sede_id'           => $this->grupo->sede_id,
-            'valor'             => $saldo,
-            'saldo'             => $saldo,
-            'numero_cuota'      => $numeroCuota,
-            'concepto'          => null,
+            'matricula_id' => Matricula::where('estudiante_id', $estudiante->id)->value('id'),
+            'estudiante_id' => $estudiante->id,
+            'sede_id' => $this->grupo->sede_id,
+            'valor' => $saldo,
+            'saldo' => $saldo,
+            'numero_cuota' => $numeroCuota,
+            'concepto' => null,
             'fecha_vencimiento' => now()->subDays($diasVencida)->toDateString(),
-            'status'            => Cartera::getStatusKey('Activa'),
+            'status' => Cartera::getStatusKey('Activa'),
         ]);
     }
 
@@ -307,22 +313,22 @@ class AsistenciaTest extends TestCase
     {
         $grupo ??= $this->grupo;
         $clase = AsistenciaClaseProgramada::factory()->create([
-            'grupo_id'    => $grupo->id,
-            'ciclo_id'    => $this->ciclo->id,
+            'grupo_id' => $grupo->id,
+            'ciclo_id' => $this->ciclo->id,
             'fecha_clase' => $fecha,
-            'estado'      => 'dictada',
+            'estado' => 'dictada',
         ]);
 
         return Asistencia::factory()->create([
-            'estudiante_id'       => $this->estudianteA->id,
+            'estudiante_id' => $this->estudianteA->id,
             'clase_programada_id' => $clase->id,
-            'grupo_id'            => $grupo->id,
-            'ciclo_id'            => $this->ciclo->id,
-            'modulo_id'           => $grupo->modulo_id,
-            'curso_id'            => $this->ciclo->curso_id,
-            'estado'              => $estado,
-            'justificada'         => false,
-            'registrado_por_id'   => $this->profesor->id,
+            'grupo_id' => $grupo->id,
+            'ciclo_id' => $this->ciclo->id,
+            'modulo_id' => $grupo->modulo_id,
+            'curso_id' => $this->ciclo->curso_id,
+            'estado' => $estado,
+            'justificada' => false,
+            'registrado_por_id' => $this->profesor->id,
         ]);
     }
 
@@ -336,8 +342,8 @@ class AsistenciaTest extends TestCase
 
         $this->assertDatabaseHas('asistencias', [
             'estudiante_id' => $this->estudianteB->id,
-            'estado'        => 'ausente',
-            'justificada'   => true,
+            'estado' => 'ausente',
+            'justificada' => true,
             'justificacion' => 'Cita médica',
         ]);
 
@@ -413,12 +419,12 @@ class AsistenciaTest extends TestCase
         $this->ponerEnMora($this->estudianteA, 150000);
         // Cuota por vencer: no es mora
         Cartera::factory()->create([
-            'matricula_id'      => Matricula::where('estudiante_id', $this->estudianteB->id)->value('id'),
-            'estudiante_id'     => $this->estudianteB->id,
-            'sede_id'           => $this->grupo->sede_id,
-            'saldo'             => 90000,
+            'matricula_id' => Matricula::where('estudiante_id', $this->estudianteB->id)->value('id'),
+            'estudiante_id' => $this->estudianteB->id,
+            'sede_id' => $this->grupo->sede_id,
+            'saldo' => 90000,
             'fecha_vencimiento' => now()->addDays(10)->toDateString(),
-            'status'            => Cartera::getStatusKey('Activa'),
+            'status' => Cartera::getStatusKey('Activa'),
         ]);
 
         $estudiantes = collect($this->actingAs($this->profesor)
@@ -435,7 +441,7 @@ class AsistenciaTest extends TestCase
     /** @test */
     public function la_lista_de_asistencia_detalla_las_cuotas_vencidas_del_estudiante(): void
     {
-        $antigua  = $this->ponerEnMora($this->estudianteA, 100000, 40, 1);
+        $antigua = $this->ponerEnMora($this->estudianteA, 100000, 40, 1);
         $reciente = $this->ponerEnMora($this->estudianteA, 50000, 10, 2);
         // Cuota vencida ya pagada: no hace parte de la mora
         $this->ponerEnMora($this->estudianteA, 0, 70, 3);
@@ -631,8 +637,8 @@ class AsistenciaTest extends TestCase
         $haceDiezDias = now()->subDays(10)->toDateString();
         $this->asistenciaEnOtraClase($haceDiezDias);
         $otroGrupo = Grupo::factory()->create([
-            'status'      => 1,
-            'sede_id'     => \App\Models\Configuracion\Sede::factory()->create()->id,
+            'status' => 1,
+            'sede_id' => \App\Models\Configuracion\Sede::factory()->create()->id,
             'profesor_id' => User::factory()->create()->id,
         ]);
         $this->asistenciaEnOtraClase(now()->subDays(3)->toDateString(), 'ausente', $otroGrupo);
@@ -675,8 +681,8 @@ class AsistenciaTest extends TestCase
     {
         $this->registrar([$this->estudianteA->id => 'presente']);
         $ajeno = Grupo::factory()->create([
-            'status'      => 1,
-            'sede_id'     => \App\Models\Configuracion\Sede::factory()->create()->id,
+            'status' => 1,
+            'sede_id' => \App\Models\Configuracion\Sede::factory()->create()->id,
             'profesor_id' => User::factory()->create()->id,
         ]);
         $this->asistenciaEnOtraClase(now()->subDay()->toDateString(), 'presente', $ajeno);
@@ -728,7 +734,7 @@ class AsistenciaTest extends TestCase
             ->assertOk()
             ->assertHeader('Content-Type', 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
 
-        $archivo = tempnam(sys_get_temp_dir(), 'asis') . '.xlsx';
+        $archivo = tempnam(sys_get_temp_dir(), 'asis').'.xlsx';
         file_put_contents($archivo, $respuesta->streamedContent());
         $filas = IOFactory::load($archivo)->getActiveSheet()->toArray();
         unlink($archivo);
@@ -752,7 +758,7 @@ class AsistenciaTest extends TestCase
         $this->estudianteA->givePermissionTo('aca_asistencias');
 
         $respuesta = $this->actingAs($this->estudianteA)->get(route('asistencias.excel'))->assertOk();
-        $archivo = tempnam(sys_get_temp_dir(), 'asis') . '.xlsx';
+        $archivo = tempnam(sys_get_temp_dir(), 'asis').'.xlsx';
         file_put_contents($archivo, $respuesta->streamedContent());
         $filas = IOFactory::load($archivo)->getActiveSheet()->toArray();
         unlink($archivo);

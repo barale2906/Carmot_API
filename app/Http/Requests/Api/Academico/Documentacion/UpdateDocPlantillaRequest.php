@@ -30,6 +30,7 @@ class UpdateDocPlantillaRequest extends FormRequest
     {
         return [
             'nombre' => 'sometimes|string|max:255',
+            'titulo' => 'sometimes|nullable|string|max:255',
             'contenido_html' => 'sometimes|string',
         ];
     }
@@ -55,6 +56,10 @@ class UpdateDocPlantillaRequest extends FormRequest
                     'contenido_html',
                     "La variable \"{$variable}\" no está habilitada para este tipo de documento."
                 );
+            }
+
+            foreach (app(DocVariableResolverService::class)->erroresDeCondicionales($this->input('contenido_html', '')) as $error) {
+                $validator->errors()->add('contenido_html', $error);
             }
 
             $bloques = app(DocBloqueRenderService::class);

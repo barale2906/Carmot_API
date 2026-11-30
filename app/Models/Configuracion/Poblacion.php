@@ -3,10 +3,10 @@
 namespace App\Models\Configuracion;
 
 use App\Models\Financiero\Descuento\Descuento;
-use App\Traits\HasFilterScopes;
 use App\Traits\HasPoblacionFilterScopes;
 use App\Traits\HasRelationScopes;
 use App\Traits\HasSortingScopes;
+use App\Traits\RegistraCambios;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
@@ -23,15 +23,13 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
  */
 class Poblacion extends Model
 {
-    use HasFactory, HasPoblacionFilterScopes, HasSortingScopes, HasRelationScopes;
+    use HasFactory, HasPoblacionFilterScopes, HasRelationScopes, HasSortingScopes, RegistraCambios;
 
     protected $guarded = ['id', 'created_at', 'updated_at'];
 
     /**
      * Relación con Sedes (uno a muchos).
      * Una población puede tener muchas sedes.
-     *
-     * @return HasMany
      */
     public function sedes(): HasMany
     {
@@ -42,8 +40,6 @@ class Poblacion extends Model
      * Relación con Descuentos (muchos a muchos).
      * Una población puede tener múltiples descuentos asociados.
      * La relación se establece a través de la tabla pivot descuento_poblacion.
-     *
-     * @return BelongsToMany
      */
     public function descuentos(): BelongsToMany
     {
@@ -58,49 +54,41 @@ class Poblacion extends Model
     /**
      * Obtiene las relaciones permitidas para este modelo.
      * Sobrescribe el método del trait HasRelationScopes.
-     *
-     * @return array
      */
     protected function getAllowedRelations(): array
     {
         return [
             'sedes',
-            'descuentos'
+            'descuentos',
         ];
     }
 
     /**
      * Obtiene las relaciones por defecto a cargar.
      * Sobrescribe el método del trait HasRelationScopes.
-     *
-     * @return array
      */
     protected function getDefaultRelations(): array
     {
         return [
-            'sedes'
+            'sedes',
         ];
     }
 
     /**
      * Obtiene las relaciones que pueden ser contadas.
      * Sobrescribe el método del trait HasRelationScopes.
-     *
-     * @return array
      */
     protected function getCountableRelations(): array
     {
         return [
             'sedes',
-            'descuentos'
+            'descuentos',
         ];
     }
 
     /**
      * Obtiene los campos permitidos para ordenamiento.
      * Sobrescribe el método del trait HasSortingScopes.
-     *
-     * @return array
      */
     protected function getAllowedSortFields(): array
     {
@@ -111,7 +99,7 @@ class Poblacion extends Model
             'latitud',
             'longitud',
             'created_at',
-            'updated_at'
+            'updated_at',
         ];
     }
 }

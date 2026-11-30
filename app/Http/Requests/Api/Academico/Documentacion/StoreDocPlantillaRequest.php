@@ -31,6 +31,7 @@ class StoreDocPlantillaRequest extends FormRequest
         return [
             'tipo_documento_id' => 'required|integer|exists:doc_tipos_documento,id',
             'nombre' => 'required|string|max:255',
+            'titulo' => 'nullable|string|max:255',
             'contenido_html' => 'required|string',
         ];
     }
@@ -59,6 +60,10 @@ class StoreDocPlantillaRequest extends FormRequest
                     'contenido_html',
                     "La variable \"{$variable}\" no está habilitada para este tipo de documento."
                 );
+            }
+
+            foreach (app(DocVariableResolverService::class)->erroresDeCondicionales($this->input('contenido_html', '')) as $error) {
+                $validator->errors()->add('contenido_html', $error);
             }
 
             $bloques = app(DocBloqueRenderService::class);
@@ -98,6 +103,7 @@ class StoreDocPlantillaRequest extends FormRequest
         return [
             'tipo_documento_id' => 'tipo de documento',
             'nombre' => 'nombre',
+            'titulo' => 'título',
             'contenido_html' => 'contenido',
         ];
     }

@@ -2,6 +2,7 @@
 
 namespace App\Http\Requests\Api\Academico;
 
+use App\Http\Requests\Api\Academico\Concerns\ValidaAcudienteDeMenor;
 use App\Http\Requests\Api\Academico\Concerns\ValidaCicloDeMatricula;
 use App\Http\Requests\Api\Academico\Concerns\ValidaProgramacionDeMatricula;
 use App\Models\Academico\Matricula;
@@ -13,7 +14,7 @@ use Illuminate\Validation\Rule;
 
 class StoreMatriculaRequest extends FormRequest
 {
-    use HasActiveStatus, HasActiveStatusValidation, ValidaCicloDeMatricula, ValidaProgramacionDeMatricula;
+    use HasActiveStatus, HasActiveStatusValidation, ValidaAcudienteDeMenor, ValidaCicloDeMatricula, ValidaProgramacionDeMatricula;
 
     /**
      * Opciones de estado: extiende el trait para incluir "Anulado".
@@ -110,6 +111,7 @@ class StoreMatriculaRequest extends FormRequest
             'nombre_contacto' => 'nullable|string|max:150',
             'telefono_contacto' => 'nullable|string|max:20',
             'correo_contacto' => 'nullable|email|max:150',
+            ...$this->reglasAcudiente(),
 
             // ----------------------------------------------------------------
             // Consentimientos e identidad cultural
@@ -193,6 +195,7 @@ class StoreMatriculaRequest extends FormRequest
         $validator->after(function ($validator) {
             $this->validarCicloDeMatricula($validator, $this->input('ciclo_id'), $this->input('sede_id'), $this->input('curso_id'));
             $this->validarProgramacionDeMatricula($validator, $this->input('programacion_id'), $this->input('sede_id'), $this->input('curso_id'));
+            $this->validarAcudienteDeMenor($validator);
 
             $estudianteId = $this->input('estudiante_id');
             $cursoId = $this->input('curso_id');
@@ -250,6 +253,7 @@ class StoreMatriculaRequest extends FormRequest
             'nombre_contacto' => 'nombre del contacto de emergencia',
             'telefono_contacto' => 'teléfono del contacto de emergencia',
             'correo_contacto' => 'correo del contacto de emergencia',
+            ...$this->atributosAcudiente(),
             'aprueba_uso_imagen' => 'aprobación de uso de imagen',
             'multiculturalidad' => 'identidad multicultural',
         ];

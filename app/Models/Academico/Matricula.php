@@ -3,9 +3,9 @@
 namespace App\Models\Academico;
 
 use App\Models\Configuracion\Eps;
-use App\Models\Crm\Referido;
 use App\Models\Configuracion\Poblacion;
 use App\Models\Configuracion\Sede;
+use App\Models\Crm\Referido;
 use App\Models\Financiero\Cartera\Cartera;
 use App\Models\Financiero\Descuento\Descuento;
 use App\Models\Financiero\Lp\LpPrecioProducto;
@@ -18,6 +18,8 @@ use App\Traits\HasActiveStatus;
 use App\Traits\HasFilterScopes;
 use App\Traits\HasRelationScopes;
 use App\Traits\HasSortingScopes;
+use App\Traits\RegistraCambios;
+use Carbon\Carbon;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -73,6 +75,15 @@ use Illuminate\Database\Eloquent\SoftDeletes;
  * @property string|null $nombre_contacto
  * @property string|null $telefono_contacto
  * @property string|null $correo_contacto
+ * @property string|null $acudiente_tipo_identificacion CC | CE | TI | RC | PA | OT (solo estudiantes menores de edad)
+ * @property string|null $acudiente_documento
+ * @property string|null $acudiente_departamento_expedicion
+ * @property string|null $acudiente_ciudad_expedicion
+ * @property string|null $acudiente_parentesco Relación del acudiente con el estudiante
+ * @property string|null $acudiente_direccion
+ * @property-read bool $es_menor Menos de 18 años cumplidos el día de la matrícula
+ * @property-read int|null $edad Años cumplidos el día de la matrícula
+ * @property-read array<string, string> $contratante Quien firma los contratos: el estudiante o su acudiente
  * @property bool $aprueba_uso_imagen
  * @property string|null $multiculturalidad
  * @property string|null $foto
@@ -89,7 +100,17 @@ use Illuminate\Database\Eloquent\SoftDeletes;
  */
 class Matricula extends Model
 {
-    use HasActiveStatus, HasFactory, HasFilterScopes, HasRelationScopes, HasSortingScopes, SoftDeletes;
+    use HasActiveStatus, HasFactory, HasFilterScopes, HasRelationScopes, HasSortingScopes, RegistraCambios, SoftDeletes;
+
+    /**
+     * Relaciones que los accessors y el contexto de los documentos leen sin que la ruta
+     * de la variable las nombre (`lugar_origen_texto`, datos de la sede del instituto).
+     * Se reconstruyen a la fecha de matrícula junto con las que citan las variables.
+     */
+    public const RELACIONES_DE_ACCESORES = ['lugarOrigen', 'sede', 'estudiante'];
+
+    /** Años cumplidos desde los que una persona puede firmar contratos por sí misma. */
+    public const MAYORIA_DE_EDAD = 18;
 
     protected $guarded = ['id', 'created_at', 'updated_at'];
 
@@ -100,20 +121,26 @@ class Matricula extends Model
     // -------------------------------------------------------------------------
 
     /** Estado académico del estudiante (independiente del `status` administrativo). */
-    public const ESTADO_ACTIVO    = 1;
-    public const ESTADO_APLAZADO  = 2;
+    public const ESTADO_ACTIVO = 1;
+
+    public const ESTADO_APLAZADO = 2;
+
     public const ESTADO_DESERTADO = 3;
-    public const ESTADO_RETIRADO  = 4;
-    public const ESTADO_GRADUADO  = 5;
+
+    public const ESTADO_RETIRADO = 4;
+
+    public const ESTADO_GRADUADO = 5;
+
     public const ESTADO_REPROBADO = 6;
+
     public const ESTADO_PENDIENTE_INICIO = 7;
 
     public const ESTADOS_ACADEMICOS = [
-        self::ESTADO_ACTIVO    => 'Activo',
-        self::ESTADO_APLAZADO  => 'Aplazado',
+        self::ESTADO_ACTIVO => 'Activo',
+        self::ESTADO_APLAZADO => 'Aplazado',
         self::ESTADO_DESERTADO => 'Desertado',
-        self::ESTADO_RETIRADO  => 'Retirado',
-        self::ESTADO_GRADUADO  => 'Graduado',
+        self::ESTADO_RETIRADO => 'Retirado',
+        self::ESTADO_GRADUADO => 'Graduado',
         self::ESTADO_REPROBADO => 'Reprobado',
         self::ESTADO_PENDIENTE_INICIO => 'Pendiente por iniciar',
     ];
@@ -206,12 +233,12 @@ class Matricula extends Model
     ];
 
     public const TIPOS_DISCAPACIDAD = [
-        'sordera_profunda'         => 'Sordera profunda',
+        'sordera_profunda' => 'Sordera profunda',
         'hipoacusia_baja_audicion' => 'Hipoacusia a baja audición',
-        'baja_vision_diagnostica'  => 'Baja visión diagnóstica',
-        'ceguera'                  => 'Ceguera',
-        'lesion_neuromuscular'     => 'Lesión Neuromuscular',
-        'deficiencia_cognitiva'    => 'Deficiencia cognitiva (retardo en el desarrollo)',
+        'baja_vision_diagnostica' => 'Baja visión diagnóstica',
+        'ceguera' => 'Ceguera',
+        'lesion_neuromuscular' => 'Lesión Neuromuscular',
+        'deficiencia_cognitiva' => 'Deficiencia cognitiva (retardo en el desarrollo)',
     ];
 
     /**
@@ -420,7 +447,192 @@ class Matricula extends Model
     }
 
     /**
-     * Día del mes en que vencen las mensualidades, leído del cuadro de cartera.
+     * Código visible de la matrícula (MAT-2026-045), el mismo que muestra la hoja del frontend.
+     */
+    public function getCodigoAttribute(): string
+    {
+        $anio = ($this->fecha_matricula ?? now())->format('Y');
+
+        return 'MAT-'.$anio.'-'.str_pad((string) $this->id, 3, '0', STR_PAD_LEFT);
+    }
+
+    /**
+     * Lugar de expedición del documento: "Departamento, Ciudad".
+     */
+    public function getExpedicionAttribute(): ?string
+    {
+        return collect([$this->departamento_expedicion, $this->ciudad_expedicion])->filter()->join(', ') ?: null;
+    }
+
+    /**
+     * Indica si una persona es menor de edad en una fecha. Sin fecha de nacimiento se
+     * trata como mayor: no hay forma de saber lo contrario.
+     *
+     * @param  mixed  $fechaNacimiento  Fecha de nacimiento (cadena, Carbon o null).
+     * @param  mixed  $en  Fecha en que se evalúa la edad.
+     */
+    public static function esMenorDeEdadEn(mixed $fechaNacimiento, mixed $en): bool
+    {
+        $edad = self::edadEn($fechaNacimiento, $en);
+
+        return $edad !== null && $edad < self::MAYORIA_DE_EDAD;
+    }
+
+    /**
+     * Años cumplidos en una fecha, o null si no hay fecha de nacimiento o no es válida.
+     */
+    public static function edadEn(mixed $fechaNacimiento, mixed $en): ?int
+    {
+        if (! $fechaNacimiento) {
+            return null;
+        }
+
+        try {
+            $nacimiento = Carbon::parse($fechaNacimiento)->startOfDay();
+            $referencia = Carbon::parse($en)->startOfDay();
+        } catch (\Throwable) {
+            return null;
+        }
+
+        return $nacimiento->gt($referencia) ? null : $nacimiento->diffInYears($referencia);
+    }
+
+    /**
+     * Años cumplidos el día de la matrícula.
+     */
+    public function getEdadAttribute(): ?int
+    {
+        return self::edadEn($this->fecha_nacimiento, $this->fecha_matricula);
+    }
+
+    /**
+     * Si el estudiante es menor de edad el día de la matrícula. Un menor no firma los
+     * contratos: los firma su acudiente (ver `contratante`).
+     */
+    public function getEsMenorAttribute(): bool
+    {
+        return self::esMenorDeEdadEn($this->fecha_nacimiento, $this->fecha_matricula);
+    }
+
+    /**
+     * Tipo de identificación del acudiente en texto.
+     */
+    public function getAcudienteTipoIdentificacionTextoAttribute(): ?string
+    {
+        return self::TIPOS_IDENTIFICACION[$this->acudiente_tipo_identificacion] ?? null;
+    }
+
+    /**
+     * Lugar de expedición del documento del acudiente: "Departamento, Ciudad".
+     */
+    public function getAcudienteExpedicionAttribute(): ?string
+    {
+        return collect([$this->acudiente_departamento_expedicion, $this->acudiente_ciudad_expedicion])->filter()->join(', ') ?: null;
+    }
+
+    /**
+     * Quien firma los contratos de la matrícula: el propio estudiante si es mayor de edad
+     * el día de la matrícula; si es menor, su acudiente (el contacto de emergencia con
+     * sus datos de identificación). Un solo acudiente es suficiente.
+     *
+     * `aclaracion_menor` lleva el texto de `config/documentacion.php` (`menores.aclaracion`)
+     * que explica por qué firma el acudiente; queda vacío para un mayor de edad.
+     *
+     * @return array{nombre: string, documento: string, tipo_identificacion: string, expedicion: string, direccion: string, telefono: string, correo: string, parentesco: string, rol: string, aclaracion_menor: string}
+     */
+    public function getContratanteAttribute(): array
+    {
+        $estudiante = $this->estudiante;
+        $nombreEstudiante = (string) $estudiante?->name;
+
+        if (! $this->es_menor) {
+            return [
+                'nombre' => $nombreEstudiante,
+                'documento' => (string) $estudiante?->documento,
+                'tipo_identificacion' => (string) $this->tipo_identificacion_texto,
+                'expedicion' => (string) $this->expedicion,
+                'direccion' => (string) $this->direccion,
+                'telefono' => (string) ($this->celular ?: $this->telefono),
+                'correo' => (string) $estudiante?->email,
+                'parentesco' => '',
+                'rol' => 'EL ESTUDIANTE',
+                'aclaracion_menor' => '',
+            ];
+        }
+
+        $acudiente = [
+            'nombre' => (string) $this->nombre_contacto,
+            'documento' => (string) $this->acudiente_documento,
+            'tipo_identificacion' => (string) $this->acudiente_tipo_identificacion_texto,
+            'expedicion' => (string) $this->acudiente_expedicion,
+            'direccion' => (string) $this->acudiente_direccion,
+            'telefono' => (string) $this->telefono_contacto,
+            'correo' => (string) $this->correo_contacto,
+            'parentesco' => (string) $this->acudiente_parentesco,
+            'rol' => 'EL ACUDIENTE, en representación de '.$nombreEstudiante,
+        ];
+
+        $acudiente['aclaracion_menor'] = strtr((string) config('documentacion.menores.aclaracion'), [
+            ':estudiante' => $nombreEstudiante,
+            ':edad' => (string) $this->edad,
+            ':acudiente' => $acudiente['nombre'],
+            ':tipo_documento' => $acudiente['tipo_identificacion'],
+            ':documento' => $acudiente['documento'],
+            ':parentesco' => $acudiente['parentesco'],
+        ]);
+
+        return $acudiente;
+    }
+
+    /**
+     * Tipo de sangre completo: "O Positivo".
+     */
+    public function getTipoSangreAttribute(): ?string
+    {
+        return trim(($this->grupo_sanguineo ?? '').' '.($this->rh_texto ?? '')) ?: null;
+    }
+
+    /**
+     * Lugar de origen con su departamento: "Medellín (Antioquia)".
+     */
+    public function getLugarOrigenTextoAttribute(): ?string
+    {
+        $lugar = $this->lugarOrigen;
+
+        if (! $lugar) {
+            return null;
+        }
+
+        return $lugar->nombre.($lugar->provincia ? ' ('.$lugar->provincia.')' : '');
+    }
+
+    /**
+     * Descuentos congelados al matricular, en una línea por descuento.
+     *
+     * Muestra el tipo y valor del momento de la matrícula, no los actuales del descuento.
+     */
+    public function getDescuentosTextoAttribute(): ?string
+    {
+        $aplicaciones = [
+            Descuento::APLICACION_MATRICULA => 'la matrícula',
+            Descuento::APLICACION_CUOTA => 'cada cuota',
+            Descuento::APLICACION_VALOR_TOTAL => 'el valor total',
+        ];
+
+        return $this->descuentosCongelados->map(function (Descuento $descuento) use ($aplicaciones) {
+            $valor = $descuento->pivot->tipo === Descuento::TIPO_PORCENTUAL
+                ? rtrim(rtrim(number_format((float) $descuento->pivot->valor, 2, ',', '.'), '0'), ',').' %'
+                : '$ '.number_format((float) $descuento->pivot->valor, 0, ',', '.');
+
+            return $descuento->nombre.': '.$valor.' sobre '.($aplicaciones[$descuento->pivot->aplicacion] ?? $descuento->pivot->aplicacion);
+        })->join('; ') ?: null;
+    }
+
+    /**
+     * Día del mes en que vencen las mensualidades, calculado del cuadro de cartera vigente.
+     *
+     * Cambia si la cartera cambia (aplazamiento, acuerdo de pago). Para lo que se
+     * firmó al matricular se usa `dia_pago`, que se guarda al generar la cartera.
      *
      * Si el ciclo inicia el 10 de octubre las cuotas vencen el 10 de cada mes y
      * el valor es 10. Reglas para que el día refleje el plan vigente:
@@ -437,15 +649,15 @@ class Matricula extends Model
      *
      * @return int|null null si la matrícula no tiene mensualidades (contado).
      */
-    public function getDiaPagoAttribute(): ?int
+    public function diaPagoVigente(): ?int
     {
         $cuotas = $this->carteras
             ->whereNotIn('status', [Cartera::getStatusKey('Anulada'), Cartera::getStatusKey('En Acuerdo')])
             ->where('numero_cuota', '>=', 1);
 
-        $pendientes    = $cuotas->whereIn('status', [Cartera::getStatusKey('Activa'), Cartera::getStatusKey('Abonada')]);
-        $vigentes      = $pendientes->isNotEmpty() ? $pendientes : $cuotas;
-        $desdeSegunda  = $vigentes->where('numero_cuota', '>=', 2);
+        $pendientes = $cuotas->whereIn('status', [Cartera::getStatusKey('Activa'), Cartera::getStatusKey('Abonada')]);
+        $vigentes = $pendientes->isNotEmpty() ? $pendientes : $cuotas;
+        $desdeSegunda = $vigentes->where('numero_cuota', '>=', 2);
         $mensualidades = $desdeSegunda->isNotEmpty() ? $desdeSegunda : $vigentes;
 
         if ($mensualidades->isEmpty()) {
@@ -453,9 +665,31 @@ class Matricula extends Model
         }
 
         $frecuencias = $mensualidades->countBy(fn (Cartera $cuota) => $cuota->fecha_vencimiento->day);
-        $maxima      = $frecuencias->max();
+        $maxima = $frecuencias->max();
 
         return (int) $frecuencias->filter(fn (int $veces) => $veces === $maxima)->keys()->max();
+    }
+
+    /**
+     * Día de pago de la matrícula.
+     *
+     * Devuelve el que se guardó al matricular, que no cambia con la cartera. Las
+     * matrículas anteriores a que se guardara (o de contado) lo calculan de la cartera.
+     */
+    public function getDiaPagoAttribute(mixed $valor): ?int
+    {
+        return $valor !== null ? (int) $valor : $this->diaPagoVigente();
+    }
+
+    /**
+     * Campos de proceso que cambian con la operación diaria y no hacen parte de los
+     * datos que se firman: tienen su propio historial (estados y traslados).
+     *
+     * @return array<int, string>
+     */
+    public function camposSinHistorial(): array
+    {
+        return ['status', 'estado_academico', 'fecha_estado_academico', 'desercion_automatica'];
     }
 
     // -------------------------------------------------------------------------
@@ -687,6 +921,19 @@ class Matricula extends Model
         $curso->estudiantes()->detach($this->estudiante_id);
     }
 
+    /**
+     * Guarda el día de pago que resulta de la cartera recién generada, para que los
+     * documentos firmados al matricular no cambien con aplazamientos o acuerdos de pago.
+     */
+    public function fijarDiaPago(): void
+    {
+        $this->unsetRelation('carteras');
+        $dia = $this->diaPagoVigente();
+
+        static::whereKey($this->getKey())->update(['dia_pago' => $dia]);
+        $this->setAttribute('dia_pago', $dia);
+    }
+
     protected static function boot()
     {
         parent::boot();
@@ -726,6 +973,7 @@ class Matricula extends Model
                 if ($matricula->lp_precio_producto_id) {
                     $matricula->load('lpPrecioProducto', 'ciclo');
                     app(CarteraGeneradorService::class)->generarParaMatricula($matricula);
+                    $matricula->fijarDiaPago();
                 }
             }
         });

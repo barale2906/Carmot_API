@@ -8,6 +8,7 @@ use App\Traits\HasFilterScopes;
 use App\Traits\HasJornadaStatus;
 use App\Traits\HasRelationScopes;
 use App\Traits\HasSortingScopes;
+use App\Traits\RegistraCambios;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -34,14 +35,13 @@ use Illuminate\Database\Eloquent\SoftDeletes;
  * @property \Carbon\Carbon $created_at Fecha de creación
  * @property \Carbon\Carbon $updated_at Fecha de última actualización
  * @property \Carbon\Carbon|null $deleted_at Fecha de eliminación (soft delete)
- *
  * @property-read \App\Models\Academico\Curso $curso Curso al que pertenece
  * @property-read \App\Models\Configuracion\Sede $sede Sede donde se realiza la programación
  * @property-read \Illuminate\Database\Eloquent\Collection|\App\Models\Academico\Grupo[] $grupos Grupos asociados a la programación
  */
 class Programacion extends Model
 {
-    use HasFactory, SoftDeletes, HasFilterScopes, HasSortingScopes, HasRelationScopes, HasActiveStatus, HasJornadaStatus;
+    use HasActiveStatus, HasFactory, HasFilterScopes, HasJornadaStatus, HasRelationScopes, HasSortingScopes, RegistraCambios, SoftDeletes;
 
     protected $guarded = ['id', 'created_at', 'updated_at'];
 
@@ -63,8 +63,6 @@ class Programacion extends Model
     /**
      * Relación con Curso (muchos a uno).
      * Una programación pertenece a un curso.
-     *
-     * @return BelongsTo
      */
     public function curso(): BelongsTo
     {
@@ -74,8 +72,6 @@ class Programacion extends Model
     /**
      * Relación con Sede (muchos a uno).
      * Una programación pertenece a una sede.
-     *
-     * @return BelongsTo
      */
     public function sede(): BelongsTo
     {
@@ -86,8 +82,6 @@ class Programacion extends Model
      * Relación con Grupo (muchos a muchos).
      * Una programación puede tener múltiples grupos.
      * La tabla pivot incluye las fechas de inicio y fin específicas de cada grupo.
-     *
-     * @return BelongsToMany
      */
     public function grupos(): BelongsToMany
     {
@@ -99,20 +93,20 @@ class Programacion extends Model
     /**
      * Scope para filtrar por búsqueda de nombre.
      *
-     * @param \Illuminate\Database\Eloquent\Builder $query
-     * @param string $search
+     * @param  \Illuminate\Database\Eloquent\Builder  $query
+     * @param  string  $search
      * @return \Illuminate\Database\Eloquent\Builder
      */
     public function scopeSearch($query, $search)
     {
-        return $query->where('nombre', 'like', '%' . $search . '%');
+        return $query->where('nombre', 'like', '%'.$search.'%');
     }
 
     /**
      * Scope para filtrar por curso.
      *
-     * @param \Illuminate\Database\Eloquent\Builder $query
-     * @param int $cursoId
+     * @param  \Illuminate\Database\Eloquent\Builder  $query
+     * @param  int  $cursoId
      * @return \Illuminate\Database\Eloquent\Builder
      */
     public function scopeByCurso($query, $cursoId)
@@ -123,8 +117,8 @@ class Programacion extends Model
     /**
      * Scope para filtrar por sede.
      *
-     * @param \Illuminate\Database\Eloquent\Builder $query
-     * @param int $sedeId
+     * @param  \Illuminate\Database\Eloquent\Builder  $query
+     * @param  int  $sedeId
      * @return \Illuminate\Database\Eloquent\Builder
      */
     public function scopeBySede($query, $sedeId)
@@ -135,8 +129,8 @@ class Programacion extends Model
     /**
      * Scope para filtrar por jornada.
      *
-     * @param \Illuminate\Database\Eloquent\Builder $query
-     * @param int $jornada
+     * @param  \Illuminate\Database\Eloquent\Builder  $query
+     * @param  int  $jornada
      * @return \Illuminate\Database\Eloquent\Builder
      */
     public function scopeByJornada($query, $jornada)
@@ -147,9 +141,9 @@ class Programacion extends Model
     /**
      * Scope para filtrar por rango de fechas.
      *
-     * @param \Illuminate\Database\Eloquent\Builder $query
-     * @param string $fechaInicio
-     * @param string $fechaFin
+     * @param  \Illuminate\Database\Eloquent\Builder  $query
+     * @param  string  $fechaInicio
+     * @param  string  $fechaFin
      * @return \Illuminate\Database\Eloquent\Builder
      */
     public function scopeByFechaRange($query, $fechaInicio, $fechaFin)
@@ -158,15 +152,15 @@ class Programacion extends Model
             ->orWhereBetween('fecha_fin', [$fechaInicio, $fechaFin])
             ->orWhere(function ($q) use ($fechaInicio, $fechaFin) {
                 $q->where('fecha_inicio', '<=', $fechaInicio)
-                  ->where('fecha_fin', '>=', $fechaFin);
+                    ->where('fecha_fin', '>=', $fechaFin);
             });
     }
 
     /**
      * Scope para filtrar por fecha de inicio.
      *
-     * @param \Illuminate\Database\Eloquent\Builder $query
-     * @param string $fecha
+     * @param  \Illuminate\Database\Eloquent\Builder  $query
+     * @param  string  $fecha
      * @return \Illuminate\Database\Eloquent\Builder
      */
     public function scopeByFechaInicio($query, $fecha)
@@ -177,8 +171,8 @@ class Programacion extends Model
     /**
      * Scope para filtrar por fecha de fin.
      *
-     * @param \Illuminate\Database\Eloquent\Builder $query
-     * @param string $fecha
+     * @param  \Illuminate\Database\Eloquent\Builder  $query
+     * @param  string  $fecha
      * @return \Illuminate\Database\Eloquent\Builder
      */
     public function scopeByFechaFin($query, $fecha)
@@ -189,13 +183,14 @@ class Programacion extends Model
     /**
      * Scope para filtrar programaciones activas en una fecha específica.
      *
-     * @param \Illuminate\Database\Eloquent\Builder $query
-     * @param string|null $fecha Fecha a verificar (por defecto: hoy)
+     * @param  \Illuminate\Database\Eloquent\Builder  $query
+     * @param  string|null  $fecha  Fecha a verificar (por defecto: hoy)
      * @return \Illuminate\Database\Eloquent\Builder
      */
     public function scopeActivasEnFecha($query, $fecha = null)
     {
         $fecha = $fecha ? \Carbon\Carbon::parse($fecha) : now();
+
         return $query->where('fecha_inicio', '<=', $fecha)
             ->where('fecha_fin', '>=', $fecha);
     }
@@ -203,8 +198,7 @@ class Programacion extends Model
     /**
      * Scope para aplicar múltiples filtros de manera dinámica (sobrescribe el del trait).
      *
-     * @param \Illuminate\Database\Eloquent\Builder $query
-     * @param array $filters
+     * @param  \Illuminate\Database\Eloquent\Builder  $query
      * @return \Illuminate\Database\Eloquent\Builder
      */
     public function scopeWithFilters($query, array $filters)
@@ -247,8 +241,6 @@ class Programacion extends Model
 
     /**
      * Obtiene los campos permitidos para ordenamiento.
-     *
-     * @return array
      */
     protected function getAllowedSortFields(): array
     {
@@ -262,28 +254,24 @@ class Programacion extends Model
             'curso_id',
             'sede_id',
             'created_at',
-            'updated_at'
+            'updated_at',
         ];
     }
 
     /**
      * Obtiene las relaciones permitidas para este modelo.
-     *
-     * @return array
      */
     protected function getAllowedRelations(): array
     {
         return [
             'curso',
             'sede',
-            'grupos'
+            'grupos',
         ];
     }
 
     /**
      * Obtiene las relaciones por defecto a cargar.
-     *
-     * @return array
      */
     protected function getDefaultRelations(): array
     {
@@ -292,23 +280,18 @@ class Programacion extends Model
 
     /**
      * Obtiene las relaciones que pueden ser contadas.
-     *
-     * @return array
      */
     protected function getCountableRelations(): array
     {
         return ['grupos'];
     }
 
-
     /**
      * Obtiene la duración de la programación en días.
-     *
-     * @return int
      */
     public function getDuracionDiasAttribute(): int
     {
-        if (!$this->fecha_inicio || !$this->fecha_fin) {
+        if (! $this->fecha_inicio || ! $this->fecha_fin) {
             return 0;
         }
 
@@ -317,21 +300,18 @@ class Programacion extends Model
 
     /**
      * Verifica si la programación está en curso.
-     *
-     * @return bool
      */
     public function getEnCursoAttribute(): bool
     {
         $ahora = now();
+
         return $this->fecha_inicio &&
                $this->fecha_inicio <= $ahora &&
-               (!$this->fecha_fin || $this->fecha_fin >= $ahora);
+               (! $this->fecha_fin || $this->fecha_fin >= $ahora);
     }
 
     /**
      * Verifica si la programación ha finalizado.
-     *
-     * @return bool
      */
     public function getFinalizadaAttribute(): bool
     {
@@ -340,8 +320,6 @@ class Programacion extends Model
 
     /**
      * Verifica si la programación está por iniciar.
-     *
-     * @return bool
      */
     public function getPorIniciarAttribute(): bool
     {
@@ -350,8 +328,6 @@ class Programacion extends Model
 
     /**
      * Obtiene el total de horas de la programación basado en los módulos de los grupos.
-     *
-     * @return int
      */
     public function getTotalHorasAttribute(): int
     {
@@ -362,8 +338,6 @@ class Programacion extends Model
 
     /**
      * Obtiene las horas por semana de la programación.
-     *
-     * @return int
      */
     public function getHorasPorSemanaAttribute(): int
     {
@@ -375,8 +349,7 @@ class Programacion extends Model
     /**
      * Asigna grupos a la programación con fechas específicas.
      *
-     * @param array $gruposConFechas Array de grupos con sus fechas: [['grupo_id' => 1, 'fecha_inicio_grupo' => '2025-01-01', 'fecha_fin_grupo' => '2025-01-31'], ...]
-     * @return void
+     * @param  array  $gruposConFechas  Array de grupos con sus fechas: [['grupo_id' => 1, 'fecha_inicio_grupo' => '2025-01-01', 'fecha_fin_grupo' => '2025-01-31'], ...]
      */
     public function asignarGruposConFechas(array $gruposConFechas): void
     {
@@ -387,7 +360,7 @@ class Programacion extends Model
                 'fecha_inicio_grupo' => $grupo['fecha_inicio_grupo'] ?? null,
                 'fecha_fin_grupo' => $grupo['fecha_fin_grupo'] ?? null,
                 'created_at' => now(),
-                'updated_at' => now()
+                'updated_at' => now(),
             ];
         }
 
@@ -397,10 +370,9 @@ class Programacion extends Model
     /**
      * Actualiza las fechas de un grupo específico en la programación.
      *
-     * @param int $grupoId ID del grupo
-     * @param string|null $fechaInicio Fecha de inicio del grupo
-     * @param string|null $fechaFin Fecha de fin del grupo
-     * @return bool
+     * @param  int  $grupoId  ID del grupo
+     * @param  string|null  $fechaInicio  Fecha de inicio del grupo
+     * @param  string|null  $fechaFin  Fecha de fin del grupo
      */
     public function actualizarFechasGrupo(int $grupoId, ?string $fechaInicio = null, ?string $fechaFin = null): bool
     {
@@ -419,8 +391,6 @@ class Programacion extends Model
 
     /**
      * Obtiene información detallada del cronograma de la programación.
-     *
-     * @return array
      */
     public function getCronogramaAttribute(): array
     {
@@ -440,7 +410,7 @@ class Programacion extends Model
                 'horas_por_semana' => $grupo->getTotalHorasSemanaAttribute(),
                 'semanas_estimadas' => $grupo->getTotalHorasSemanaAttribute() > 0 && $grupo->pivot->fecha_inicio_grupo && $grupo->pivot->fecha_fin_grupo
                     ? \Carbon\Carbon::parse($grupo->pivot->fecha_inicio_grupo)->diffInWeeks(\Carbon\Carbon::parse($grupo->pivot->fecha_fin_grupo))
-                    : 0
+                    : 0,
             ];
         }
 

@@ -37,15 +37,15 @@ class MatriculaEstadoInicialTest extends TestCase
 
         return $this->actingAs($this->usuario)
             ->postJson(route('matriculas.store'), [
-                'sede_id'            => $ciclo->sede_id,
-                'curso_id'           => $curso->id,
-                'ciclo_id'           => $ciclo->id,
-                'estudiante_id'      => User::factory()->create()->id,
+                'sede_id' => $ciclo->sede_id,
+                'curso_id' => $curso->id,
+                'ciclo_id' => $ciclo->id,
+                'estudiante_id' => User::factory()->create()->id,
                 'matriculado_por_id' => $this->usuario->id,
-                'comercial_id'       => $this->usuario->id,
-                'fecha_matricula'    => now()->format('Y-m-d'),
-                'fecha_inicio'       => now()->addDay()->format('Y-m-d'),
-                'monto'              => 500000,
+                'comercial_id' => $this->usuario->id,
+                'fecha_matricula' => now()->format('Y-m-d'),
+                'fecha_inicio' => now()->addDay()->format('Y-m-d'),
+                'monto' => 500000,
             ])
             ->assertCreated()
             ->json('data.estado_academico');
@@ -68,11 +68,12 @@ class MatriculaEstadoInicialTest extends TestCase
     public function el_comando_activa_las_pendientes_cuyo_ciclo_ya_inicio(): void
     {
         $iniciado = Matricula::factory()->create([
-            'ciclo_id'         => Ciclo::factory()->create(['fecha_inicio' => now()->subDay()])->id,
+            'ciclo_id' => Ciclo::factory()->create(['fecha_inicio' => now()->subDay()])->id,
+            'status' => 1,
             'estado_academico' => Matricula::ESTADO_PENDIENTE_INICIO,
         ]);
         $futuro = Matricula::factory()->create([
-            'ciclo_id'         => Ciclo::factory()->create(['fecha_inicio' => now()->addDays(4)])->id,
+            'ciclo_id' => Ciclo::factory()->create(['fecha_inicio' => now()->addDays(4)])->id,
             'estado_academico' => Matricula::ESTADO_PENDIENTE_INICIO,
         ]);
 

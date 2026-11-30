@@ -26,61 +26,61 @@ use Illuminate\Database\Eloquent\SoftDeletes;
  * desde cualquier estado. Solo las versiones que llegaron a estar activas
  * (Activa o Inactiva con fecha_inicio) pueden generar documentos.
  *
- * @property int         $id
- * @property int         $tipo_documento_id
- * @property string      $nombre
- * @property int         $version             Número de versión dentro del tipo.
- * @property string      $contenido_html      Contenido con los marcadores {{variable}}.
- * @property int         $status              0=Inactiva, 1=En Proceso, 2=Aprobada, 3=Activa.
+ * @property int $id
+ * @property int $tipo_documento_id
+ * @property string $nombre Etiqueta interna de la versión (no se imprime).
+ * @property string|null $titulo Título impreso del documento; si es nulo se usa el nombre del tipo.
+ * @property int $version Número de versión dentro del tipo.
+ * @property string $contenido_html Contenido con los marcadores {{variable}}.
+ * @property int $status 0=Inactiva, 1=En Proceso, 2=Aprobada, 3=Activa.
  * @property \Carbon\Carbon|null $fecha_inicio
  * @property \Carbon\Carbon|null $fecha_fin
- * @property int|null    $version_anterior_id
- * @property int|null    $creado_por
+ * @property int|null $version_anterior_id
+ * @property int|null $creado_por
  * @property \Carbon\Carbon|null $created_at
  * @property \Carbon\Carbon|null $updated_at
  * @property \Carbon\Carbon|null $deleted_at
- *
  * @property-read DocTipoDocumento $tipoDocumento
  * @property-read DocPlantilla|null $versionAnterior
  * @property-read User|null $creador
  * @property-read \Illuminate\Database\Eloquent\Collection<int, DocPlantillaBloque> $bloques
- *
- * @package App\Models\Academico\Documentacion
+ * @property-read \Illuminate\Database\Eloquent\Collection<int, DocPlantillaFirma> $firmas
  */
 class DocPlantilla extends Model
 {
     use HasFactory;
-    use SoftDeletes;
-    use HasPlantillaDocumentoStatus;
     use HasFilterScopes;
+    use HasPlantillaDocumentoStatus;
     use HasSortingScopes;
+    use SoftDeletes;
 
-    public const STATUS_INACTIVA   = 0;
+    public const STATUS_INACTIVA = 0;
+
     public const STATUS_EN_PROCESO = 1;
-    public const STATUS_APROBADA   = 2;
-    public const STATUS_ACTIVA     = 3;
+
+    public const STATUS_APROBADA = 2;
+
+    public const STATUS_ACTIVA = 3;
 
     protected $table = 'doc_plantillas';
 
     protected $guarded = ['id'];
 
     protected $casts = [
-        'tipo_documento_id'   => 'integer',
-        'version'             => 'integer',
-        'status'              => 'integer',
-        'fecha_inicio'        => 'date',
-        'fecha_fin'           => 'date',
+        'tipo_documento_id' => 'integer',
+        'version' => 'integer',
+        'status' => 'integer',
+        'fecha_inicio' => 'date',
+        'fecha_fin' => 'date',
         'version_anterior_id' => 'integer',
-        'creado_por'          => 'integer',
-        'created_at'          => 'datetime',
-        'updated_at'          => 'datetime',
-        'deleted_at'          => 'datetime',
+        'creado_por' => 'integer',
+        'created_at' => 'datetime',
+        'updated_at' => 'datetime',
+        'deleted_at' => 'datetime',
     ];
 
     /**
      * Tipo de documento al que pertenece la versión.
-     *
-     * @return BelongsTo
      */
     public function tipoDocumento(): BelongsTo
     {
@@ -88,9 +88,19 @@ class DocPlantilla extends Model
     }
 
     /**
-     * Versión de la que se clonó esta plantilla.
+     * Título que se imprime en el documento.
      *
-     * @return BelongsTo
+     * Lo define la plantilla, no el nombre de la versión: una hoja de matrícula se
+     * titula igual en la versión 1 que en la 100. Si la plantilla no lo define se
+     * usa el nombre del tipo de documento.
+     */
+    public function tituloImpreso(): string
+    {
+        return $this->titulo ?: (string) $this->tipoDocumento?->nombre;
+    }
+
+    /**
+     * Versión de la que se clonó esta plantilla.
      */
     public function versionAnterior(): BelongsTo
     {
@@ -99,8 +109,6 @@ class DocPlantilla extends Model
 
     /**
      * Configuración de impresión de los bloques de esta versión.
-     *
-     * @return HasMany
      */
     public function bloques(): HasMany
     {
@@ -108,9 +116,15 @@ class DocPlantilla extends Model
     }
 
     /**
+     * Espacios de firma de esta versión: quién firma el documento.
+     */
+    public function firmas(): HasMany
+    {
+        return $this->hasMany(DocPlantillaFirma::class, 'plantilla_id')->orderBy('orden')->orderBy('id');
+    }
+
+    /**
      * Usuario que creó la versión.
-     *
-     * @return BelongsTo
      */
     public function creador(): BelongsTo
     {
@@ -123,9 +137,6 @@ class DocPlantilla extends Model
      * Solo las versiones que alcanzaron el estado Activa participan: las que
      * siguen activas y las que ya fueron cerradas conservando su ventana de
      * vigencia histórica.
-     *
-     * @param Builder $query
-     * @return Builder
      */
     public function scopePublicadas(Builder $query): Builder
     {
@@ -135,10 +146,6 @@ class DocPlantilla extends Model
 
     /**
      * Scope de las versiones cuya vigencia contiene la fecha indicada.
-     *
-     * @param Builder $query
-     * @param Carbon  $fecha
-     * @return Builder
      */
     public function scopeVigentesEn(Builder $query, Carbon $fecha): Builder
     {
@@ -151,9 +158,6 @@ class DocPlantilla extends Model
 
     /**
      * Calcula el siguiente número de versión de un tipo de documento.
-     *
-     * @param int $tipoDocumentoId
-     * @return int
      */
     public static function siguienteVersion(int $tipoDocumentoId): int
     {

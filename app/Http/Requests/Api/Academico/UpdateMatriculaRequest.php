@@ -2,6 +2,7 @@
 
 namespace App\Http\Requests\Api\Academico;
 
+use App\Http\Requests\Api\Academico\Concerns\ValidaAcudienteDeMenor;
 use App\Models\Academico\Matricula;
 use App\Services\ArchivoService;
 use App\Traits\HasActiveStatus;
@@ -11,7 +12,7 @@ use Illuminate\Validation\Rule;
 
 class UpdateMatriculaRequest extends FormRequest
 {
-    use HasActiveStatus, HasActiveStatusValidation;
+    use HasActiveStatus, HasActiveStatusValidation, ValidaAcudienteDeMenor;
 
     /**
      * Opciones de estado: extiende el trait para incluir "Anulado".
@@ -51,6 +52,7 @@ class UpdateMatriculaRequest extends FormRequest
             'valor_cuota' => 'sometimes|nullable|numeric|min:0',
             'observaciones' => 'sometimes|nullable|string|max:5000',
             'status' => self::getStatusValidationRule(),
+            'motivo_cambio' => 'sometimes|nullable|string|max:255',
 
             // ----------------------------------------------------------------
             // Datos de identificación
@@ -108,6 +110,7 @@ class UpdateMatriculaRequest extends FormRequest
             'nombre_contacto' => 'sometimes|nullable|string|max:150',
             'telefono_contacto' => 'sometimes|nullable|string|max:20',
             'correo_contacto' => 'sometimes|nullable|email|max:150',
+            ...$this->reglasAcudiente('sometimes|'),
 
             // ----------------------------------------------------------------
             // Consentimientos e identidad cultural
@@ -174,6 +177,7 @@ class UpdateMatriculaRequest extends FormRequest
             $matricula = $this->route('matricula');
 
             $this->rechazarCambioDeUbicacion($validator, $matricula);
+            $this->validarAcudienteDeMenor($validator, $matricula);
 
             $estudianteId = $this->input('estudiante_id', $matricula->estudiante_id);
             $cursoId = $this->input('curso_id', $matricula->curso_id);
@@ -230,6 +234,7 @@ class UpdateMatriculaRequest extends FormRequest
             'nombre_contacto' => 'nombre del contacto de emergencia',
             'telefono_contacto' => 'teléfono del contacto de emergencia',
             'correo_contacto' => 'correo del contacto de emergencia',
+            ...$this->atributosAcudiente(),
             'aprueba_uso_imagen' => 'aprobación de uso de imagen',
             'multiculturalidad' => 'identidad multicultural',
         ];

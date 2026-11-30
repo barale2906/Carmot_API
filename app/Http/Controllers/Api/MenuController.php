@@ -42,7 +42,7 @@ class MenuController extends Controller
         ];
 
         // Configuración - módulo con varios submenús
-        if ($this->hasAnyPermission($user, ['co_users', 'co_roles', 'co_poblaciones', 'co_sedes', 'co_eps', 'co_bancos', 'co_cuentasBancarias', 'co_diasNoLaborables'])) {
+        if ($this->hasAnyPermission($user, ['co_users', 'co_roles', 'co_poblaciones', 'co_sedes', 'co_eps', 'co_bancos', 'co_institutos', 'co_cuentasBancarias', 'co_diasNoLaborables'])) {
             $configChildren = [];
 
             // Usuarios
@@ -109,6 +109,17 @@ class MenuController extends Controller
                     'icon' => 'account_balance',
                     'route' => '/configuracion/bancos',
                     'permission' => 'co_bancos',
+                ];
+            }
+
+            // Datos institucionales que se imprimen en los documentos legales
+            if ($user->can('co_institutos')) {
+                $configChildren[] = [
+                    'id' => 'configuracion-instituto',
+                    'title' => 'Instituto',
+                    'icon' => 'domain',
+                    'route' => '/configuracion/instituto',
+                    'permission' => 'co_institutos',
                 ];
             }
 
@@ -272,7 +283,7 @@ class MenuController extends Controller
         // Académico - módulo con submenús según la estructura requerida
         if ($this->hasAnyPermission($user, [
             'aca_programas', 'aca_programaciones', 'aca_matriculas', 'aca_cursos',
-            'aca_documentos', 'aca_docPlantillas', 'aca_docTipos', 'aca_asistencias', 'aca_notas', 'ac_biblioteca',
+            'aca_documentos', 'aca_docPlantillas', 'aca_docTipos', 'aca_docFirmantes', 'aca_asistencias', 'aca_notas', 'ac_biblioteca',
         ])) {
             $academicoChildren = [];
 
@@ -358,7 +369,7 @@ class MenuController extends Controller
             }
 
             // Documentación: documentos emitidos, plantillas versionadas y tipos
-            if ($this->hasAnyPermission($user, ['aca_documentos', 'aca_docPlantillas', 'aca_docTipos'])) {
+            if ($this->hasAnyPermission($user, ['aca_documentos', 'aca_docPlantillas', 'aca_docTipos', 'aca_docFirmantes'])) {
                 $academicoChildren[] = [
                     'id' => 'academico-documentacion',
                     'title' => 'Documentación',

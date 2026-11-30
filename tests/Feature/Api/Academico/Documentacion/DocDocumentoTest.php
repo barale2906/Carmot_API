@@ -2,10 +2,12 @@
 
 namespace Tests\Feature\Api\Academico\Documentacion;
 
+use App\Models\Academico\Curso;
 use App\Models\Academico\Documentacion\DocDocumento;
 use App\Models\Academico\Documentacion\DocPlantilla;
 use App\Models\Academico\Documentacion\DocTipoDocumento;
 use App\Models\Academico\Matricula;
+use App\Models\Configuracion\Instituto;
 use App\Models\Financiero\Cartera\Cartera;
 use App\Models\User;
 use App\Services\Academico\Documentacion\DocPlantillaPublicacionService;
@@ -36,9 +38,9 @@ class DocDocumentoTest extends TestCase
         app()[\Spatie\Permission\PermissionRegistrar::class]->forgetCachedPermissions();
 
         $permisos = [
-            'aca_documentos'       => 'ver la bitácora de documentos',
+            'aca_documentos' => 'ver la bitácora de documentos',
             'aca_documentoGenerar' => 'imprimir documentos',
-            'aca_documentoAnular'  => 'eliminar registros de la bitácora',
+            'aca_documentoAnular' => 'eliminar registros de la bitácora',
         ];
 
         foreach ($permisos as $nombre => $descripcion) {
@@ -60,25 +62,19 @@ class DocDocumentoTest extends TestCase
 
     /**
      * Crea una versión activa del tipo con el contenido indicado.
-     *
-     * @param string $fechaInicio
-     * @param string $contenido
-     * @param int    $version
-     * @return DocPlantilla
      */
     private function plantillaActiva(string $fechaInicio, string $contenido, int $version = 1): DocPlantilla
     {
         return DocPlantilla::factory()->activa($fechaInicio)->create([
             'tipo_documento_id' => $this->tipo->id,
-            'contenido_html'    => $contenido,
-            'version'           => $version,
+            'contenido_html' => $contenido,
+            'version' => $version,
         ]);
     }
 
     /**
      * Pide el documento en HTML para una matrícula.
      *
-     * @param Matricula $matricula
      * @return \Illuminate\Testing\TestResponse
      */
     private function render(Matricula $matricula)
@@ -86,7 +82,7 @@ class DocDocumentoTest extends TestCase
         return $this->actingAs($this->usuario)
             ->getJson(route('documentacion.documentos.render', [
                 'tipo_documento_id' => $this->tipo->id,
-                'entidad_id'        => $matricula->id,
+                'entidad_id' => $matricula->id,
             ]));
     }
 
@@ -100,7 +96,7 @@ class DocDocumentoTest extends TestCase
 
         $matricula = Matricula::factory()->create([
             'fecha_matricula' => '2024-06-15',
-            'monto'           => 1250000,
+            'monto' => 1250000,
         ]);
 
         $response = $this->render($matricula);
@@ -111,7 +107,7 @@ class DocDocumentoTest extends TestCase
 
         $contenido = $response->json('data.contenido');
 
-        $this->assertStringContainsString('Matrícula ' . $matricula->id, $contenido);
+        $this->assertStringContainsString('Matrícula '.$matricula->id, $contenido);
         $this->assertStringContainsString($matricula->estudiante->name, $contenido);
         $this->assertStringContainsString('UN MILLÓN DOSCIENTOS CINCUENTA MIL PESOS M/CTE', $contenido);
         $this->assertStringNotContainsString('{{', $contenido);
@@ -134,9 +130,9 @@ class DocDocumentoTest extends TestCase
 
         foreach ([[0, '2024-06-15'], [1, '2024-07-10'], [2, '2024-08-10']] as [$numero, $fecha]) {
             Cartera::factory()->activa()->create([
-                'matricula_id'      => $matricula->id,
-                'estudiante_id'     => $matricula->estudiante_id,
-                'numero_cuota'      => $numero,
+                'matricula_id' => $matricula->id,
+                'estudiante_id' => $matricula->estudiante_id,
+                'numero_cuota' => $numero,
                 'fecha_vencimiento' => $fecha,
             ]);
         }
@@ -168,8 +164,8 @@ class DocDocumentoTest extends TestCase
     {
         DocPlantilla::factory()->historica('2020-01-01', '2025-12-31')->create([
             'tipo_documento_id' => $this->tipo->id,
-            'contenido_html'    => '<p>Condiciones antiguas de {{ estudiante.name }}</p>',
-            'version'           => 1,
+            'contenido_html' => '<p>Condiciones antiguas de {{ estudiante.name }}</p>',
+            'version' => 1,
         ]);
         $this->plantillaActiva('2026-01-01', '<p>Condiciones nuevas de {{ estudiante.name }}</p>', 2);
 
@@ -191,8 +187,8 @@ class DocDocumentoTest extends TestCase
 
         $nueva = DocPlantilla::factory()->aprobada()->create([
             'tipo_documento_id' => $this->tipo->id,
-            'contenido_html'    => '<p>Contenido nuevo de {{ estudiante.name }}</p>',
-            'version'           => 2,
+            'contenido_html' => '<p>Contenido nuevo de {{ estudiante.name }}</p>',
+            'version' => 2,
         ]);
         app(DocPlantillaPublicacionService::class)->activar($nueva, Carbon::today());
 
@@ -213,13 +209,13 @@ class DocDocumentoTest extends TestCase
 
         DocPlantilla::factory()->historica('2020-01-01', '2025-12-31')->create([
             'tipo_documento_id' => $certificado->id,
-            'contenido_html'    => '<p>Formato antiguo</p>',
-            'version'           => 1,
+            'contenido_html' => '<p>Formato antiguo</p>',
+            'version' => 1,
         ]);
         DocPlantilla::factory()->activa('2026-01-01')->create([
             'tipo_documento_id' => $certificado->id,
-            'contenido_html'    => '<p>Formato vigente</p>',
-            'version'           => 2,
+            'contenido_html' => '<p>Formato vigente</p>',
+            'version' => 2,
         ]);
 
         $matricula = Matricula::factory()->create(['fecha_matricula' => '2024-06-15']);
@@ -227,7 +223,7 @@ class DocDocumentoTest extends TestCase
         $response = $this->actingAs($this->usuario)
             ->getJson(route('documentacion.documentos.render', [
                 'tipo_documento_id' => $certificado->id,
-                'entidad_id'        => $matricula->id,
+                'entidad_id' => $matricula->id,
             ]));
 
         $this->assertStringContainsString('Formato vigente', $response->assertOk()->json('data.contenido'));
@@ -248,6 +244,65 @@ class DocDocumentoTest extends TestCase
     }
 
     /** @test */
+    public function el_titulo_lo_define_la_plantilla_y_no_su_nombre_de_version(): void
+    {
+        DocPlantilla::factory()->activa('2020-01-01')->create([
+            'tipo_documento_id' => $this->tipo->id,
+            'nombre' => 'Contrato versión 100',
+            'titulo' => 'Contrato de matrícula',
+            'version' => 100,
+        ]);
+        $matricula = Matricula::factory()->create(['fecha_matricula' => '2024-06-15']);
+
+        $this->render($matricula)
+            ->assertOk()
+            ->assertJsonPath('data.titulo', 'Contrato de matrícula')
+            ->assertJsonPath('data.version', 100);
+    }
+
+    /** @test */
+    public function sin_titulo_en_la_plantilla_se_usa_el_nombre_del_tipo(): void
+    {
+        DocPlantilla::factory()->activa('2020-01-01')->create([
+            'tipo_documento_id' => $this->tipo->id,
+            'nombre' => 'Versión interna 7',
+            'titulo' => null,
+        ]);
+        $matricula = Matricula::factory()->create(['fecha_matricula' => '2024-06-15']);
+
+        $this->render($matricula)
+            ->assertOk()
+            ->assertJsonPath('data.titulo', $this->tipo->nombre);
+    }
+
+    /** @test */
+    public function el_pdf_imprime_el_titulo_de_la_plantilla_y_no_el_nombre_de_la_version(): void
+    {
+        $html = view('pdf.documentacion', [
+            'tipoDocumento' => $this->tipo,
+            'titulo' => 'Hoja de matrícula',
+            'contenido' => '<p>Cuerpo</p>',
+            'instituto' => ['nombre' => 'CARMOT'],
+            'logoBase64' => null,
+        ])->render();
+
+        $this->assertStringContainsString('<div class="titulo">Hoja de matrícula</div>', $html);
+        $this->assertStringNotContainsString('Versión', $html);
+    }
+
+    /** @test */
+    public function el_titulo_de_la_plantilla_llega_en_los_documentos_de_la_matricula(): void
+    {
+        $this->plantillaActiva('2020-01-01', '<p>Contenido</p>')->update(['titulo' => 'Contrato de estudios']);
+        $matricula = Matricula::factory()->create(['fecha_matricula' => '2024-06-15']);
+
+        $this->generarMatricula($matricula)
+            ->assertOk()
+            ->assertJsonPath('data.documentos.0.titulo', 'Contrato de estudios')
+            ->assertJsonPath('data.documentos.0.tipo_documento', $this->tipo->nombre);
+    }
+
+    /** @test */
     public function descarga_el_pdf_sin_almacenarlo(): void
     {
         Storage::fake('public');
@@ -258,12 +313,12 @@ class DocDocumentoTest extends TestCase
         $response = $this->actingAs($this->usuario)
             ->get(route('documentacion.documentos.pdf', [
                 'tipo_documento_id' => $this->tipo->id,
-                'entidad_id'        => $matricula->id,
+                'entidad_id' => $matricula->id,
             ]));
 
         $response->assertOk()
             ->assertHeader('Content-Type', 'application/pdf')
-            ->assertDownload('CONTRATO-' . $matricula->id . '.pdf');
+            ->assertDownload('CONTRATO-'.$matricula->id.'.pdf');
 
         $this->assertStringStartsWith('%PDF', $response->getContent());
         $this->assertEmpty(Storage::disk('public')->allFiles());
@@ -316,7 +371,7 @@ class DocDocumentoTest extends TestCase
         $response = $this->actingAs($this->usuario)
             ->getJson(route('documentacion.documentos.index', [
                 'entidad_type' => Matricula::class,
-                'entidad_id'   => $matriculaUno->id,
+                'entidad_id' => $matriculaUno->id,
             ]));
 
         $response->assertOk()
@@ -343,13 +398,13 @@ class DocDocumentoTest extends TestCase
     public function deniega_la_impresion_sin_permiso(): void
     {
         $this->plantillaActiva('2020-01-01', '<p>Contenido</p>');
-        $matricula  = Matricula::factory()->create(['fecha_matricula' => '2024-06-15']);
+        $matricula = Matricula::factory()->create(['fecha_matricula' => '2024-06-15']);
         $sinPermiso = User::factory()->create();
 
         $this->actingAs($sinPermiso)
             ->getJson(route('documentacion.documentos.render', [
                 'tipo_documento_id' => $this->tipo->id,
-                'entidad_id'        => $matricula->id,
+                'entidad_id' => $matricula->id,
             ]))
             ->assertForbidden();
     }
@@ -357,8 +412,6 @@ class DocDocumentoTest extends TestCase
     /**
      * Genera los documentos que conforman una matrícula.
      *
-     * @param Matricula $matricula
-     * @param User|null $usuario
      * @return \Illuminate\Testing\TestResponse
      */
     private function generarMatricula(Matricula $matricula, ?User $usuario = null)
@@ -376,7 +429,7 @@ class DocDocumentoTest extends TestCase
         $pagare->variables()->create(['variable_key' => 'numero_matricula']);
         $plantillaPagare = DocPlantilla::factory()->activa('2020-01-01')->create([
             'tipo_documento_id' => $pagare->id,
-            'contenido_html'    => '<p>Pagaré {{ numero_matricula }}</p>',
+            'contenido_html' => '<p>Pagaré {{ numero_matricula }}</p>',
         ]);
 
         $matricula = Matricula::factory()->create(['fecha_matricula' => '2024-06-15']);
@@ -393,7 +446,7 @@ class DocDocumentoTest extends TestCase
             ->assertJsonPath('data.documentos.1.plantilla_id', $plantillaPagare->id);
 
         $this->assertStringContainsString($matricula->estudiante->name, $response->json('data.documentos.0.contenido'));
-        $this->assertStringContainsString('Pagaré ' . $matricula->id, $response->json('data.documentos.1.contenido'));
+        $this->assertStringContainsString('Pagaré '.$matricula->id, $response->json('data.documentos.1.contenido'));
 
         $this->assertSame(2, DocDocumento::where('entidad_type', Matricula::class)
             ->where('entidad_id', $matricula->id)
@@ -408,8 +461,8 @@ class DocDocumentoTest extends TestCase
         app(DocPlantillaPublicacionService::class)
             ->activar(DocPlantilla::factory()->aprobada()->create([
                 'tipo_documento_id' => $this->tipo->id,
-                'contenido_html'    => '<p>Versión nueva</p>',
-                'version'           => 2,
+                'contenido_html' => '<p>Versión nueva</p>',
+                'version' => 2,
             ]), Carbon::parse('2025-01-01'));
 
         $matricula = Matricula::factory()->create(['fecha_matricula' => '2024-06-15']);
@@ -492,7 +545,7 @@ class DocDocumentoTest extends TestCase
 
         $response->assertOk()
             ->assertHeader('Content-Type', 'application/pdf')
-            ->assertDownload('DOCUMENTOS-MAT-2024-' . str_pad((string) $matricula->id, 3, '0', STR_PAD_LEFT) . '.pdf');
+            ->assertDownload('DOCUMENTOS-MAT-2024-'.str_pad((string) $matricula->id, 3, '0', STR_PAD_LEFT).'.pdf');
 
         $this->assertStringStartsWith('%PDF', $response->getContent());
 
@@ -502,36 +555,25 @@ class DocDocumentoTest extends TestCase
     }
 
     /** @test */
-    public function el_pdf_de_la_matricula_lleva_la_hoja_y_cada_documento_en_pagina_nueva(): void
+    public function el_pdf_de_la_matricula_lleva_cada_documento_en_pagina_nueva_menos_el_primero(): void
     {
-        $matricula = Matricula::factory()->create([
-            'fecha_matricula' => '2024-06-15',
-            'monto'           => 1250000,
-            'talla_overol'    => 'M',
-        ]);
-        $matricula->load(['estudiante', 'curso', 'ciclo.sede', 'sede', 'eps', 'lugarOrigen', 'matriculadoPor']);
-
         $html = view('pdf.documentos_matricula', [
-            'matricula'  => $matricula,
-            'codigo'     => 'MAT-2024-001',
+            'codigo' => 'MAT-2024-001',
             'documentos' => [
-                ['tipo_documento' => 'Contrato de matrícula', 'contenido' => '<p>Texto del contrato</p>'],
-                ['tipo_documento' => 'Pagaré', 'contenido' => '<p>Texto del pagaré</p>'],
+                ['tipo_documento' => 'Hoja de matrícula', 'titulo' => 'Hoja de matrícula', 'contenido' => '<p>Texto de la hoja</p>'],
+                ['tipo_documento' => 'Contrato de matrícula', 'titulo' => 'Contrato de prestación de servicios', 'contenido' => '<p>Texto del contrato</p>'],
+                ['tipo_documento' => 'Pagaré', 'titulo' => 'Pagaré', 'contenido' => '<p>Texto del pagaré</p>'],
             ],
-            'instituto'  => ['nombre' => 'CARMOT'],
+            'instituto' => ['nombre' => 'CARMOT'],
             'logoBase64' => null,
-            'fotoBase64' => null,
         ])->render();
 
-        $this->assertStringContainsString('Hoja de matrícula', $html);
-        $this->assertStringContainsString(e($matricula->curso->nombre), $html);
-        // La hoja no muestra el valor de la matrícula (precio del curso).
-        $this->assertStringNotContainsString('Valor matrícula', $html);
-        $this->assertStringNotContainsString('1.250.000', $html);
-        $this->assertStringContainsString('Firma del estudiante', $html);
+        $this->assertStringContainsString('Matrícula MAT-2024-001', $html);
+        $this->assertStringContainsString('<div class="titulo">Hoja de matrícula</div>', $html);
+        $this->assertStringContainsString('Texto de la hoja', $html);
         $this->assertStringContainsString('Texto del contrato', $html);
         $this->assertStringContainsString('Texto del pagaré', $html);
-        $this->assertSame(2, substr_count($html, '<div class="salto">'));
+        $this->assertSame(2, substr_count($html, 'class="salto"'), 'El primer documento no lleva salto de página.');
     }
 
     /** @test */
@@ -550,5 +592,179 @@ class DocDocumentoTest extends TestCase
         $this->actingAs($this->usuario)
             ->getJson(route('documentacion.documentos.matricula.pdf', 999999))
             ->assertNotFound();
+    }
+
+    // ─── Datos del día de la matrícula ────────────────────────────────────────
+
+    /**
+     * Habilita variables en el tipo de documento de la prueba.
+     *
+     * @param  array<int, string>  $variables
+     */
+    private function habilitar(array $variables): void
+    {
+        foreach ($variables as $variable) {
+            $this->tipo->variables()->create(['variable_key' => $variable]);
+        }
+    }
+
+    /** @test */
+    public function reimprimir_muestra_lo_registrado_el_dia_de_la_matricula(): void
+    {
+        $this->habilitar(['direccion', 'curso.nombre']);
+        $this->plantillaActiva('2020-01-01', '<p>{{ direccion }} | {{ curso.nombre }}</p>');
+
+        $this->travelTo(Carbon::parse('2026-06-10 09:00:00'));
+        $curso = Curso::factory()->create(['nombre' => 'Soldadura básica']);
+        $matricula = Matricula::factory()->create([
+            'fecha_matricula' => '2026-06-10',
+            'direccion' => 'Calle 1 # 2-3',
+            'curso_id' => $curso->id,
+            'status' => 0,
+        ]);
+
+        // Después de firmar: se corrige la dirección y se renombra el curso.
+        $this->travelTo(Carbon::parse('2026-07-20 10:00:00'));
+        $matricula->update(['direccion' => 'Carrera 9 # 8-7']);
+        $curso->update(['nombre' => 'Soldadura industrial']);
+
+        $this->render($matricula)
+            ->assertOk()
+            ->assertJsonPath('data.contenido', '<p>Calle 1 # 2-3 | Soldadura básica</p>');
+    }
+
+    /** @test */
+    public function un_documento_que_no_conforma_la_matricula_usa_los_datos_actuales(): void
+    {
+        $constancia = DocTipoDocumento::factory()->create([
+            'codigo' => 'CONSTANCIA',
+            'entidad_type' => Matricula::class,
+            'conforma_matricula' => false,
+        ]);
+        $constancia->variables()->create(['variable_key' => 'direccion']);
+        DocPlantilla::factory()->activa('2020-01-01')->create([
+            'tipo_documento_id' => $constancia->id,
+            'contenido_html' => '<p>{{ direccion }}</p>',
+        ]);
+
+        $this->travelTo(Carbon::parse('2026-06-10 09:00:00'));
+        $matricula = Matricula::factory()->create(['fecha_matricula' => '2026-06-10', 'direccion' => 'Calle 1', 'status' => 0]);
+        $this->travelTo(Carbon::parse('2026-07-20 10:00:00'));
+        $matricula->update(['direccion' => 'Carrera 9']);
+
+        $this->actingAs($this->usuario)
+            ->getJson(route('documentacion.documentos.render', [
+                'tipo_documento_id' => $constancia->id,
+                'entidad_id' => $matricula->id,
+            ]))
+            ->assertOk()
+            ->assertJsonPath('data.contenido', '<p>Carrera 9</p>');
+    }
+
+    /** @test */
+    public function la_fecha_del_documento_de_matricula_es_la_fecha_de_la_matricula(): void
+    {
+        $this->habilitar(['documento.fecha', 'documento.fecha_larga']);
+        $this->plantillaActiva('2020-01-01', '<p>{{ documento.fecha }} / {{ documento.fecha_larga }}</p>');
+
+        $this->travelTo(Carbon::parse('2026-06-10 09:00:00'));
+        $matricula = Matricula::factory()->create(['fecha_matricula' => '2026-06-10', 'status' => 0]);
+        $this->travelTo(Carbon::parse('2026-09-01 10:00:00'));
+
+        $contenido = $this->render($matricula)->assertOk()->json('data.contenido');
+
+        $this->assertStringContainsString('10/06/2026', $contenido);
+        $this->assertStringContainsString('10 de junio de 2026', mb_strtolower($contenido));
+    }
+
+    /** @test */
+    public function el_documento_muestra_el_instituto_que_estaba_activo_el_dia_de_la_matricula(): void
+    {
+        $this->habilitar(['instituto.razon_social', 'instituto.nit']);
+        $this->plantillaActiva('2020-01-01', '<p>{{ instituto.razon_social }} NIT {{ instituto.nit }}</p>');
+
+        $this->travelTo(Carbon::parse('2026-01-05 08:00:00'));
+        $anterior = Instituto::factory()->create([
+            'razon_social' => 'Carmot Antigua S.A.S.', 'nit' => '900111111', 'digito_verificacion' => '1',
+        ]);
+        $this->travelTo(Carbon::parse('2026-06-10 09:00:00'));
+        $matricula = Matricula::factory()->create(['fecha_matricula' => '2026-06-10', 'status' => 0]);
+
+        // Cambio de razón social: se crea un instituto nuevo, que desactiva al anterior.
+        $this->travelTo(Carbon::parse('2026-09-01 10:00:00'));
+        Instituto::factory()->create(['razon_social' => 'Carmot Nueva S.A.S.', 'nit' => '900222222', 'digito_verificacion' => '2']);
+        $this->assertSame(0, $anterior->fresh()->status);
+
+        $this->render($matricula)
+            ->assertOk()
+            ->assertJsonPath('data.contenido', '<p>Carmot Antigua S.A.S. NIT 900111111-1</p>');
+    }
+
+    /** @test */
+    public function el_documento_muestra_los_datos_del_instituto_como_estaban_ese_dia(): void
+    {
+        $this->habilitar(['instituto.direccion_principal']);
+        $this->plantillaActiva('2020-01-01', '<p>{{ instituto.direccion_principal }}</p>');
+
+        $this->travelTo(Carbon::parse('2026-01-05 08:00:00'));
+        $instituto = Instituto::factory()->create(['direccion' => 'Calle Vieja 1']);
+        $this->travelTo(Carbon::parse('2026-06-10 09:00:00'));
+        $matricula = Matricula::factory()->create(['fecha_matricula' => '2026-06-10', 'status' => 0]);
+        $this->travelTo(Carbon::parse('2026-09-01 10:00:00'));
+        $instituto->update(['direccion' => 'Calle Nueva 9']);
+
+        $this->render($matricula)
+            ->assertOk()
+            ->assertJsonPath('data.contenido', '<p>Calle Vieja 1</p>');
+    }
+
+    /** @test */
+    public function el_pdf_de_un_documento_de_matricula_se_arma_con_los_datos_del_dia(): void
+    {
+        $this->habilitar(['direccion']);
+        $this->plantillaActiva('2020-01-01', '<p>Domicilio: {{ direccion }}</p>');
+
+        $this->travelTo(Carbon::parse('2026-06-10 09:00:00'));
+        $matricula = Matricula::factory()->create(['fecha_matricula' => '2026-06-10', 'direccion' => 'Calle 1 # 2-3', 'status' => 0]);
+        $this->travelTo(Carbon::parse('2026-07-20 10:00:00'));
+        $matricula->update(['direccion' => 'Carrera 9 # 8-7']);
+
+        $this->actingAs($this->usuario)
+            ->get(route('documentacion.documentos.pdf', [
+                'tipo_documento_id' => $this->tipo->id,
+                'entidad_id' => $matricula->id,
+            ]))
+            ->assertOk()
+            ->assertHeader('content-type', 'application/pdf');
+    }
+
+    // ─── Menores de edad ──────────────────────────────────────────────────────
+
+    /** @test */
+    public function el_contrato_de_un_menor_lo_firma_el_acudiente_y_el_de_un_mayor_el_estudiante(): void
+    {
+        $this->habilitar(['es_menor', 'contratante.nombre', 'contratante.rol', 'contratante.aclaracion_menor']);
+        $this->plantillaActiva(
+            '2020-01-01',
+            '<p>{{ contratante.rol }}: {{ contratante.nombre }}.{{ si es_menor }} {{ contratante.aclaracion_menor }}{{ /si }}{{ si no es_menor }} Mayor de edad.{{ /si }}</p>'
+        );
+
+        $menor = Matricula::factory()->create([
+            'fecha_nacimiento' => '2010-03-04', 'fecha_matricula' => '2026-06-10', 'status' => 0,
+            'nombre_contacto' => 'Marta Gómez', 'acudiente_parentesco' => 'Madre',
+            'acudiente_tipo_identificacion' => 'CC', 'acudiente_documento' => '52111222',
+        ]);
+        $mayor = Matricula::factory()->create(['fecha_nacimiento' => '1990-03-04', 'fecha_matricula' => '2026-06-10', 'status' => 0]);
+
+        $contenidoMenor = $this->render($menor)->assertOk()->json('data.contenido');
+        $contenidoMayor = $this->render($mayor)->assertOk()->json('data.contenido');
+
+        $this->assertStringContainsString('EL ACUDIENTE, en representación de '.$menor->estudiante->name.': Marta Gómez.', $contenidoMenor);
+        $this->assertStringContainsString('es menor de edad (16 años', $contenidoMenor);
+        $this->assertStringNotContainsString('Mayor de edad', $contenidoMenor);
+
+        $this->assertStringContainsString('EL ESTUDIANTE: '.$mayor->estudiante->name.'. Mayor de edad.', $contenidoMayor);
+        $this->assertStringNotContainsString('menor de edad (', $contenidoMayor);
+        $this->assertStringNotContainsString('{{', $contenidoMenor.$contenidoMayor);
     }
 }

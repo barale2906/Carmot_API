@@ -8,13 +8,14 @@ use App\Models\Academico\Curso;
 use App\Models\Academico\Grupo;
 use App\Models\Academico\Matricula;
 use App\Models\Academico\NotaEstudiante;
+use App\Models\Configuracion\Sede;
 use App\Models\Crm\Agenda;
 use App\Models\Crm\Referido;
 use App\Models\Crm\Seguimiento;
 use App\Models\Dashboard\Dashboard;
-use App\Models\Configuracion\Sede;
 use App\Models\Financiero\ReciboPago\ReciboPago;
 use App\Models\Inventarios\InvAlmacen;
+use App\Traits\RegistraCambios;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
@@ -33,26 +34,23 @@ use Spatie\Translatable\HasTranslations;
  * accessor `name` concatena los campos para compatibilidad con el resto
  * del sistema (relaciones, resources, reportes).
  *
- * @property int         $id
- * @property string      $primer_nombre    Primer nombre (obligatorio).
- * @property string|null $segundo_nombre   Segundo nombre (opcional).
- * @property string      $primer_apellido  Primer apellido (obligatorio).
+ * @property int $id
+ * @property string $primer_nombre Primer nombre (obligatorio).
+ * @property string|null $segundo_nombre Segundo nombre (opcional).
+ * @property string $primer_apellido Primer apellido (obligatorio).
  * @property string|null $segundo_apellido Segundo apellido (opcional).
- * @property string      $email            Correo electrónico (único).
- * @property string      $documento        Número de documento (único).
- * @property string      $password
+ * @property string $email Correo electrónico (único).
+ * @property string $documento Número de documento (único).
+ * @property string $password
  * @property \Carbon\Carbon|null $email_verified_at
  * @property \Carbon\Carbon|null $created_at
  * @property \Carbon\Carbon|null $updated_at
  * @property \Carbon\Carbon|null $deleted_at
- *
  * @property-read string $name             Nombre completo calculado (accessor).
- *
- * @package App\Models
  */
 class User extends Authenticatable
 {
-    use HasApiTokens, HasFactory, Notifiable, HasRoles, SoftDeletes, HasTranslations;
+    use HasApiTokens, HasFactory, HasRoles, HasTranslations, Notifiable, RegistraCambios, SoftDeletes;
 
     /**
      * Rol de los estudiantes: quien solo tiene este rol únicamente consulta su propia información.
@@ -77,6 +75,16 @@ class User extends Authenticatable
 
     public $translatable = [];
 
+    /**
+     * Solo los datos personales que se imprimen en los documentos llevan historial.
+     *
+     * @return array<int, string>
+     */
+    public function camposConHistorial(): ?array
+    {
+        return ['primer_nombre', 'segundo_nombre', 'primer_apellido', 'segundo_apellido', 'documento', 'email'];
+    }
+
     protected $hidden = [
         'password',
         'remember_token',
@@ -84,7 +92,7 @@ class User extends Authenticatable
 
     protected $casts = [
         'email_verified_at' => 'datetime',
-        'password'          => 'hashed',
+        'password' => 'hashed',
     ];
 
     // -------------------------------------------------------------------------
@@ -103,6 +111,22 @@ class User extends Authenticatable
             $this->primer_apellido,
             $this->segundo_apellido,
         ])));
+    }
+
+    /**
+     * Nombres de pila: primer y segundo nombre.
+     */
+    public function getNombresAttribute(): string
+    {
+        return trim(implode(' ', array_filter([$this->primer_nombre, $this->segundo_nombre])));
+    }
+
+    /**
+     * Apellidos: primer y segundo apellido.
+     */
+    public function getApellidosAttribute(): string
+    {
+        return trim(implode(' ', array_filter([$this->primer_apellido, $this->segundo_apellido])));
     }
 
     // -------------------------------------------------------------------------
@@ -170,8 +194,7 @@ class User extends Authenticatable
     /**
      * Búsqueda por nombres, apellidos, correo o documento.
      *
-     * @param \Illuminate\Database\Eloquent\Builder $query
-     * @param string|null $texto
+     * @param  \Illuminate\Database\Eloquent\Builder  $query
      * @return \Illuminate\Database\Eloquent\Builder
      */
     public function scopeBuscar($query, ?string $texto)
@@ -191,7 +214,7 @@ class User extends Authenticatable
      * Personal del instituto: usuarios con al menos un rol distinto de alumno
      * (los responsables de activos, por ejemplo, no pueden ser estudiantes, F15).
      *
-     * @param \Illuminate\Database\Eloquent\Builder $query
+     * @param  \Illuminate\Database\Eloquent\Builder  $query
      * @return \Illuminate\Database\Eloquent\Builder
      */
     public function scopePersonal($query)
@@ -202,9 +225,6 @@ class User extends Authenticatable
     /**
      * Regla de validación: el usuario indicado debe ser del personal (p. ej. el asesor de un
      * lead, N07). Se usa junto a `exists:users,id`.
-     *
-     * @param string $mensaje
-     * @return \Closure
      */
     public static function reglaPersonal(string $mensaje): \Closure
     {
@@ -219,7 +239,7 @@ class User extends Authenticatable
      * Estudiantes: quien no es personal (rol alumno o sin roles) o el personal que tiene
      * alguna matrícula. Deja fuera al personal y a los superusuarios que no estudian (N01).
      *
-     * @param \Illuminate\Database\Eloquent\Builder $query
+     * @param  \Illuminate\Database\Eloquent\Builder  $query
      * @return \Illuminate\Database\Eloquent\Builder
      */
     public function scopeEstudiantes($query)
@@ -331,8 +351,6 @@ class User extends Authenticatable
 
     /**
      * Almacenes a los que tiene acceso el usuario como cajero.
-     *
-     * @return BelongsToMany
      */
     public function almacenes(): BelongsToMany
     {

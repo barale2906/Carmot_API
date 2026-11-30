@@ -8,11 +8,15 @@ use App\Http\Requests\Api\Academico\Documentacion\CloneDocPlantillaRequest;
 use App\Http\Requests\Api\Academico\Documentacion\PrevisualizarDocPlantillaRequest;
 use App\Http\Requests\Api\Academico\Documentacion\StoreDocPlantillaRequest;
 use App\Http\Requests\Api\Academico\Documentacion\SyncDocPlantillaBloquesRequest;
+use App\Http\Requests\Api\Academico\Documentacion\SyncDocPlantillaFirmasRequest;
 use App\Http\Requests\Api\Academico\Documentacion\UpdateDocPlantillaRequest;
+use App\Http\Resources\Api\Academico\Documentacion\DocFirmanteResource;
 use App\Http\Resources\Api\Academico\Documentacion\DocPlantillaResource;
+use App\Models\Academico\Documentacion\DocFirmante;
 use App\Models\Academico\Documentacion\DocPlantilla;
 use App\Services\Academico\Documentacion\DocBloqueRenderService;
 use App\Services\Academico\Documentacion\DocGeneracionService;
+use App\Services\Academico\Documentacion\DocMarcadoresService;
 use App\Services\Academico\Documentacion\DocPlantillaPublicacionService;
 use App\Services\Academico\Documentacion\DocVariableResolverService;
 use Carbon\Carbon;
@@ -32,7 +36,7 @@ class DocPlantillaController extends Controller
 {
     /** Columnas del listado; excluye el contenido para no arrastrar el HTML completo. */
     private const COLUMNAS_LISTADO = [
-        'id', 'tipo_documento_id', 'nombre', 'version', 'status',
+        'id', 'tipo_documento_id', 'nombre', 'titulo', 'version', 'status',
         'fecha_inicio', 'fecha_fin', 'version_anterior_id', 'creado_por',
         'created_at', 'updated_at', 'deleted_at',
     ];
@@ -44,17 +48,19 @@ class DocPlantillaController extends Controller
      * @param  DocVariableResolverService  $variables  Catálogo de variables del sistema.
      * @param  DocBloqueRenderService  $bloques  Catálogo y armado de los bloques.
      * @param  DocGeneracionService  $generacion  Previsualización del contenido.
+     * @param  DocMarcadoresService  $marcadores  Validación de los marcadores de firma, huella y foto.
      */
     public function __construct(
         private DocPlantillaPublicacionService $publicacion,
         private DocVariableResolverService $variables,
         private DocBloqueRenderService $bloques,
-        private DocGeneracionService $generacion
+        private DocGeneracionService $generacion,
+        private DocMarcadoresService $marcadores
     ) {
         $this->middleware('permission:aca_docPlantillas')
-            ->only(['index', 'show', 'filters', 'bloquesDisponibles', 'previsualizar']);
+            ->only(['index', 'show', 'filters', 'bloquesDisponibles', 'firmas', 'previsualizar']);
         $this->middleware('permission:aca_docPlantillaCrear')->only(['store']);
-        $this->middleware('permission:aca_docPlantillaEditar')->only(['update', 'sincronizarBloques']);
+        $this->middleware('permission:aca_docPlantillaEditar')->only(['update', 'sincronizarBloques', 'sincronizarFirmas']);
         $this->middleware('permission:aca_docPlantillaAprobar')->only(['aprobar', 'activar']);
         $this->middleware('permission:aca_docPlantillaClonar')->only(['clonar']);
         $this->middleware('permission:aca_docPlantillaInactivar')
@@ -102,6 +108,7 @@ class DocPlantillaController extends Controller
         $plantilla = DocPlantilla::create([
             'tipo_documento_id' => $request->integer('tipo_documento_id'),
             'nombre' => $request->string('nombre'),
+            'titulo' => $request->input('titulo'),
             'contenido_html' => $request->input('contenido_html'),
             'version' => DocPlantilla::siguienteVersion($request->integer('tipo_documento_id')),
             'status' => DocPlantilla::STATUS_EN_PROCESO,
@@ -120,7 +127,7 @@ class DocPlantillaController extends Controller
     public function show(DocPlantilla $plantilla): JsonResponse
     {
         return response()->json([
-            'data' => new DocPlantillaResource($plantilla->load(['tipoDocumento', 'creador'])),
+            'data' => new DocPlantillaResource($plantilla->load(['tipoDocumento', 'creador', 'firmas'])),
         ]);
     }
 
@@ -139,7 +146,7 @@ class DocPlantillaController extends Controller
             ], 422);
         }
 
-        $plantilla->update($request->only(['nombre', 'contenido_html']));
+        $plantilla->update($request->only(['nombre', 'titulo', 'contenido_html']));
 
         return response()->json([
             'message' => 'Versión de plantilla actualizada exitosamente.',
@@ -171,6 +178,30 @@ class DocPlantillaController extends Controller
             return response()->json([
                 'message' => 'El contenido usa variables que no están habilitadas para este tipo de documento.',
                 'variables' => $noHabilitadas,
+            ], 422);
+        }
+
+        $sinAprobar = $plantilla->firmas()->with('firmante')->get()
+            ->filter(fn ($firma) => $firma->firmante && $firma->firmante->status !== DocFirmante::STATUS_APROBADO)
+            ->map(fn ($firma) => $firma->etiqueta)
+            ->values();
+
+        if ($sinAprobar->isNotEmpty()) {
+            return response()->json([
+                'message' => 'Hay espacios de firma con un firmante que ya no está aprobado. Elija un firmante vigente.',
+                'firmas' => $sinAprobar,
+            ], 422);
+        }
+
+        $erroresDeContenido = array_merge(
+            $this->variables->erroresDeCondicionales($plantilla->contenido_html),
+            $this->marcadores->erroresDeMarcadores($plantilla->contenido_html, $plantilla)
+        );
+
+        if ($erroresDeContenido) {
+            return response()->json([
+                'message' => 'El contenido tiene condicionales o marcadores de firma mal escritos.',
+                'errores' => $erroresDeContenido,
             ], 422);
         }
 
@@ -243,6 +274,7 @@ class DocPlantillaController extends Controller
             $nueva = DocPlantilla::create([
                 'tipo_documento_id' => $plantilla->tipo_documento_id,
                 'nombre' => $request->string('nombre'),
+                'titulo' => $request->input('titulo', $plantilla->titulo),
                 'contenido_html' => $request->input('contenido_html', $plantilla->contenido_html),
                 'version' => DocPlantilla::siguienteVersion($plantilla->tipo_documento_id),
                 'status' => DocPlantilla::STATUS_EN_PROCESO,
@@ -254,12 +286,16 @@ class DocPlantillaController extends Controller
                 $nueva->bloques()->create($bloque->only(['bloque_key', 'columnas', 'titulos', 'mostrar_resumen']));
             }
 
+            foreach ($plantilla->firmas as $firma) {
+                $nueva->firmas()->create($firma->only(['clave', 'etiqueta', 'rol', 'firmante_id', 'con_huella', 'orden']));
+            }
+
             return $nueva;
         });
 
         return response()->json([
             'message' => 'Versión de plantilla clonada exitosamente.',
-            'data' => new DocPlantillaResource($nueva->load('tipoDocumento')),
+            'data' => new DocPlantillaResource($nueva->load(['tipoDocumento', 'firmas'])),
         ], 201);
     }
 
@@ -327,6 +363,75 @@ class DocPlantillaController extends Controller
     }
 
     /**
+     * Espacios de firma de la versión: quién firma el documento.
+     *
+     * Cada espacio trae su rol, si lleva huella y, en los de funcionario, el firmante aprobado
+     * con su cargo (nunca la firma ni la huella).
+     */
+    public function firmas(DocPlantilla $plantilla): JsonResponse
+    {
+        return response()->json([
+            'data' => $this->firmasDe($plantilla),
+        ]);
+    }
+
+    /**
+     * Define quién firma una versión de plantilla.
+     *
+     * Reemplaza la lista completa de espacios. Solo se permite en versiones En Proceso:
+     * cambiar quién firma un documento es un cambio de diseño y pasa por el mismo flujo de
+     * aprobación que el texto. Así, para cambiar al representante legal se clona la versión,
+     * se elige al firmante nuevo y se activa con la fecha del cambio: las matrículas anteriores
+     * conservan al representante de su fecha.
+     */
+    public function sincronizarFirmas(SyncDocPlantillaFirmasRequest $request, DocPlantilla $plantilla): JsonResponse
+    {
+        if ($plantilla->status !== DocPlantilla::STATUS_EN_PROCESO) {
+            return response()->json([
+                'message' => 'Solo se pueden configurar las firmas de versiones en estado "En Proceso".',
+            ], 422);
+        }
+
+        DB::transaction(function () use ($request, $plantilla) {
+            $plantilla->firmas()->delete();
+
+            foreach (array_values($request->input('firmas', [])) as $indice => $firma) {
+                $plantilla->firmas()->create([
+                    'clave' => $firma['clave'],
+                    'etiqueta' => $firma['etiqueta'],
+                    'rol' => $firma['rol'],
+                    'firmante_id' => $firma['firmante_id'] ?? null,
+                    'con_huella' => $firma['con_huella'] ?? false,
+                    'orden' => $firma['orden'] ?? $indice,
+                ]);
+            }
+        });
+
+        return response()->json([
+            'message' => 'Firmas de la plantilla actualizadas exitosamente.',
+            'data' => $this->firmasDe($plantilla),
+        ]);
+    }
+
+    /**
+     * Espacios de firma de una versión, con los datos públicos de su firmante.
+     *
+     * @return array<int, array<string, mixed>>
+     */
+    private function firmasDe(DocPlantilla $plantilla): array
+    {
+        return $plantilla->firmas()->with('firmante')->get()->map(fn ($firma) => [
+            'clave' => $firma->clave,
+            'etiqueta' => $firma->etiqueta,
+            'rol' => $firma->rol,
+            'con_huella' => $firma->con_huella,
+            'orden' => $firma->orden,
+            'firmante_id' => $firma->firmante_id,
+            'firmante' => $firma->firmante ? new DocFirmanteResource($firma->firmante) : null,
+        ])->all();
+    }
+
+    /**
      * Previsualiza el contenido de una versión con datos reales.
      *
      * Devuelve el HTML con variables y bloques ya resueltos, sin registrar la
@@ -345,6 +450,7 @@ class DocPlantillaController extends Controller
             'data' => [
                 'plantilla_id' => $plantilla->id,
                 'version' => $plantilla->version,
+                'titulo' => $plantilla->tituloImpreso(),
                 'contenido' => $this->generacion->renderizar($plantilla, $entidad, $request->user()),
             ],
         ]);

@@ -20,13 +20,13 @@ class DocVariableResolverServiceTest extends TestCase
     {
         parent::setUp();
 
-        $this->resolver = new DocVariableResolverService(new NumeroALetrasService());
+        $this->resolver = new DocVariableResolverService(new NumeroALetrasService);
     }
 
     /** @test */
     public function convierte_valores_a_letras(): void
     {
-        $servicio = new NumeroALetrasService();
+        $servicio = new NumeroALetrasService;
 
         $this->assertSame('CERO PESOS M/CTE', $servicio->convertir(0));
         $this->assertSame('CIEN PESOS M/CTE', $servicio->convertir(100));
@@ -44,6 +44,62 @@ class DocVariableResolverServiceTest extends TestCase
             'DOS MILLONES QUINIENTOS MIL PESOS CON CINCUENTA CENTAVOS M/CTE',
             $servicio->convertir(2500000.50)
         );
+    }
+
+    /** @test */
+    public function convierte_decimales_a_letras(): void
+    {
+        $servicio = new NumeroALetrasService;
+
+        $this->assertSame('CIENTO VEINTE', $servicio->decimalALetras(120));
+        $this->assertSame('CIENTO VEINTE COMA CINCO', $servicio->decimalALetras(120.5));
+        $this->assertSame('CERO COMA VEINTICINCO', $servicio->decimalALetras(0.25));
+        $this->assertSame('DOS COMA CERO CINCO', $servicio->decimalALetras(2.05));
+        $this->assertSame('MENOS TRES COMA CINCO', $servicio->decimalALetras(-3.5));
+    }
+
+    /** @test */
+    public function deriva_las_variantes_escritas_sin_pisar_las_declaradas(): void
+    {
+        $definiciones = $this->resolver->definiciones(Matricula::class);
+
+        $this->assertSame('money_letras', $definiciones['monto_letras']['type']);
+        $this->assertSame('monto', $definiciones['monto_letras']['origen']);
+        $this->assertSame('Valor total de la matrícula (en letras)', $definiciones['monto_letras']['label']);
+        $this->assertSame('integer_letras', $definiciones['numero_cuotas_letras']['type']);
+        $this->assertSame('decimal_letras', $definiciones['curso.duracion_letras']['type']);
+        $this->assertSame('date_larga', $definiciones['fecha_matricula_larga']['type']);
+        $this->assertArrayNotHasKey('monto_letras_letras', $definiciones);
+        $this->assertArrayNotHasKey('observaciones_letras', $definiciones);
+    }
+
+    /** @test */
+    public function las_variables_globales_del_instituto_derivan_la_fecha_larga(): void
+    {
+        $globales = $this->resolver->globales();
+
+        $this->assertArrayHasKey('instituto.razon_social', $globales);
+        $this->assertArrayHasKey('instituto.resolucion_fecha_larga', $globales);
+        $this->assertSame('date_larga', $globales['instituto.resolucion_fecha_larga']['type']);
+        $this->assertSame('instituto.resolucion_fecha', $globales['instituto.resolucion_fecha_larga']['origen']);
+        // Lo declarado a mano no se pisa.
+        $this->assertSame('Fecha de generación (en texto)', $globales['documento.fecha_larga']['label']);
+
+        $valores = $this->resolver->resolver(
+            ['instituto.resolucion_fecha_larga'],
+            null,
+            ['instituto' => ['resolucion_fecha' => '2021-03-02']]
+        );
+
+        $this->assertStringContainsString('2021', $valores['instituto.resolucion_fecha_larga']);
+        $this->assertStringContainsString('marzo', mb_strtolower($valores['instituto.resolucion_fecha_larga']));
+    }
+
+    /** @test */
+    public function formatea_un_decimal_en_letras(): void
+    {
+        $this->assertSame('CIENTO VEINTE COMA CINCO', $this->resolver->formatear(120.5, 'decimal_letras'));
+        $this->assertSame('', $this->resolver->formatear(null, 'decimal_letras'));
     }
 
     /** @test */
@@ -70,9 +126,9 @@ class DocVariableResolverServiceTest extends TestCase
     /** @test */
     public function resuelve_y_formatea_valores_de_la_entidad(): void
     {
-        $matricula                  = new Matricula();
-        $matricula->monto           = 1250000;
-        $matricula->numero_cuotas   = 6;
+        $matricula = new Matricula;
+        $matricula->monto = 1250000;
+        $matricula->numero_cuotas = 6;
         $matricula->fecha_matricula = '2026-01-15';
 
         $valores = $this->resolver->resolver(
@@ -144,17 +200,16 @@ class DocVariableResolverServiceTest extends TestCase
     /**
      * Matrícula en memoria con el cuadro de cartera indicado.
      *
-     * @param array<int, array{0: int, 1: string, 2?: string}> $cuotas [numero_cuota, fecha_vencimiento, estado]
-     * @return Matricula
+     * @param  array<int, array{0: int, 1: string, 2?: string}>  $cuotas  [numero_cuota, fecha_vencimiento, estado]
      */
     private function matriculaConCartera(array $cuotas): Matricula
     {
-        $matricula = new Matricula();
+        $matricula = new Matricula;
         $matricula->setRelation('carteras', new Collection(array_map(
             fn (array $cuota) => new Cartera([
-                'numero_cuota'      => $cuota[0],
+                'numero_cuota' => $cuota[0],
                 'fecha_vencimiento' => $cuota[1],
-                'status'            => Cartera::getStatusKey($cuota[2] ?? 'Activa'),
+                'status' => Cartera::getStatusKey($cuota[2] ?? 'Activa'),
             ]),
             $cuotas
         )));
@@ -231,5 +286,77 @@ class DocVariableResolverServiceTest extends TestCase
             ['dia_pago' => '', 'dia_pago_letras' => ''],
             $this->resolver->resolver(['dia_pago', 'dia_pago_letras'], $matricula)
         );
+    }
+
+    // ─── Condicionales {{ si … }} ─────────────────────────────────────────────
+
+    /** @test */
+    public function el_condicional_conserva_el_texto_solo_si_la_variable_tiene_valor(): void
+    {
+        $contenido = '<p>A{{ si es_menor }} menor{{ /si }}{{ si no es_menor }} mayor{{ /si }}.</p>';
+
+        $this->assertSame('<p>A menor.</p>', $this->resolver->renderizar($contenido, ['es_menor' => 'Sí']));
+        $this->assertSame('<p>A mayor.</p>', $this->resolver->renderizar($contenido, ['es_menor' => 'No']));
+    }
+
+    /** @test */
+    public function el_condicional_trata_vacio_cero_y_no_como_falso(): void
+    {
+        $contenido = '{{ si x }}SI{{ /si }}{{ si no x }}NO{{ /si }}';
+
+        foreach (['', '0', 'No', 'no', ' '] as $falso) {
+            $this->assertSame('NO', $this->resolver->renderizar($contenido, ['x' => $falso]), "«{$falso}»");
+        }
+
+        foreach (['Sí', '1', 'texto', '10'] as $verdadero) {
+            $this->assertSame('SI', $this->resolver->renderizar($contenido, ['x' => $verdadero]), "«{$verdadero}»");
+        }
+
+        $this->assertSame('NO', $this->resolver->renderizar($contenido, []), 'Variable desconocida = falso.');
+    }
+
+    /** @test */
+    public function los_condicionales_se_pueden_anidar_y_resolver_variables_dentro(): void
+    {
+        $contenido = '{{ si a }}[{{ nombre }}{{ si b }} y B{{ /si }}{{ si no b }} sin B{{ /si }}]{{ /si }}';
+
+        $this->assertSame('[Ana y B]', $this->resolver->renderizar($contenido, ['a' => 'Sí', 'b' => 'Sí', 'nombre' => 'Ana']));
+        $this->assertSame('[Ana sin B]', $this->resolver->renderizar($contenido, ['a' => 'Sí', 'b' => 'No', 'nombre' => 'Ana']));
+        $this->assertSame('', $this->resolver->renderizar($contenido, ['a' => 'No', 'b' => 'Sí', 'nombre' => 'Ana']));
+    }
+
+    /** @test */
+    public function el_condicional_admite_html_y_saltos_de_linea_en_su_interior(): void
+    {
+        $contenido = '<div>{{ si x }}
+<p>Texto</p>
+{{ /si }}</div>';
+
+        $this->assertSame('<div>
+<p>Texto</p>
+</div>', $this->resolver->renderizar($contenido, ['x' => 'Sí']));
+    }
+
+    /** @test */
+    public function detecta_condicionales_mal_formados(): void
+    {
+        $this->assertSame([], $this->resolver->erroresDeCondicionales('{{ si a }}x{{ si no b }}y{{ /si }}{{ /si }}'));
+        $this->assertSame([], $this->resolver->erroresDeCondicionales('Sin condicionales {{ variable }}'));
+
+        $this->assertNotEmpty($this->resolver->erroresDeCondicionales('{{ si a }}sin cerrar'), 'Sin cierre');
+        $this->assertNotEmpty($this->resolver->erroresDeCondicionales('sin abrir{{ /si }}'), 'Sin apertura');
+        $this->assertNotEmpty($this->resolver->erroresDeCondicionales('{{ si }}x{{ /si }}'), 'Sin variable');
+        $this->assertNotEmpty($this->resolver->erroresDeCondicionales('{{ si a b }}x{{ /si }}'), 'Texto de más');
+        $this->assertNotEmpty($this->resolver->erroresDeCondicionales('{{ si a }}{{ si b }}x{{ /si }}'), 'Falta un cierre');
+    }
+
+    /** @test */
+    public function el_catalogo_trae_las_variables_de_menores_y_la_edad_en_letras(): void
+    {
+        $claves = array_column($this->resolver->catalogo(Matricula::class), 'clave');
+
+        foreach (['es_menor', 'edad', 'edad_letras', 'acudiente_documento', 'contratante.nombre', 'contratante.rol', 'contratante.aclaracion_menor'] as $clave) {
+            $this->assertContains($clave, $claves);
+        }
     }
 }

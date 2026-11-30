@@ -11,6 +11,7 @@ use App\Traits\HasFilterScopes;
 use App\Traits\HasGenericScopes;
 use App\Traits\HasRelationScopes;
 use App\Traits\HasSortingScopes;
+use App\Traits\RegistraCambios;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -42,7 +43,6 @@ use Illuminate\Database\Eloquent\SoftDeletes;
  * @property \Carbon\Carbon $created_at Fecha de creación
  * @property \Carbon\Carbon $updated_at Fecha de última actualización
  * @property \Carbon\Carbon|null $deleted_at Fecha de eliminación (soft delete)
- *
  * @property-read \App\Models\Configuracion\Sede $sede Sede a la que pertenece
  * @property-read \App\Models\Academico\Curso $curso Curso al que pertenece
  * @property-read \Illuminate\Database\Eloquent\Collection|\App\Models\Academico\Grupo[] $grupos Grupos asociados al ciclo
@@ -51,11 +51,21 @@ use Illuminate\Database\Eloquent\SoftDeletes;
  */
 class Ciclo extends Model
 {
-    use HasFactory, SoftDeletes, HasGenericScopes, HasFilterScopes, HasCicloFilterScopes, HasSortingScopes, HasRelationScopes, HasActiveStatus {
+    use HasActiveStatus, HasCicloFilterScopes, HasFactory, HasFilterScopes, HasGenericScopes, HasRelationScopes, HasSortingScopes, RegistraCambios, SoftDeletes {
         HasCicloFilterScopes::scopeWithFilters insteadof HasFilterScopes;
     }
 
     protected $guarded = ['id', 'created_at', 'updated_at'];
+
+    /**
+     * El contador de inscritos cambia con cada matrícula y no afecta a los documentos.
+     *
+     * @return array<int, string>
+     */
+    public function camposSinHistorial(): array
+    {
+        return ['inscritos'];
+    }
 
     protected $dates = ['deleted_at'];
 
@@ -79,8 +89,6 @@ class Ciclo extends Model
     /**
      * Relación con Sede (muchos a uno).
      * Un ciclo pertenece a una sede.
-     *
-     * @return BelongsTo
      */
     public function sede(): BelongsTo
     {
@@ -90,8 +98,6 @@ class Ciclo extends Model
     /**
      * Relación con Curso (muchos a uno).
      * Un ciclo pertenece a un curso.
-     *
-     * @return BelongsTo
      */
     public function curso(): BelongsTo
     {
@@ -101,8 +107,6 @@ class Ciclo extends Model
     /**
      * Relación con Grupo (muchos a muchos).
      * Un ciclo puede tener múltiples grupos.
-     *
-     * @return BelongsToMany
      */
     public function grupos(): BelongsToMany
     {
@@ -115,8 +119,6 @@ class Ciclo extends Model
     /**
      * Relación con AsistenciaClaseProgramada (uno a muchos).
      * Un ciclo puede tener múltiples clases programadas.
-     *
-     * @return HasMany
      */
     public function clasesProgramadas(): HasMany
     {
@@ -126,8 +128,6 @@ class Ciclo extends Model
     /**
      * Relación con Asistencia (uno a muchos).
      * Un ciclo puede tener múltiples asistencias registradas.
-     *
-     * @return HasMany
      */
     public function asistencias(): HasMany
     {
@@ -136,8 +136,6 @@ class Ciclo extends Model
 
     /**
      * Matrículas del ciclo (uno a muchos).
-     *
-     * @return HasMany
      */
     public function matriculas(): HasMany
     {
@@ -146,8 +144,6 @@ class Ciclo extends Model
 
     /**
      * Usuario que cerró las notas del ciclo.
-     *
-     * @return BelongsTo
      */
     public function notasCerradasPor(): BelongsTo
     {
@@ -156,8 +152,6 @@ class Ciclo extends Model
 
     /**
      * Historial de cierres y reaperturas de notas, del más reciente al más antiguo.
-     *
-     * @return HasMany
      */
     public function cierresNotas(): HasMany
     {
@@ -166,8 +160,6 @@ class Ciclo extends Model
 
     /**
      * Indica si las notas del ciclo están cerradas.
-     *
-     * @return bool
      */
     public function notasCerradas(): bool
     {
@@ -177,7 +169,7 @@ class Ciclo extends Model
     /**
      * Scope de ciclos con las notas cerradas.
      *
-     * @param \Illuminate\Database\Eloquent\Builder $query
+     * @param  \Illuminate\Database\Eloquent\Builder  $query
      * @return \Illuminate\Database\Eloquent\Builder
      */
     public function scopeConNotasCerradas($query)
@@ -206,7 +198,7 @@ class Ciclo extends Model
      */
     public function scopeSearch($query, $search)
     {
-        return $query->where('nombre', 'like', '%' . $search . '%');
+        return $query->where('nombre', 'like', '%'.$search.'%');
     }
 
     /**
@@ -222,7 +214,7 @@ class Ciclo extends Model
             'curso_id',
             'inscritos',
             'created_at',
-            'updated_at'
+            'updated_at',
         ];
     }
 
@@ -273,15 +265,13 @@ class Ciclo extends Model
         $fechaFinCalculada = app(CalendarioGrupoService::class)->calcularYAsignarFechas($this);
 
         if ($fechaFinCalculada) {
-            $this->fecha_fin     = $fechaFinCalculada;
+            $this->fecha_fin = $fechaFinCalculada;
             $this->duracion_dias = $this->fecha_inicio->diffInDays($fechaFinCalculada);
         }
     }
 
     /**
      * Obtiene la duración estimada del ciclo en días.
-     *
-     * @return int
      */
     public function getDuracionEstimadaAttribute(): int
     {
@@ -298,8 +288,6 @@ class Ciclo extends Model
 
     /**
      * Obtiene el total de horas del ciclo basado en los módulos de los grupos.
-     *
-     * @return int
      */
     public function getTotalHorasAttribute(): int
     {
@@ -310,8 +298,6 @@ class Ciclo extends Model
 
     /**
      * Obtiene las horas por semana del ciclo.
-     *
-     * @return int
      */
     public function getHorasPorSemanaAttribute(): int
     {
@@ -322,21 +308,18 @@ class Ciclo extends Model
 
     /**
      * Verifica si el ciclo está en curso.
-     *
-     * @return bool
      */
     public function getEnCursoAttribute(): bool
     {
         $ahora = now();
+
         return $this->fecha_inicio &&
                $this->fecha_inicio <= $ahora &&
-               (!$this->fecha_fin || $this->fecha_fin >= $ahora);
+               (! $this->fecha_fin || $this->fecha_fin >= $ahora);
     }
 
     /**
      * Verifica si el ciclo ha finalizado.
-     *
-     * @return bool
      */
     public function getFinalizadoAttribute(): bool
     {
@@ -345,8 +328,6 @@ class Ciclo extends Model
 
     /**
      * Verifica si el ciclo está por iniciar.
-     *
-     * @return bool
      */
     public function getPorIniciarAttribute(): bool
     {
@@ -356,8 +337,7 @@ class Ciclo extends Model
     /**
      * Asigna grupos al ciclo con orden específico.
      *
-     * @param array $gruposConOrden Array de grupos con su orden: [['grupo_id' => 1, 'orden' => 1], ...]
-     * @return void
+     * @param  array  $gruposConOrden  Array de grupos con su orden: [['grupo_id' => 1, 'orden' => 1], ...]
      */
     public function asignarGruposConOrden(array $gruposConOrden): void
     {
@@ -367,7 +347,7 @@ class Ciclo extends Model
             $datosPivot[$grupo['grupo_id']] = [
                 'orden' => $grupo['orden'],
                 'created_at' => now(),
-                'updated_at' => now()
+                'updated_at' => now(),
             ];
         }
 
@@ -377,42 +357,39 @@ class Ciclo extends Model
     /**
      * Actualiza el orden de un grupo específico.
      *
-     * @param int $grupoId ID del grupo
-     * @param int $nuevoOrden Nuevo orden del grupo
-     * @return bool
+     * @param  int  $grupoId  ID del grupo
+     * @param  int  $nuevoOrden  Nuevo orden del grupo
      */
     public function actualizarOrdenGrupo(int $grupoId, int $nuevoOrden): bool
     {
         return $this->grupos()->updateExistingPivot($grupoId, [
             'orden' => $nuevoOrden,
-            'updated_at' => now()
+            'updated_at' => now(),
         ]) > 0;
     }
 
     /**
      * Reordena todos los grupos del ciclo.
      *
-     * @param array $nuevoOrden Array con los IDs de grupos en el nuevo orden
-     * @return void
+     * @param  array  $nuevoOrden  Array con los IDs de grupos en el nuevo orden
      */
     public function reordenarGrupos(array $nuevoOrden): void
     {
         foreach ($nuevoOrden as $index => $grupoId) {
             $this->grupos()->updateExistingPivot($grupoId, [
                 'orden' => $index + 1,
-                'updated_at' => now()
+                'updated_at' => now(),
             ]);
         }
     }
 
     /**
      * Obtiene el siguiente orden disponible para un nuevo grupo.
-     *
-     * @return int
      */
     public function getSiguienteOrden(): int
     {
         $maxOrden = $this->grupos()->max('ciclo_grupo.orden');
+
         return ($maxOrden ?? 0) + 1;
     }
 
@@ -420,14 +397,12 @@ class Ciclo extends Model
      * Obtiene información detallada del cronograma del ciclo.
      * Incluye las sesiones laborables reales de cada grupo dentro de su rango
      * y los días no laborables que se omitieron.
-     *
-     * @return array
      */
     public function getCronogramaAttribute(): array
     {
-        $gruposOrdenados   = $this->grupos()->with(['modulo', 'horarios'])->orderBy('ciclo_grupo.orden')->get();
+        $gruposOrdenados = $this->grupos()->with(['modulo', 'horarios'])->orderBy('ciclo_grupo.orden')->get();
         $calendarioLaboral = app(CalendarioLaboralService::class);
-        $cronograma        = [];
+        $cronograma = [];
 
         foreach ($gruposOrdenados as $grupo) {
             $sesiones = 0;
@@ -479,19 +454,19 @@ class Ciclo extends Model
      * y sin terminar, o terminados hace a lo sumo `academico.dias_cierre_ciclo` días
      * (plazo para la asistencia de la última clase y el cierre de notas, N17).
      *
-     * @param \Illuminate\Database\Eloquent\Builder $query
+     * @param  \Illuminate\Database\Eloquent\Builder  $query
      * @return \Illuminate\Database\Eloquent\Builder
      */
     public function scopeAbiertosParaRegistro($query)
     {
-        $hoy    = now()->toDateString();
+        $hoy = now()->toDateString();
         $limite = now()->subDays(config('academico.dias_cierre_ciclo'))->toDateString();
 
         return $query->where('status', 1)
             ->where('fecha_inicio', '<=', $hoy)
             ->where(function ($q) use ($limite) {
                 $q->whereNull('fecha_fin')
-                  ->orWhere('fecha_fin', '>=', $limite);
+                    ->orWhere('fecha_fin', '>=', $limite);
             });
     }
 }

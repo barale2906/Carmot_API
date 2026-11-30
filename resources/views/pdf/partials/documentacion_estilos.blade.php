@@ -17,6 +17,8 @@
        cuerpo se partan en una página por fila (páginas casi en blanco). */
     /* El número "página / total" lo dibuja DocPdfService::numerarPaginas (dompdf no soporta counter(pages)). */
 
+    .salto { page-break-before: always; }
+
     .titulo { text-align: center; font-size: 15px; font-weight: bold;
               text-transform: uppercase; margin-bottom: 18px; }
 
@@ -30,4 +32,25 @@
     .bloque-tabla thead th { background: #f0f0f0; text-align: left; }
     .bloque-tabla tfoot th { background: #f7f7f7; text-align: left; }
     .bloque-vacio { color: #777; font-style: italic; }
+
+    /* Hoja de matrícula y demás documentos en tablas (dompdf: sin flex/grid; dentro de las celdas solo
+       elementos en línea separados con <br>, porque los de bloque repiten páginas en blanco con
+       encabezado y pie fijos). El prefijo .contenido gana a las reglas genéricas de las tablas. */
+    .contenido table.hoja-cabecera, .contenido table.hoja-campos, .contenido table.hoja-firmas { width: 100%; border-collapse: collapse; }
+    .contenido .hoja-cabecera td { vertical-align: top; padding: 0 0 6px 0; border: 0; }
+    .contenido .hoja-cabecera .derecha { text-align: right; }
+    .hoja-codigo { font-size: 13px; font-weight: bold; color: #213360; }
+    .hoja-sub { font-size: 10px; color: #555; }
+    .contenido .hoja-seccion { margin-top: 6px; padding: 2px 0; font-size: 10px; font-weight: bold;
+                               text-transform: uppercase; color: #213360; border-bottom: 1px solid #213360; }
+    .contenido .hoja-campos td { width: 25%; vertical-align: top; padding: 2px 4px; font-size: 10px;
+                                 border: 0; border-bottom: 1px solid #eee; }
+    .contenido .hoja-campos td span { font-size: 8px; color: #777; }
+    .contenido .hoja-campos.resaltado td { background: #eef3fb; }
+    .contenido .hoja-firmas { margin-top: 10px; page-break-inside: avoid; }
+    .contenido .hoja-firmas td { vertical-align: bottom; padding: 0 6px; border: 0; }
+    .contenido .hoja-firmas .caja { width: 72px; height: 94px; border: 1px solid #ccc; padding: 0; }
+    .contenido .hoja-firmas .rotulo { font-size: 9px; padding-top: 2px; }
+    .contenido .hoja-firmas .firma { width: 32%; border-top: 1px solid #555; padding-top: 3px; font-size: 10px; vertical-align: top; }
+    .contenido .hoja-firmas .firma span { font-size: 9px; color: #777; }
 </style>
