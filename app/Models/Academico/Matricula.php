@@ -47,11 +47,11 @@ use Illuminate\Database\Eloquent\SoftDeletes;
  * @property float|null $valor_cuota
  * @property int|null $numero_cuotas Número de cuotas, tomado del precio de lista vinculado
  * @property string|null $observaciones
- * @property string|null $tipo_identificacion CC | CE | TI | RC | PA | OT
+ * @property string|null $tipo_identificacion CC | CE | TI | RC | PA | PT | OT
  * @property string|null $departamento_expedicion
  * @property string|null $ciudad_expedicion
  * @property string|null $fecha_nacimiento
- * @property string|null $genero M | F | O
+ * @property string|null $genero M | F | N | T | O
  * @property string|null $estado_civil SO | CA | UL | DI | VI | SE
  * @property string|null $grupo_sanguineo A | B | AB | O
  * @property string|null $rh P | N
@@ -59,11 +59,13 @@ use Illuminate\Database\Eloquent\SoftDeletes;
  * @property int|null $lugar_origen_id
  * @property string|null $celular
  * @property string|null $telefono
- * @property string|null $nivel_educacion PR | SE | TC | TG | PF | ES | MA | DO | OT
- * @property string|null $ocupacion
+ * @property string|null $nivel_educacion PE | PR | SE | ME | SN | TC | TG | PF | ES | MA | DO | OT
+ * @property string|null $ocupacion Oficio o profesión (texto libre)
+ * @property string|null $situacion_ocupacional EM | EB | ES | DE | IN (catálogo SITUACIONES_OCUPACIONALES)
  * @property string|null $empresa
  * @property int|null $estrato 1-6
  * @property string|null $regimen_salud CO | SU | ES | EX
+ * @property int|null $nivel_sisben Clave de NIVELES_SISBEN (1-13)
  * @property bool|null $enfermedad_prioritaria
  * @property bool|null $discapacidad
  * @property string|null $tipo_discapacidad Clave de TIPOS_DISCAPACIDAD (solo si discapacidad = true)
@@ -85,7 +87,11 @@ use Illuminate\Database\Eloquent\SoftDeletes;
  * @property-read int|null $edad Años cumplidos el día de la matrícula
  * @property-read array<string, string> $contratante Quien firma los contratos: el estudiante o su acudiente
  * @property bool $aprueba_uso_imagen
- * @property string|null $multiculturalidad
+ * @property string|null $multiculturalidad Identidad cultural: indígena, afrodescendiente, raizal, palenquero, rom, mestizo u otro
+ * @property bool $desplazado Población desplazada
+ * @property bool $poblacion_frontera Población de frontera
+ * @property bool $cabeza_familia Cabeza de familia
+ * @property bool $reinsertado Población reinsertada
  * @property string|null $foto
  * @property int $status 0: Inactivo | 1: Activo | 2: Anulado
  * @property int $estado_academico 1 Activo | 2 Aplazado | 3 Desertado | 4 Retirado | 5 Graduado | 6 Reprobado | 7 Pendiente por iniciar
@@ -183,12 +189,15 @@ class Matricula extends Model
         'TI' => 'Tarjeta de Identidad',
         'RC' => 'Registro Civil',
         'PA' => 'Pasaporte',
+        'PT' => 'Permiso por protección temporal',
         'OT' => 'Otro',
     ];
 
     public const GENEROS = [
         'M' => 'Masculino',
         'F' => 'Femenino',
+        'N' => 'No binario',
+        'T' => 'Trans',
         'O' => 'Otro',
     ];
 
@@ -214,8 +223,11 @@ class Matricula extends Model
     ];
 
     public const NIVELES_EDUCACION = [
+        'PE' => 'Preescolar',
         'PR' => 'Primaria',
         'SE' => 'Secundaria',
+        'ME' => 'Media',
+        'SN' => 'Sin estudios',
         'TC' => 'Técnico',
         'TG' => 'Tecnólogo',
         'PF' => 'Profesional',
@@ -232,11 +244,38 @@ class Matricula extends Model
         'EX' => 'Excepción',
     ];
 
+    /** Situación ocupacional actual del estudiante (la ocupación como oficio sigue siendo texto libre). */
+    public const SITUACIONES_OCUPACIONALES = [
+        'EM' => 'Empleado',
+        'EB' => 'Estudiante de básica / media',
+        'ES' => 'Estudiante superior',
+        'DE' => 'Desempleado',
+        'IN' => 'Independiente',
+    ];
+
+    /** Nivel del Sisbén (versión 2: niveles 1 a 3; versión 3: rangos de puntaje). */
+    public const NIVELES_SISBEN = [
+        1 => 'Sisbén V2 - Nivel 1',
+        2 => 'Sisbén V2 - Nivel 2',
+        3 => 'Sisbén V2 - Nivel 3',
+        4 => 'Sisbén V3 - Rango de 0% a 9%',
+        5 => 'Sisbén V3 - Rango de 10% a 19%',
+        6 => 'Sisbén V3 - Rango de 20% a 29%',
+        7 => 'Sisbén V3 - Rango de 30% a 39%',
+        8 => 'Sisbén V3 - Rango de 40% a 49%',
+        9 => 'Sisbén V3 - Rango de 50% a 59%',
+        10 => 'Sisbén V3 - Rango de 60% a 69%',
+        11 => 'Sisbén V3 - Rango de 70% a 79%',
+        12 => 'Sisbén V3 - Rango de 80% a 89%',
+        13 => 'Sisbén V3 - Rango de 90% a 100%',
+    ];
+
     public const TIPOS_DISCAPACIDAD = [
         'sordera_profunda' => 'Sordera profunda',
         'hipoacusia_baja_audicion' => 'Hipoacusia a baja audición',
         'baja_vision_diagnostica' => 'Baja visión diagnóstica',
         'ceguera' => 'Ceguera',
+        'paralisis_cerebral' => 'Parálisis cerebral',
         'lesion_neuromuscular' => 'Lesión Neuromuscular',
         'deficiencia_cognitiva' => 'Deficiencia cognitiva (retardo en el desarrollo)',
     ];
@@ -255,6 +294,11 @@ class Matricula extends Model
         'monto' => 'decimal:2',
         'valor_cuota' => 'decimal:2',
         'estrato' => 'integer',
+        'nivel_sisben' => 'integer',
+        'desplazado' => 'boolean',
+        'poblacion_frontera' => 'boolean',
+        'cabeza_familia' => 'boolean',
+        'reinsertado' => 'boolean',
         'enfermedad_prioritaria' => 'boolean',
         'discapacidad' => 'boolean',
         'conocimiento_curso' => 'boolean',
@@ -429,6 +473,16 @@ class Matricula extends Model
     public function getNivelEducacionTextoAttribute(): ?string
     {
         return self::NIVELES_EDUCACION[$this->nivel_educacion] ?? null;
+    }
+
+    public function getSituacionOcupacionalTextoAttribute(): ?string
+    {
+        return self::SITUACIONES_OCUPACIONALES[$this->situacion_ocupacional] ?? null;
+    }
+
+    public function getNivelSisbenTextoAttribute(): ?string
+    {
+        return self::NIVELES_SISBEN[$this->nivel_sisben] ?? null;
     }
 
     public function getRegimenSaludTextoAttribute(): ?string
@@ -718,6 +772,11 @@ class Matricula extends Model
         return $query->where('ciclo_id', $cicloId);
     }
 
+    public function scopeBySede($query, $sedeId)
+    {
+        return $query->where('sede_id', $sedeId);
+    }
+
     public function scopeByEstudiante($query, $estudianteId)
     {
         return $query->where('estudiante_id', $estudianteId);
@@ -770,6 +829,7 @@ class Matricula extends Model
             ->when(isset($filters['curso_id']) && $filters['curso_id'], fn ($q) => $q->byCurso($filters['curso_id']))
             ->when(isset($filters['ciclo_id']) && $filters['ciclo_id'], fn ($q) => $q->byCiclo($filters['ciclo_id']))
             ->when(isset($filters['estudiante_id']) && $filters['estudiante_id'], fn ($q) => $q->byEstudiante($filters['estudiante_id']))
+            ->when(! empty($filters['sede_id']), fn ($q) => $q->bySede($filters['sede_id']))
             ->when(! empty($filters['estado_academico']), fn ($q) => $q->where('estado_academico', $filters['estado_academico']))
             ->when(
                 isset($filters['fecha_matricula_inicio']) && isset($filters['fecha_matricula_fin']),

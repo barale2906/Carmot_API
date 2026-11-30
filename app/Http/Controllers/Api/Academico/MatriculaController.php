@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Api\Academico;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Api\Academico\CambiarEstadoAcademicoRequest;
 use App\Http\Requests\Api\Academico\PrecalcularDescuentoMatriculaRequest;
+use App\Http\Requests\Api\Academico\ReporteMatriculadosRequest;
 use App\Http\Requests\Api\Academico\StoreMatriculaRequest;
 use App\Http\Requests\Api\Academico\UpdateMatriculaRequest;
 use App\Http\Requests\Api\Academico\ValidarMatriculaRequest;
@@ -19,6 +20,7 @@ use App\Models\Academico\Matricula;
 use App\Models\Configuracion\Poblacion;
 use App\Models\User;
 use App\Services\Academico\EvaluacionCierreService;
+use App\Services\Academico\MatriculadosExcelService;
 use App\Services\Academico\MatriculaEstadoService;
 use App\Services\ArchivoService;
 use App\Services\Financiero\MatriculaDescuentoService;
@@ -28,6 +30,8 @@ use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Storage;
+use PhpOffice\PhpSpreadsheet\Writer\Xls;
+use Symfony\Component\HttpFoundation\StreamedResponse;
 
 class MatriculaController extends Controller
 {
@@ -40,20 +44,20 @@ class MatriculaController extends Controller
         'tipo_identificacion', 'departamento_expedicion', 'ciudad_expedicion',
         'fecha_nacimiento', 'genero', 'estado_civil', 'grupo_sanguineo', 'rh',
         'direccion', 'lugar_origen_id', 'celular', 'telefono',
-        'nivel_educacion', 'ocupacion', 'empresa', 'estrato', 'regimen_salud',
+        'nivel_educacion', 'ocupacion', 'situacion_ocupacional', 'empresa', 'estrato', 'regimen_salud', 'nivel_sisben',
         'enfermedad_prioritaria', 'enfermedad_detalle', 'discapacidad', 'tipo_discapacidad',
         'conocimiento_curso', 'como_entero_curso',
         'talla_overol', 'talla_botas',
         'nombre_contacto', 'telefono_contacto', 'correo_contacto',
         'acudiente_tipo_identificacion', 'acudiente_documento', 'acudiente_departamento_expedicion',
         'acudiente_ciudad_expedicion', 'acudiente_parentesco', 'acudiente_direccion',
-        'aprueba_uso_imagen', 'multiculturalidad', 'foto',
+        'aprueba_uso_imagen', 'multiculturalidad', 'desplazado', 'poblacion_frontera', 'cabeza_familia', 'reinsertado', 'foto',
         'status',
     ];
 
     public function __construct()
     {
-        $this->middleware('permission:aca_matriculas')->only(['index', 'show', 'filters', 'statistics', 'precargaEstudiante', 'historialEstados', 'historialCambios', 'evaluacionCierre']);
+        $this->middleware('permission:aca_matriculas')->only(['index', 'show', 'filters', 'statistics', 'precargaEstudiante', 'reporteMatriculados', 'historialEstados', 'historialCambios', 'evaluacionCierre']);
         $this->middleware('permission:aca_matriculaEstado')->only(['cambiarEstadoAcademico']);
         $this->middleware('permission:aca_matriculaCrear|aca_matriculaEditar')->only(['precalcularDescuentos', 'validar']);
         $this->middleware('permission:aca_matriculaCrear')->only(['store']);
@@ -271,6 +275,26 @@ class MatriculaController extends Controller
     }
 
     /**
+     * Descarga el informe de matriculados para los entes de control: la plantilla oficial (.xls) con una
+     * fila por matrícula. Las anuladas no se reportan. Admite los filtros sede, curso, ciclo, estado
+     * académico y rango de fecha de matrícula.
+     *
+     * La plantilla pide datos que el sistema guarda de otra forma: lo que no se puede traducir a sus
+     * catálogos (ocupación en texto libre, municipio sin coincidencia con el DANE, etc.) sale en blanco
+     * o como "sin información"; ver MatriculadosExcelService.
+     */
+    public function reporteMatriculados(ReporteMatriculadosRequest $request, MatriculadosExcelService $informe): StreamedResponse
+    {
+        $spreadsheet = $informe->generar($request->filtros());
+        $nombre = 'matriculados-'.now()->format('Y-m-d').'.xls';
+
+        return response()->streamDownload(function () use ($spreadsheet) {
+            (new Xls($spreadsheet))->save('php://output');
+            $spreadsheet->disconnectWorksheets();
+        }, $nombre, ['Content-Type' => 'application/vnd.ms-excel']);
+    }
+
+    /**
      * Obtiene los catálogos de filtros y opciones de enumerados para el frontend.
      */
     public function filters(): JsonResponse
@@ -286,6 +310,8 @@ class MatriculaController extends Controller
                 'rhs' => Matricula::RHS,
                 'niveles_educacion' => Matricula::NIVELES_EDUCACION,
                 'regimenes_salud' => Matricula::REGIMENES_SALUD,
+                'niveles_sisben' => Matricula::NIVELES_SISBEN,
+                'situaciones_ocupacionales' => Matricula::SITUACIONES_OCUPACIONALES,
                 'tipos_discapacidad' => Matricula::TIPOS_DISCAPACIDAD,
                 'cursos' => Curso::select('id', 'nombre')->get(),
                 'ciclos' => Ciclo::select('id', 'nombre')->get(),

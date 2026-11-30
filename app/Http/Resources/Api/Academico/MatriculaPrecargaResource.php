@@ -33,6 +33,14 @@ use Illuminate\Support\Facades\Storage;
  * @property-read int|null    $lugar_origen_id
  * @property-read string|null $nivel_educacion
  * @property-read string|null $ocupacion
+ * @property-read string|null $situacion_ocupacional
+ * @property-read string|null $situacion_ocupacional_texto
+ * @property-read int|null $nivel_sisben
+ * @property-read string|null $nivel_sisben_texto
+ * @property-read bool $desplazado
+ * @property-read bool $poblacion_frontera
+ * @property-read bool $cabeza_familia
+ * @property-read bool $reinsertado
  * @property-read string|null $empresa
  * @property-read int|null    $estrato
  * @property-read string|null $regimen_salud
@@ -93,10 +101,14 @@ class MatriculaPrecargaResource extends JsonResource
             'nivel_educacion' => $this->nivel_educacion,
             'nivel_educacion_texto' => $this->nivel_educacion_texto,
             'ocupacion' => $this->ocupacion,
+            'situacion_ocupacional' => $this->situacion_ocupacional,
+            'situacion_ocupacional_texto' => $this->situacion_ocupacional_texto,
             'empresa' => $this->empresa,
             'estrato' => $this->estrato,
             'regimen_salud' => $this->regimen_salud,
             'regimen_salud_texto' => $this->regimen_salud_texto,
+            'nivel_sisben' => $this->nivel_sisben,
+            'nivel_sisben_texto' => $this->nivel_sisben_texto,
             'enfermedad_prioritaria' => $this->enfermedad_prioritaria,
             'enfermedad_detalle' => $this->enfermedad_detalle,
             'discapacidad' => $this->discapacidad,
@@ -125,6 +137,10 @@ class MatriculaPrecargaResource extends JsonResource
             // ── Consentimientos e identidad cultural ─────────────────────────
             'aprueba_uso_imagen' => $this->aprueba_uso_imagen,
             'multiculturalidad' => $this->multiculturalidad,
+            'desplazado' => $this->desplazado,
+            'poblacion_frontera' => $this->poblacion_frontera,
+            'cabeza_familia' => $this->cabeza_familia,
+            'reinsertado' => $this->reinsertado,
             'foto' => $this->foto,
             'foto_url' => $this->foto && Storage::disk('public')->exists($this->foto)
                                         ? asset('storage/'.$this->foto)

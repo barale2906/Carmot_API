@@ -78,10 +78,12 @@ class UpdateMatriculaRequest extends FormRequest
             // Datos socioeconómicos
             // ----------------------------------------------------------------
             'nivel_educacion' => ['sometimes', 'nullable', 'string', Rule::in(array_keys(Matricula::NIVELES_EDUCACION))],
+            'situacion_ocupacional' => ['sometimes', 'nullable', 'string', Rule::in(array_keys(Matricula::SITUACIONES_OCUPACIONALES))],
             'ocupacion' => 'sometimes|nullable|string|max:100',
             'empresa' => 'sometimes|nullable|string|max:150',
             'estrato' => 'sometimes|nullable|integer|min:1|max:6',
             'regimen_salud' => ['sometimes', 'nullable', 'string', Rule::in(array_keys(Matricula::REGIMENES_SALUD))],
+            'nivel_sisben' => ['sometimes', 'nullable', 'integer', Rule::in(array_keys(Matricula::NIVELES_SISBEN))],
             'eps_id' => 'sometimes|nullable|integer|exists:eps,id',
 
             // ----------------------------------------------------------------
@@ -116,6 +118,10 @@ class UpdateMatriculaRequest extends FormRequest
             // Consentimientos e identidad cultural
             // ----------------------------------------------------------------
             'aprueba_uso_imagen' => 'sometimes|nullable|boolean',
+            'desplazado' => 'sometimes|nullable|boolean',
+            'poblacion_frontera' => 'sometimes|nullable|boolean',
+            'cabeza_familia' => 'sometimes|nullable|boolean',
+            'reinsertado' => 'sometimes|nullable|boolean',
             'multiculturalidad' => 'sometimes|nullable|string|max:100',
             'foto' => ['sometimes', 'nullable', 'image', 'mimes:jpg,jpeg,png', 'max:'.ArchivoService::MAX_KB],
         ];
@@ -152,6 +158,8 @@ class UpdateMatriculaRequest extends FormRequest
             'enfermedad_detalle.max' => 'La enfermedad no puede tener más de 255 caracteres.',
             'tipo_discapacidad.required_if' => 'Selecciona el tipo de discapacidad.',
             'tipo_discapacidad.in' => 'El tipo de discapacidad no es válido. Valores permitidos: '.implode(', ', array_keys(Matricula::TIPOS_DISCAPACIDAD)).'.',
+            'situacion_ocupacional.in' => 'La situación ocupacional no es válida. Valores permitidos: '.implode(', ', array_keys(Matricula::SITUACIONES_OCUPACIONALES)).'.',
+            'nivel_sisben.in' => 'El nivel del Sisbén no es válido. Valores permitidos: '.implode(', ', array_keys(Matricula::NIVELES_SISBEN)).'.',
             'eps_id.exists' => 'La EPS seleccionada no existe.',
             'correo_contacto.email' => 'El correo del contacto debe ser una dirección de correo válida.',
 
@@ -223,6 +231,10 @@ class UpdateMatriculaRequest extends FormRequest
             'nivel_educacion' => 'nivel de educación',
             'regimen_salud' => 'régimen de salud',
             'eps_id' => 'EPS',
+            'situacion_ocupacional' => 'situación ocupacional',
+            'nivel_sisben' => 'nivel del Sisbén',
+            'poblacion_frontera' => 'población de frontera',
+            'cabeza_familia' => 'cabeza de familia',
             'enfermedad_prioritaria' => 'enfermedad de atención prioritaria',
             'enfermedad_detalle' => 'enfermedad',
             'tipo_discapacidad' => 'tipo de discapacidad',

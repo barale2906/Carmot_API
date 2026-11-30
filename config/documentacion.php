@@ -137,6 +137,10 @@ return [
             'tipo_sangre' => ['label' => 'Tipo de sangre', 'type' => 'string'],
             'lugar_origen_texto' => ['label' => 'Lugar de origen', 'type' => 'string'],
             'multiculturalidad' => ['label' => 'Identidad cultural', 'type' => 'string'],
+            'desplazado' => ['label' => 'Población desplazada', 'type' => 'boolean'],
+            'poblacion_frontera' => ['label' => 'Población de frontera', 'type' => 'boolean'],
+            'cabeza_familia' => ['label' => 'Cabeza de familia', 'type' => 'boolean'],
+            'reinsertado' => ['label' => 'Población reinsertada', 'type' => 'boolean'],
 
             // Estudiante: contacto
             'direccion' => ['label' => 'Dirección del estudiante', 'type' => 'string'],
@@ -146,6 +150,7 @@ return [
             // Estudiante: información académica, laboral y socioeconómica
             'nivel_educacion_texto' => ['label' => 'Nivel de estudios', 'type' => 'string'],
             'ocupacion' => ['label' => 'Ocupación', 'type' => 'string'],
+            'situacion_ocupacional_texto' => ['label' => 'Situación ocupacional', 'type' => 'string'],
             'empresa' => ['label' => 'Empresa donde trabaja', 'type' => 'string'],
             'estrato' => ['label' => 'Estrato socioeconómico', 'type' => 'integer'],
             'conocimiento_curso' => ['label' => 'Tiene conocimiento del curso', 'type' => 'boolean'],
@@ -153,6 +158,7 @@ return [
 
             // Estudiante: salud
             'regimen_salud_texto' => ['label' => 'Régimen de salud', 'type' => 'string'],
+            'nivel_sisben_texto' => ['label' => 'Nivel del Sisbén', 'type' => 'string'],
             'eps.nombre' => ['label' => 'EPS', 'type' => 'string'],
             'enfermedad_prioritaria' => ['label' => 'Tiene enfermedad de atención prioritaria', 'type' => 'boolean'],
             'enfermedad_detalle' => ['label' => 'Enfermedad de atención prioritaria', 'type' => 'string'],

@@ -190,6 +190,7 @@ Route::middleware('auth:sanctum')->group(function () {
         Route::get('trashed', [MatriculaController::class, 'trashed'])->name('matriculas.trashed');
         Route::get('filters', [MatriculaController::class, 'filters'])->name('matriculas.filters');
         Route::get('statistics', [MatriculaController::class, 'statistics'])->name('matriculas.statistics');
+        Route::get('reporte-matriculados', [MatriculaController::class, 'reporteMatriculados'])->name('matriculas.reporte-matriculados');
         Route::post('validar', [MatriculaController::class, 'validar'])->name('matriculas.validar');
         Route::post('precalcular-descuentos', [MatriculaController::class, 'precalcularDescuentos'])->name('matriculas.precalcular-descuentos');
         Route::get('precarga-estudiante/{estudianteId}', [MatriculaController::class, 'precargaEstudiante'])->name('matriculas.precarga-estudiante');

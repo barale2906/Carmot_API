@@ -82,10 +82,14 @@ class MatriculaResource extends JsonResource
             'nivel_educacion' => $this->nivel_educacion,
             'nivel_educacion_texto' => $this->nivel_educacion_texto,
             'ocupacion' => $this->ocupacion,
+            'situacion_ocupacional' => $this->situacion_ocupacional,
+            'situacion_ocupacional_texto' => $this->situacion_ocupacional_texto,
             'empresa' => $this->empresa,
             'estrato' => $this->estrato,
             'regimen_salud' => $this->regimen_salud,
             'regimen_salud_texto' => $this->regimen_salud_texto,
+            'nivel_sisben' => $this->nivel_sisben,
+            'nivel_sisben_texto' => $this->nivel_sisben_texto,
             'eps_id' => $this->eps_id,
 
             // ----------------------------------------------------------------
@@ -129,6 +133,10 @@ class MatriculaResource extends JsonResource
             // ----------------------------------------------------------------
             'aprueba_uso_imagen' => $this->aprueba_uso_imagen,
             'multiculturalidad' => $this->multiculturalidad,
+            'desplazado' => $this->desplazado,
+            'poblacion_frontera' => $this->poblacion_frontera,
+            'cabeza_familia' => $this->cabeza_familia,
+            'reinsertado' => $this->reinsertado,
             'foto' => $this->foto,
             'foto_url' => $this->foto && Storage::disk('public')->exists($this->foto)
                                         ? asset('storage/'.$this->foto)
