@@ -441,4 +441,102 @@ class DocPlantillaTest extends TestCase
             ->deleteJson(route('documentacion.tipos-documento.destroy', $this->tipo))
             ->assertStatus(422);
     }
+
+    /**
+     * @return array<int, string> Nombres de las versiones que devuelve el listado con esos filtros.
+     */
+    private function buscarVersiones(array $filtros): array
+    {
+        $respuesta = $this->actingAs($this->usuario)
+            ->getJson(route('documentacion.plantillas.index', $filtros))
+            ->assertOk();
+
+        return collect($respuesta->json('data'))->pluck('nombre')->sort()->values()->all();
+    }
+
+    /** @test */
+    public function la_busqueda_encuentra_la_version_por_su_nombre(): void
+    {
+        DocPlantilla::factory()->create(['tipo_documento_id' => $this->tipo->id, 'nombre' => 'Contrato 2026', 'version' => 1]);
+        DocPlantilla::factory()->create(['tipo_documento_id' => $this->tipo->id, 'nombre' => 'Pagaré 2026', 'version' => 2]);
+
+        $this->assertSame(['Contrato 2026'], $this->buscarVersiones(['search' => 'contrato']));
+    }
+
+    /** @test */
+    public function la_busqueda_encuentra_la_version_por_el_nombre_o_el_codigo_de_su_tipo_de_documento(): void
+    {
+        $autorizacion = DocTipoDocumento::factory()->create([
+            'codigo' => 'AUTORIZACION_TRATAMIENTO_DATOS',
+            'nombre' => 'Autorización de tratamiento de datos personales y biométricos',
+        ]);
+        DocPlantilla::factory()->create(['tipo_documento_id' => $autorizacion->id, 'nombre' => 'Versión inicial', 'version' => 1]);
+        DocPlantilla::factory()->create(['tipo_documento_id' => $this->tipo->id, 'nombre' => 'Versión inicial', 'version' => 1]);
+
+        $porNombreDelTipo = $this->actingAs($this->usuario)
+            ->getJson(route('documentacion.plantillas.index', ['search' => 'trata']))
+            ->assertOk();
+        $this->assertCount(1, $porNombreDelTipo->json('data'));
+        $this->assertSame($autorizacion->id, $porNombreDelTipo->json('data.0.tipo_documento.id'));
+
+        $porCodigo = $this->actingAs($this->usuario)
+            ->getJson(route('documentacion.plantillas.index', ['search' => 'AUTORIZACION_TRATA']))
+            ->assertOk();
+        $this->assertCount(1, $porCodigo->json('data'));
+    }
+
+    /** @test */
+    public function la_busqueda_por_numero_de_version_acepta_el_prefijo_v(): void
+    {
+        // El código del tipo de la prueba es aleatorio y podría contener el dígito buscado
+        $tipo = DocTipoDocumento::factory()->create(['codigo' => 'SIN_NUMEROS', 'nombre' => 'Documento sin numeros']);
+        DocPlantilla::factory()->create(['tipo_documento_id' => $tipo->id, 'nombre' => 'Uno', 'version' => 1]);
+        DocPlantilla::factory()->create(['tipo_documento_id' => $tipo->id, 'nombre' => 'Dos', 'version' => 2]);
+
+        $this->assertSame(['Dos'], $this->buscarVersiones(['search' => 'v2']));
+        $this->assertSame(['Dos'], $this->buscarVersiones(['search' => '2']));
+    }
+
+    /** @test */
+    public function la_busqueda_sin_coincidencias_devuelve_vacio(): void
+    {
+        DocPlantilla::factory()->create(['tipo_documento_id' => $this->tipo->id, 'nombre' => 'Contrato 2026']);
+
+        $this->assertSame([], $this->buscarVersiones(['search' => 'zzzz']));
+    }
+
+    /** @test */
+    public function la_busqueda_se_combina_con_los_filtros_de_tipo_y_estado_sin_mezclar_resultados(): void
+    {
+        $otroTipo = DocTipoDocumento::factory()->create(['nombre' => 'Contrato especial', 'codigo' => 'CONTRATO_ESPECIAL']);
+        DocPlantilla::factory()->create(['tipo_documento_id' => $this->tipo->id, 'nombre' => 'Contrato A', 'version' => 1, 'status' => DocPlantilla::STATUS_EN_PROCESO]);
+        DocPlantilla::factory()->create(['tipo_documento_id' => $otroTipo->id, 'nombre' => 'Contrato B', 'version' => 1, 'status' => DocPlantilla::STATUS_EN_PROCESO]);
+        DocPlantilla::factory()->create(['tipo_documento_id' => $this->tipo->id, 'nombre' => 'Contrato C', 'version' => 2, 'status' => DocPlantilla::STATUS_INACTIVA]);
+
+        $this->assertSame(['Contrato A'], $this->buscarVersiones([
+            'search' => 'contrato',
+            'tipo_documento_id' => $this->tipo->id,
+            'status' => DocPlantilla::STATUS_EN_PROCESO,
+        ]));
+        $this->assertSame(['Contrato C'], $this->buscarVersiones([
+            'search' => 'contrato',
+            'tipo_documento_id' => $this->tipo->id,
+            'status' => DocPlantilla::STATUS_INACTIVA,
+        ]));
+    }
+
+    /** @test */
+    public function la_papelera_usa_la_misma_busqueda(): void
+    {
+        $autorizacion = DocTipoDocumento::factory()->create(['nombre' => 'Autorización de tratamiento de datos', 'codigo' => 'AUTORIZACION']);
+        $eliminada = DocPlantilla::factory()->create(['tipo_documento_id' => $autorizacion->id, 'nombre' => 'Versión inicial', 'version' => 1]);
+        $eliminada->delete();
+        DocPlantilla::factory()->create(['tipo_documento_id' => $this->tipo->id, 'nombre' => 'Versión inicial', 'version' => 1])->delete();
+
+        $respuesta = $this->actingAs($this->usuario)
+            ->getJson(route('documentacion.plantillas.trashed', ['search' => 'trata']))
+            ->assertOk();
+
+        $this->assertSame([$eliminada->id], collect($respuesta->json('data'))->pluck('id')->all());
+    }
 }

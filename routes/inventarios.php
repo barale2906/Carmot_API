@@ -9,8 +9,10 @@ use App\Http\Controllers\Api\Inventarios\InvMovimientoController;
 use App\Http\Controllers\Api\Inventarios\InvOrdenCompraController;
 use App\Http\Controllers\Api\Inventarios\InvPedidoController;
 use App\Http\Controllers\Api\Inventarios\InvPrecioProductoController;
+use App\Http\Controllers\Api\Inventarios\InvProductoAlternoController;
 use App\Http\Controllers\Api\Inventarios\InvProductoController;
 use App\Http\Controllers\Api\Inventarios\InvProveedorController;
+use App\Http\Controllers\Api\Inventarios\InvSolicitudCompraController;
 use App\Http\Controllers\Api\Inventarios\InvStockController;
 use App\Http\Controllers\Api\Inventarios\InvUnidadMedidaController;
 use App\Http\Controllers\Api\Inventarios\InvVentaController;
@@ -232,6 +234,36 @@ Route::middleware('auth:sanctum')
             Route::post('kit/{entregaKitId}/entregar-componentes', [InvEntregaController::class, 'entregarComponentes'])
                 ->name('entregas.entregar-componentes');
         });
+
+        // ──────────────────────────────────────────────────────────────────────
+        // Productos alternos (base de datos de compras ocasionales fuera del catálogo)
+        // ──────────────────────────────────────────────────────────────────────
+        Route::prefix('productos-alternos')->group(function () {
+            Route::get('activos', [InvProductoAlternoController::class, 'activos'])->name('productos-alternos.activos');
+            Route::get('trashed', [InvProductoAlternoController::class, 'trashed'])->name('productos-alternos.trashed');
+        });
+        Route::post('productos-alternos/{id}/restore', [InvProductoAlternoController::class, 'restore'])
+            ->name('productos-alternos.restore');
+        Route::delete('productos-alternos/{id}/force-delete', [InvProductoAlternoController::class, 'forceDelete'])
+            ->name('productos-alternos.force-delete');
+        Route::apiResource('productos-alternos', InvProductoAlternoController::class)
+            ->parameters(['productos-alternos' => 'producto_alterno']);
+
+        // ──────────────────────────────────────────────────────────────────────
+        // Solicitudes de compra (formato de solicitud de insumos)
+        // ──────────────────────────────────────────────────────────────────────
+        Route::prefix('solicitudes-compra')->group(function () {
+            Route::get('filters', [InvSolicitudCompraController::class, 'filters'])->name('solicitudes-compra.filters');
+        });
+        Route::post('solicitudes-compra/{solicitudCompra}/enviar', [InvSolicitudCompraController::class, 'enviar'])
+            ->name('solicitudes-compra.enviar');
+        Route::post('solicitudes-compra/{solicitudCompra}/cancelar', [InvSolicitudCompraController::class, 'cancelar'])
+            ->name('solicitudes-compra.cancelar');
+        Route::post('solicitudes-compra/{solicitudCompra}/decidir', [InvSolicitudCompraController::class, 'decidir'])
+            ->name('solicitudes-compra.decidir');
+        Route::apiResource('solicitudes-compra', InvSolicitudCompraController::class)
+            ->parameters(['solicitudes-compra' => 'solicitudCompra'])
+            ->only(['index', 'store', 'show', 'update']);
 
         // ──────────────────────────────────────────────────────────────────────
         // Órdenes de compra

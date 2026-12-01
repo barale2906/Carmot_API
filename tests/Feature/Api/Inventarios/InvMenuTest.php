@@ -21,7 +21,7 @@ class InvMenuTest extends TestCase
 
         app()[PermissionRegistrar::class]->forgetCachedPermissions();
 
-        foreach (['inv_ventas', 'fin_recibos_pago', 'fin_reciboPagoAprobar'] as $nombre) {
+        foreach (['inv_ventas', 'fin_recibos_pago', 'fin_reciboPagoAprobar', 'inv_solicitudes', 'inv_productosAlternos'] as $nombre) {
             Permission::create(['name' => $nombre, 'descripcion' => $nombre]);
         }
     }
@@ -82,5 +82,27 @@ class InvMenuTest extends TestCase
 
         $this->assertContains('inv-recibos-pago', $opciones);
         $this->assertNotContains('inv-transferencias', $opciones);
+    }
+
+    /** @test */
+    public function muestra_solicitudes_de_compra_a_quien_solo_solicita(): void
+    {
+        $user = User::factory()->create();
+        $user->givePermissionTo('inv_solicitudes');
+
+        $opciones = $this->opcionesInventario($user);
+
+        $this->assertContains('inv-grupo-solicitudes', $opciones);
+        $this->assertContains('inv-solicitudes-compra', $opciones);
+        $this->assertNotContains('inv-productos-alternos', $opciones);
+    }
+
+    /** @test */
+    public function muestra_productos_alternos_con_su_permiso(): void
+    {
+        $user = User::factory()->create();
+        $user->givePermissionTo(['inv_solicitudes', 'inv_productosAlternos']);
+
+        $this->assertContains('inv-productos-alternos', $this->opcionesInventario($user));
     }
 }

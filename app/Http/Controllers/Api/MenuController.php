@@ -622,12 +622,12 @@ class MenuController extends Controller
             }
         }
 
-        // Inventario - módulo con 5 grupos: catálogos, stock/movimientos, ventas/entregas, facturación, OC
+        // Inventario - módulo con 6 grupos: catálogos, stock/movimientos, ventas/entregas, facturación, OC, solicitudes de compra
         $allInvPerms = [
             'inv_categorias', 'inv_unidades', 'inv_productos', 'inv_almacenes', 'inv_proveedores',
             'inv_stock', 'inv_movimientos', 'inv_precios',
             'inv_ventas', 'inv_pedidos', 'inv_entregas',
-            'inv_oc',
+            'inv_oc', 'inv_solicitudes', 'inv_productosAlternos',
         ];
         if ($this->hasAnyPermission($user, $allInvPerms)) {
             $inventarioChildren = [];
@@ -835,6 +835,41 @@ class MenuController extends Controller
                             'disabled' => false,
                         ],
                     ],
+                    'disabled' => false,
+                ];
+            }
+
+            // ── Grupo: Solicitudes de compra ──────────────────────────────────
+            $solicitudesChildren = [];
+            if ($user->can('inv_solicitudes')) {
+                $solicitudesChildren[] = [
+                    'id' => 'inv-solicitudes-compra',
+                    'title' => 'Solicitudes de compra',
+                    'icon' => 'shopping_cart_checkout',
+                    'route' => '/inventario/solicitudes-compra',
+                    'permission' => 'inv_solicitudes',
+                    'children' => [],
+                    'disabled' => false,
+                ];
+            }
+            if ($user->can('inv_productosAlternos')) {
+                $solicitudesChildren[] = [
+                    'id' => 'inv-productos-alternos',
+                    'title' => 'Productos alternos',
+                    'icon' => 'inventory_2',
+                    'route' => '/inventario/productos-alternos',
+                    'permission' => 'inv_productosAlternos',
+                    'children' => [],
+                    'disabled' => false,
+                ];
+            }
+            if (! empty($solicitudesChildren)) {
+                $inventarioChildren[] = [
+                    'id' => 'inv-grupo-solicitudes',
+                    'title' => 'Solicitudes de compra',
+                    'icon' => 'playlist_add_check',
+                    'route' => '#inv-solicitudes',
+                    'children' => $solicitudesChildren,
                     'disabled' => false,
                 ];
             }

@@ -47,6 +47,7 @@ class DatabaseSeeder extends Seeder
             // DescuentoSeeder::class,
             // ReciboPagoSeeder::class,
             AddInventariosOcPermissionsSeeder::class,
+            AddInventariosSolicitudCompraPermissionsSeeder::class,
             AddInventariosPermissionsSeeder::class,
             AddInventariosListaPrecioPermissionsSeeder::class,
             AddInventariosStockPermissionsSeeder::class,

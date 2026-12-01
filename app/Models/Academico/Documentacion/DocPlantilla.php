@@ -132,6 +132,28 @@ class DocPlantilla extends Model
     }
 
     /**
+     * Búsqueda del listado de versiones: por el nombre de la versión, por el nombre o el código
+     * de su tipo de documento y por el número de versión ("2" o "v2").
+     *
+     * Reemplaza el scope genérico de HasFilterScopes, que solo mira la columna `nombre` y dejaba
+     * sin encontrar una versión llamada «Versión inicial» al buscar por su tipo de documento.
+     */
+    public function scopeSearch(Builder $query, string $search): Builder
+    {
+        $texto = trim($search);
+        $numeroVersion = preg_match('/^v?\s*(\d+)$/i', $texto, $coincidencia) ? (int) $coincidencia[1] : null;
+
+        return $query->where(function (Builder $q) use ($texto, $numeroVersion) {
+            $q->where('nombre', 'like', '%'.$texto.'%')
+                ->orWhereHas('tipoDocumento', function (Builder $tipo) use ($texto) {
+                    $tipo->where('nombre', 'like', '%'.$texto.'%')
+                        ->orWhere('codigo', 'like', '%'.$texto.'%');
+                })
+                ->when($numeroVersion !== null, fn (Builder $v) => $v->orWhere('version', $numeroVersion));
+        });
+    }
+
+    /**
      * Scope de las versiones publicables como origen de un documento.
      *
      * Solo las versiones que alcanzaron el estado Activa participan: las que
