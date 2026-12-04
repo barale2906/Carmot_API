@@ -26,9 +26,7 @@ trait ValidaDatosGrupo
             return;
         }
 
-        $esProfesor = User::whereKey($profesorId)
-            ->whereHas('roles', fn ($q) => $q->where('name', User::ROL_PROFESOR))
-            ->exists();
+        $esProfesor = User::whereKey($profesorId)->conRol(User::ROL_PROFESOR)->exists();
 
         if (! $esProfesor) {
             $validator->errors()->add('profesor_id', 'El usuario seleccionado no tiene el rol de profesor.');

@@ -57,7 +57,7 @@ class UserController extends Controller
             $query->buscar($request->input('search'));
 
             if ($request->filled('role')) {
-                $query->role($request->input('role'));
+                $query->conRol($request->input('role'));
             }
 
             // Preparar relaciones - básicas por defecto
@@ -282,7 +282,7 @@ class UserController extends Controller
         $nameColumns = ['id', 'primer_nombre', 'segundo_nombre', 'primer_apellido', 'segundo_apellido'];
 
         $roles = \Spatie\Permission\Models\Role::select('id', 'name')->get();
-        $profesores = User::role('profesor')->select($nameColumns)->get();
+        $profesores = User::conRol(User::ROL_PROFESOR)->select($nameColumns)->get();
         $cursos = \App\Models\Academico\Curso::select('id', 'nombre')->get();
         $gestores = User::whereHas('gestores')->select($nameColumns)->get();
         $agendadores = User::whereHas('agendadores')->select($nameColumns)->get();

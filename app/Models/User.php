@@ -211,6 +211,18 @@ class User extends Authenticatable
     }
 
     /**
+     * Usuarios que tienen el rol indicado. A diferencia del scope `role` de Spatie, si el rol
+     * no existe devuelve una lista vacía en lugar de lanzar RoleDoesNotExist.
+     *
+     * @param  \Illuminate\Database\Eloquent\Builder  $query
+     * @return \Illuminate\Database\Eloquent\Builder
+     */
+    public function scopeConRol($query, string $rol)
+    {
+        return $query->whereHas('roles', fn ($q) => $q->where('name', $rol));
+    }
+
+    /**
      * Personal del instituto: usuarios con al menos un rol distinto de alumno
      * (los responsables de activos, por ejemplo, no pueden ser estudiantes, F15).
      *
