@@ -8,17 +8,16 @@ use Illuminate\Database\Seeder;
 class DatabaseSeeder extends Seeder
 {
     /**
-     * Seed the application's database.
+     * Deja el sistema listo para operar: roles, permisos, superusuarios y catálogos base.
+     *
+     * No siembra contenido académico (cursos, módulos, tópicos ni temas): se registra desde la
+     * aplicación. Esos seeders siguen disponibles con `php artisan db:seed --class=...`.
      */
     public function run(): void
     {
         $this->call([
             RolesAndPermissionsSeeder::class,
             UserSeeder::class,
-            CursoSeeder::class,
-            ModuloSeeder::class,
-            TopicoSeeder::class,
-            TemaSeeder::class,
             // ReferidoSeeder::class,
             // SeguimientoSeeder::class,
             // AgendaSeeder::class,

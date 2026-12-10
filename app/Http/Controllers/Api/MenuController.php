@@ -282,21 +282,10 @@ class MenuController extends Controller
 
         // Académico - módulo con submenús según la estructura requerida
         if ($this->hasAnyPermission($user, [
-            'aca_programas', 'aca_programaciones', 'aca_matriculas', 'aca_cursos',
+            'aca_programaciones', 'aca_matriculas', 'aca_cursos',
             'aca_documentos', 'aca_docPlantillas', 'aca_docTipos', 'aca_docFirmantes', 'aca_asistencias', 'aca_notas', 'ac_biblioteca',
         ])) {
             $academicoChildren = [];
-
-            // Gestión de programas
-            if ($user->can('aca_programas')) {
-                $academicoChildren[] = [
-                    'id' => 'academico-programas',
-                    'title' => 'Gestión de programas',
-                    'icon' => 'schema',
-                    'route' => '/academico/programas',
-                    'permission' => 'aca_programas',
-                ];
-            }
 
             // Programaciones
             if ($user->can('aca_programaciones')) {

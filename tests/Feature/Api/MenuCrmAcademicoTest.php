@@ -70,6 +70,22 @@ class MenuCrmAcademicoTest extends TestCase
     }
 
     /** @test */
+    public function los_cursos_se_gestionan_desde_una_sola_opcion_sin_gestion_de_programas(): void
+    {
+        foreach (['aca_cursos', 'aca_programas'] as $nombre) {
+            Permission::create(['name' => $nombre, 'descripcion' => $nombre]);
+        }
+
+        // Una base antigua puede conservar el permiso retirado: no debe generar ninguna opción
+        $user = User::factory()->create();
+        $user->givePermissionTo('aca_programas');
+        $this->assertSame([], $this->opciones($user, 'academico'));
+
+        $user->givePermissionTo('aca_cursos');
+        $this->assertSame(['academico-cursos'], $this->opciones($user, 'academico'));
+    }
+
+    /** @test */
     public function quien_solo_consulta_la_biblioteca_la_ve_en_academico(): void
     {
         $user = User::factory()->create();
